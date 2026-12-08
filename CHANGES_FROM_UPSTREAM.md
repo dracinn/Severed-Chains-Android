@@ -182,6 +182,13 @@ hardcoded into the game.
   null-field exception deep in submap loading. A missing NEWROOT.RDT at
   submap transition also names the real problem rather than throwing a
   bare NullPointerException.
+- Script patches that don't match the disc's script bytes (fan-modified
+  or non-US ISOs) are skipped with a log line instead of crashing at
+  boot — the game runs on the disc's own script content.
+- Registry resets retry on the modloader's weak-map
+  ConcurrentModificationException, a world-map heading index is masked
+  like upstream's own neighbouring code, and the goods menu tolerates a
+  missing stardust-tracker mod entry.
 
 ## Testing and development tooling
 

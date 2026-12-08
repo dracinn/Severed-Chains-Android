@@ -411,6 +411,11 @@ def sharedLiteralTransforms = [
     'vsyncMode_8007a3b8 = Math.max(1, legend.game.android.FrameCap.minVsync());',
     'vsyncMode_8007a3b8 = 2;':
     'vsyncMode_8007a3b8 = Math.max(2, legend.game.android.FrameCap.minVsync());',
+    // Issue #58: floorMod float rounding can return exactly TWO_PI, making
+    // radToPsxDeg return 4096 and >>9 index 8 in an 8-slot array. Upstream's
+    // own copy of this pattern at ~5289 masks with & 0xfff — apply the same.
+    'final int directionMaskIndex = MathHelper.radToPsxDeg(MathHelper.floorMod(this.wmapCameraAndLights19c0_800c66b0.currMapRotation_70.y - this.mapState_800c6798.previousPlayerRotation_c2 - 0.875f * MathHelper.PI, MathHelper.TWO_PI)) >> 9;':
+    'final int directionMaskIndex = (MathHelper.radToPsxDeg(MathHelper.floorMod(this.wmapCameraAndLights19c0_800c66b0.currMapRotation_70.y - this.mapState_800c6798.previousPlayerRotation_c2 - 0.875f * MathHelper.PI, MathHelper.TWO_PI)) & 0xfff) >> 9;',
   ],
   'legend/game/credits/Credits.java': [
     'vsyncMode_8007a3b8 = 1;':
@@ -768,6 +773,25 @@ import java.awt.image.BufferedImage;
     // fast. In-memory only; the flag isn't persisted by this call.
     '          try {\n            Unpacker.unpack();':
     '          legend.core.Config.enableLowMemoryUnpacker();\n          try {\n            legend.game.android.AndroidEnv.unpackOrRepair();',
+    // Issue #59: MutableRegistry.reset() iterates a commons-collections
+    // AbstractReferenceMap — GC purging a weak referent mid-iteration bumps
+    // modCount and throws ConcurrentModificationException even
+    // single-threaded. All three resets are idempotent, so retry a few times
+    // before letting it crash.
+    '    MOD_ACCESS.reset();\n    EVENT_ACCESS.reset();\n    REGISTRY_ACCESS.reset();':
+    '''    for(int resetAttempt = 0; ; resetAttempt++) {
+      try {
+        MOD_ACCESS.reset();
+        EVENT_ACCESS.reset();
+        REGISTRY_ACCESS.reset();
+        break;
+      } catch(final java.util.ConcurrentModificationException e) {
+        if(resetAttempt >= 3) {
+          throw e;
+        }
+        legend.game.android.JdkCompat.sleepNanos(50_000_000L);
+      }
+    }''',
     // The branding noslop is a wordmark (~2.9:1); a 16px square would squash it.
     '    transforms.scaling(16.0f, 16.0f, 1.0f);\n    transforms.transfer.set(301.0f, 221.0f, 29.0f);':
     '    transforms.scaling(46.0f, 16.0f, 1.0f);\n    transforms.transfer.set(271.0f, 221.0f, 29.0f);',
@@ -780,6 +804,22 @@ import java.awt.image.BufferedImage;
     'legend.game.android.PerfLog.loopSample(System.nanoTime() - legend.game.android.PerfLog.loopIterStart);\n      legend.game.android.JdkCompat.sleepNanos(nextAction.nanosUntilNextRun());',
     '      this.removeWindows(toRemove);':
     '      this.removeWindows(toRemove);\n      legend.game.android.PerfLog.loopIterStart = System.nanoTime();',
+  ],
+  'legend/game/unpacker/scripts/ScriptPatcher.java': [
+    // Issues #61-64: upstream's script patches are authored against retail
+    // US disc content — a fan-modified or non-US ISO (Rewrite+Undub,
+    // translated disc) produces DIFF hunks that don't match and the game
+    // dies at boot with PatchFailedException. Skip the failing patch and
+    // log it — the game runs on the disc's own script bytes instead of not
+    // running at all. Patch failures on genuinely corrupt trees are still
+    // surfaced in the log.
+    '''        } catch(final PatchFailedException error) {
+          LOGGER.error("Patch failed for script: %s", patch.patchFile);
+          throw error;
+        }''':
+    '''        } catch(final PatchFailedException error) {
+          LOGGER.error("Script patch %s does not match disc content — skipping (modded or non-retail ISO?)", patch.patchFile, error);
+        }''',
   ],
   'legend/game/unpacker/scripts/ScriptSearcher.java': [
     'new ScriptPatcher(Path.of("./patches"), Path.of("./files"), Path.of("./files/patches/cache"), Path.of("./files/patches/backups"))':
@@ -832,7 +872,7 @@ import java.awt.image.BufferedImage;
     'import legend.lodmod.GoodsIcon;':
     'import legend.lodmod.GoodsIcon;\nimport lod.stardustindicator.StardustIndicatorMod;',
     '    description.highlight(this.leftList.getSelectedItem());\n  }\n\n  private void renderIcon':
-    '    final MenuEntryStruct04<Good> stardustTracker = new MenuEntryStruct04<>(StardustIndicatorMod.TRACKER_GOOD.get());\n    this.rightList.add(stardustTracker);\n    this.leftList.onSelection(item -> StardustIndicatorMod.onGoodSelected(item, this));\n    this.rightList.onSelection(item -> StardustIndicatorMod.onGoodSelected(item, this));\n\n    description.highlight(this.leftList.getSelectedItem());\n  }\n\n  private void renderIcon',
+    '    if(StardustIndicatorMod.TRACKER_GOOD.isValid()) {\n      final MenuEntryStruct04<Good> stardustTracker = new MenuEntryStruct04<>(StardustIndicatorMod.TRACKER_GOOD.get());\n      this.rightList.add(stardustTracker);\n      this.leftList.onSelection(item -> StardustIndicatorMod.onGoodSelected(item, this));\n      this.rightList.onSelection(item -> StardustIndicatorMod.onGoodSelected(item, this));\n    }\n\n    description.highlight(this.leftList.getSelectedItem());\n  }\n\n  private void renderIcon',
   ],
   'legend/core/Sort.java': [
     // Upstream reflectively reuses java.util.TimSort's shared-workspace sort.
