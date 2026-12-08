@@ -66,6 +66,7 @@ android-release.jks
 
 # macOS
 /macos/build/
+/macos/bin/
 
 # IDE build output (Eclipse / VS Code Java)
 /bin/

@@ -397,14 +397,28 @@ def sharedLiteralTransforms = [
     'vsyncMode_8007a3b8 = Math.max(1, legend.game.android.FrameCap.minVsync());',
     // Loader swallows file failures into null results — a missing
     // NEWROOT.RDT (unreadable/broken files/ tree, e.g. SD eject or a
-    // partial migration; issue #53) surfaces as a cryptic NPE inside
-    // RetailSubmap.loadCollisionAndTransitions. Fail at the state machine
-    // with a message that actually names the problem.
-    '        this.submap = new RetailSubmap(this, submapCut_80052c30, this.newrootPtr_800cab04, this.screenOffset_800cb568, this.collisionGeometry_800cbe08);':
-    '''        if(this.newrootPtr_800cab04 == null) {
-          throw new IllegalStateException("SUBMAP/NEWROOT.RDT failed to load — game data is missing or unreadable (check the game-data location and storage)");
+    // partial migration; issue #53) leaves newrootPtr null. Upstream's
+    // race fix now waits on `count==0 && newroot!=null`, which would turn
+    // that into a silent infinite wait — so fail loudly once the queue is
+    // empty and the struct still hasn't materialised.
+    '''      case WAIT_FOR_NEWROOT_2 -> {
+        synchronized(this.newrootLock) {
+          if(Loader.getLoadingFileCount() == 0 && this.newrootPtr_800cab04 != null) {
+            this.smapLoadingStage_800cb430 = SubmapState.LOAD_ENVIRONMENT_3;
+          }
         }
-        this.submap = new RetailSubmap(this, submapCut_80052c30, this.newrootPtr_800cab04, this.screenOffset_800cb568, this.collisionGeometry_800cbe08);''',
+      }''':
+    '''      case WAIT_FOR_NEWROOT_2 -> {
+        synchronized(this.newrootLock) {
+          if(Loader.getLoadingFileCount() == 0) {
+            if(this.newrootPtr_800cab04 != null) {
+              this.smapLoadingStage_800cb430 = SubmapState.LOAD_ENVIRONMENT_3;
+            } else {
+              throw new IllegalStateException("SUBMAP/NEWROOT.RDT failed to load — game data is missing or unreadable (check the game-data location and storage)");
+            }
+          }
+        }
+      }''',
   ],
   'legend/game/wmap/WMap.java': [
     'vsyncMode_8007a3b8 = 1;':

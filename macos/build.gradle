@@ -111,11 +111,11 @@ def sharedLiteralTransforms = [
       '    if(this.angle != null) {\n      this.angle.destroy();\n    } else {\n      SDL_GL_DestroyContext(this.context);\n      SDL_DestroyWindow(this.window);\n    }',
     '  private void tick() {\n    SDL_GL_SwapWindow(this.window);':
       '  private void tick() {\n    if(this.angle != null) {\n      this.angle.swap();\n    } else {\n      SDL_GL_SwapWindow(this.window);\n    }',
-    // stbi_load emits RGBA byte order, but ARGB8888 is B,G,R,A bytes on
-    // little-endian — upstream's grey icon hides the R/B swap.
-    'import static org.lwjgl.sdl.SDLPixels.SDL_PIXELFORMAT_ARGB8888;':
+    // stbi_load emits RGBA byte order; upstream's ABGR8888 is already R,G,B,A
+    // on little-endian, so RGBA32 is an alias — kept for explicitness.
+    'import static org.lwjgl.sdl.SDLPixels.SDL_PIXELFORMAT_ABGR8888;':
       'import static org.lwjgl.sdl.SDLPixels.SDL_PIXELFORMAT_RGBA32;',
-    'SDL_PIXELFORMAT_ARGB8888, data':
+    'SDL_PIXELFORMAT_ABGR8888, data':
       'SDL_PIXELFORMAT_RGBA32, data',
   ],
   'legend/core/Config.java': [
@@ -507,7 +507,7 @@ dependencies {
 }
 
 compileJava {
-  dependsOn 'patchSharedSources', ':copyLibs'
+  dependsOn 'patchSharedSources', ':copyLibs', ':copyUpdaterConfig', ':copySupportFiles'
 }
 
 processResources {
