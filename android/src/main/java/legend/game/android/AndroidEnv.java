@@ -587,8 +587,20 @@ public final class AndroidEnv {
     final Path files = gameFilesDir();
     for(final String sentinel : GAME_FILE_SENTINELS) {
       try {
-        if(Files.exists(files.resolve(sentinel))) {
-          continue;
+        final Path sentinelPath = files.resolve(sentinel);
+        if(Files.exists(sentinelPath)) {
+          try {
+            // A zero-byte file means an interrupted write — corrupt content
+            // that parses to garbage (issue #66: NEWROOT.RDT loaded but
+            // NewRootStruct threw on it), so treat it as a miss.
+            if(Files.size(sentinelPath) > 0) {
+              continue;
+            }
+          } catch(final IOException e) {
+            // Exists but can't be measured — maybe-transient IO error; don't
+            // repair on it, same as the unreadable-volume case below.
+            return true;
+          }
         }
       } catch(final RuntimeException e) {
         // SecurityException/UncheckedIOException on the probe means the

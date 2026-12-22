@@ -181,7 +181,9 @@ hardcoded into the game.
   broken tree shows a readable error instead of crashing later with a
   null-field exception deep in submap loading. A missing NEWROOT.RDT at
   submap transition also names the real problem rather than throwing a
-  bare NullPointerException.
+  bare NullPointerException, and a corrupt (e.g. zero-byte) NEWROOT.RDT
+  now triggers the same repair while the load failure reports the actual
+  parse error as the cause.
 - Script patches that don't match the disc's script bytes (fan-modified
   or non-US ISOs) are skipped with a log line instead of crashing at
   boot — the game runs on the disc's own script content.

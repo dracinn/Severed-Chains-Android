@@ -401,6 +401,26 @@ def sharedLiteralTransforms = [
     // race fix now waits on `count==0 && newroot!=null`, which would turn
     // that into a silent infinite wait — so fail loudly once the queue is
     // empty and the struct still hasn't materialised.
+    // new NewRootStruct(data) runs inside thenAccept — a corrupt/truncated
+    // file makes it throw, and the unobserved future swallows it, leaving
+    // newrootPtr null even though the file "loaded" (issue #66). Capture the
+    // failure so the wait-site throw reports the real cause.
+    '  private NewRootStruct newrootPtr_800cab04;':
+      '  private NewRootStruct newrootPtr_800cab04;\n  private Throwable newrootLoadError;',
+    '''        loadFile("\\\\SUBMAP\\\\NEWROOT.RDT").thenAccept(data -> {
+          synchronized(this.newrootLock) {
+            this.newrootPtr_800cab04 = new NewRootStruct(data);
+          }
+        });''':
+    '''        loadFile("\\\\SUBMAP\\\\NEWROOT.RDT").thenAccept(data -> {
+          synchronized(this.newrootLock) {
+            try {
+              this.newrootPtr_800cab04 = new NewRootStruct(data);
+            } catch(final Throwable t) {
+              this.newrootLoadError = t;
+            }
+          }
+        });''',
     '''      case WAIT_FOR_NEWROOT_2 -> {
         synchronized(this.newrootLock) {
           if(Loader.getLoadingFileCount() == 0 && this.newrootPtr_800cab04 != null) {
@@ -414,7 +434,7 @@ def sharedLiteralTransforms = [
             if(this.newrootPtr_800cab04 != null) {
               this.smapLoadingStage_800cb430 = SubmapState.LOAD_ENVIRONMENT_3;
             } else {
-              throw new IllegalStateException("SUBMAP/NEWROOT.RDT failed to load — game data is missing or unreadable (check the game-data location and storage)");
+              throw new IllegalStateException("SUBMAP/NEWROOT.RDT failed to load — game data is missing or unreadable (check the game-data location and storage)", this.newrootLoadError);
             }
           }
         }
