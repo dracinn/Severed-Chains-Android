@@ -767,7 +767,7 @@ import java.awt.image.BufferedImage;
     // Options > Save location — Android-only storage picker, available in
     // both the title-menu and in-game Options screens.
     '  public static final RegistryDelegate<MonitorConfigEntry> MONITOR_CONFIG = CONFIG_REGISTRAR.register("monitor", MonitorConfigEntry::new);':
-      '  public static final RegistryDelegate<MonitorConfigEntry> MONITOR_CONFIG = CONFIG_REGISTRAR.register("monitor", MonitorConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.SaveLocationConfigEntry> SAVE_LOCATION_CONFIG = CONFIG_REGISTRAR.register("save_location", legend.game.android.SaveLocationConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.GameDataConfigEntry> GAME_DATA_LOCATION_CONFIG = CONFIG_REGISTRAR.register("game_data_location", legend.game.android.GameDataConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.DynamicResolutionConfigEntry> DYNAMIC_RESOLUTION_CONFIG = CONFIG_REGISTRAR.register("dynamic_resolution", legend.game.android.DynamicResolutionConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.RendererConfigEntry> RENDERER_BACKEND_CONFIG = CONFIG_REGISTRAR.register("renderer_backend", legend.game.android.RendererConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.FrameRateCapConfigEntry> FRAME_RATE_CAP_CONFIG = CONFIG_REGISTRAR.register("fps_cap", legend.game.android.FrameRateCapConfigEntry::new);',
+      '  public static final RegistryDelegate<MonitorConfigEntry> MONITOR_CONFIG = CONFIG_REGISTRAR.register("monitor", MonitorConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.SaveLocationConfigEntry> SAVE_LOCATION_CONFIG = CONFIG_REGISTRAR.register("save_location", legend.game.android.SaveLocationConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.GameDataConfigEntry> GAME_DATA_LOCATION_CONFIG = CONFIG_REGISTRAR.register("game_data_location", legend.game.android.GameDataConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.DynamicResolutionConfigEntry> DYNAMIC_RESOLUTION_CONFIG = CONFIG_REGISTRAR.register("dynamic_resolution", legend.game.android.DynamicResolutionConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.RendererConfigEntry> RENDERER_BACKEND_CONFIG = CONFIG_REGISTRAR.register("renderer_backend", legend.game.android.RendererConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.FrameRateCapConfigEntry> FRAME_RATE_CAP_CONFIG = CONFIG_REGISTRAR.register("fps_cap", legend.game.android.FrameRateCapConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.DebugLogConfigEntry> DEBUG_LOGGING_CONFIG = CONFIG_REGISTRAR.register("debug_logging", legend.game.android.DebugLogConfigEntry::new);',
   ],
   'legend/game/saves/ConfigPresetManager.java': [
     'Files.createDirectories(path.toAbsolutePath().getParent());':
@@ -1358,7 +1358,9 @@ lod_core.config.fps_cap.label=Frame rate cap
 lod_core.config.fps_cap.help=Caps the frame rate to save battery while keeping game speed correct. 45 keeps the 60Hz simulation and presents 45fps; 30 runs the engine's native 30fps mode (lowest power). Applies immediately.
 lod_core.config.fps_cap.NATIVE=Native (per-scene)
 lod_core.config.fps_cap.FPS_45=45 fps
-lod_core.config.fps_cap.FPS_30=30 fps'''
+lod_core.config.fps_cap.FPS_30=30 fps
+lod_core.config.debug_logging.label=Debug logging
+lod_core.config.debug_logging.help=Writes a verbose engine log (debug-<ts>.log) to Documents/Severed Chains/logs/ for bug reporting. Turning it off applies on next launch.'''
         }
         return line
       }

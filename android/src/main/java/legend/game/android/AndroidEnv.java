@@ -381,6 +381,9 @@ public final class AndroidEnv {
   // ------------------------------------------------------------------
 
   private static final String PREF_RENDERER_BACKEND = "renderer_backend";
+  /** Opt-in verbose engine log into Documents/Severed Chains/logs/ — the
+   *  debug-build gate plus this pref is what GameLog.verboseEnabled() checks. */
+  private static final String PREF_DEBUG_LOGGING = "debug_logging";
   private static final String PREF_LAST_GL_BACKEND = "last_gl_backend";
   /** Written by GlNative when a run dies mid-GL-init — see GlesCompat. */
   private static final String PREF_GL_INIT_OK = "gl_init_ok";
@@ -399,6 +402,18 @@ public final class AndroidEnv {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
       .putString(PREF_RENDERER_BACKEND, backend)
       .remove(PREF_ANGLE_FAILED)
+      .apply();
+  }
+
+  /** Whether the verbose debug-<ts>.log should be written (release builds). */
+  public static boolean debugLogging() {
+    return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getBoolean(PREF_DEBUG_LOGGING, false);
+  }
+
+  public static void setDebugLogging(final boolean enabled) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putBoolean(PREF_DEBUG_LOGGING, enabled)
       .apply();
   }
 

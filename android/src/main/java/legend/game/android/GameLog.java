@@ -415,6 +415,11 @@ public final class GameLog {
 
   private static boolean watchingReconfigure;
 
+  /** Debug builds, or release builds with the debug_logging option enabled. */
+  private static boolean verboseEnabled() {
+    return debuggable || AndroidEnv.debugLogging();
+  }
+
   /**
    * Debug builds only: attaches a log4j appender mirroring all log output at
    * DEBUG level to the shared logs dir, and bumps the root logger to DEBUG.
@@ -424,7 +429,7 @@ public final class GameLog {
    * without our appender, so re-attach whenever the configuration changes.
    */
   public static synchronized void attachVerboseAppender() {
-    if(!debuggable || appContext == null || !writable()) {
+    if(!verboseEnabled() || appContext == null || !writable()) {
       return;
     }
 
