@@ -573,6 +573,23 @@ import java.awt.image.BufferedImage;
   'legend/core/font/FontManager.java': [
     'jsonGlyphs.keySet()': 'legend.game.android.JdkCompat.keySet(jsonGlyphs)',
   ],
+  // Upstream's INVALID font fallback (FontManager.get's catch path) is itself
+  // a crash: path is null → init() NPEs at getFileName, and a null/absent
+  // glyph map NPEs in init()/queueChar/usesColour/charWidth/lineWidth. Guard
+  // all of them — a broken font renders per-char lineBox fallbacks instead of
+  // taking the game down (observed on-device as Font.init NPE at title).
+  'legend/core/font/Font.java': [
+    '    if(this.texture == null) {':
+      '    if(this.texture == null && this.path != null) {',
+    '    if(this.obj == null) {':
+      '    if(this.obj == null && this.glyphs != null) {',
+    '    final Glyph glyph = this.glyphs.get(chr);':
+      '    final Glyph glyph = this.glyphs == null ? null : this.glyphs.get(chr);',
+    '    if(!this.glyphs.containsKey(chr)) {':
+      '    if(this.glyphs == null || !this.glyphs.containsKey(chr)) {',
+    '      final Glyph glyph = this.glyphs.get(c);':
+      '      final Glyph glyph = this.glyphs == null ? null : this.glyphs.get(c);',
+  ],
   'legend/game/Main.java': [
     // Relative "log4j2.xml" resolves against '/', which is unreadable on
     // Android; the real file is extracted to the files dir by MainActivity.

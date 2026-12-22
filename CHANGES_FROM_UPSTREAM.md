@@ -189,6 +189,10 @@ hardcoded into the game.
   ConcurrentModificationException, a world-map heading index is masked
   like upstream's own neighbouring code, and the goods menu tolerates a
   missing stardust-tracker mod entry.
+- A font that fails to load (missing/corrupt file on device) degrades to
+  placeholder boxes instead of crashing — upstream's INVALID fallback
+  font itself NPEs on its null path during init, and a null glyph map is
+  guarded across init/queueChar/usesColour/charWidth/lineWidth.
 
 ## Testing and development tooling
 
