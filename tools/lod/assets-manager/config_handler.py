@@ -53,8 +53,8 @@ class ConfigurationHandler:
         first_run_flag = first_run_flag_complete_string[1].replace(' ', '').replace('\n','')
         resolution_x = resolution_x_complete_string[1].replace(' ', '').replace('\n','')
         resolution_y = resolution_y_complete_string[1].replace(' ', '').replace('\n','')
-        severed_chains_folder = severed_chains_folder_complete_string[1].strip().replace('\n','').replace('/', '\\')
-        deploy_folder = deploy_folder_complete_string[1].strip().replace('\n','').replace('/', '\\')
+        severed_chains_folder = severed_chains_folder_complete_string[1].strip().replace('\n','').replace('/', '/')
+        deploy_folder = deploy_folder_complete_string[1].strip().replace('\n','').replace('/', '/')
 
         if (first_run_flag[1] == 'True') or (first_run_flag[1] == f''):
             start_up_dialog = QMessageBox.information(None, f'FIRST START-UP', f'We will do a start-up configuration\nplease follow the steps', QMessageBox.StandardButton.Ok)

@@ -48,7 +48,7 @@ class DeffScene:
         deff_sequence = self.data_to_convert.get('Sequence')
         deff_sequence_folder = self.data_to_convert.get('Sequence Folder')
 
-        object_to_convert_file_path = f'{self.sc_folder}\\{objects_path}'
+        object_to_convert_file_path = f'{self.sc_folder}/{objects_path}'
 
         change_deff_name = deff_name.replace(' ', '_')
         
@@ -128,7 +128,7 @@ class DeffScene:
         if (self.convert_textures == True) and (deff_textures_path != 'NONE') and (obj_textures_path != ['NONE']):
             texture_object_nesting = ['Textures']
             texture_folder = folder_handler.DeffFolders(deploy_folder_path=object_dump_path, file_nesting=texture_object_nesting)
-            texture_dump_path = texture_folder.new_deploy_path.replace('\\\\', '\\') # Sorry this a very shitty solution ¯\_(ツ)_/¯
+            texture_dump_path = texture_folder.new_deploy_path.replace('//', '/') # Sorry this a very shitty solution ¯\_(ツ)_/¯
         
         return object_dump_path, texture_dump_path
     
@@ -141,28 +141,28 @@ class DeffScene:
         if text_files != ['EXTRA']:
             retry_sc_folder = self.sc_folder
             if 'CLONED' in text_files[0]:
-                self.sc_folder = self.sc_folder.replace('SECT\\DRGN0.BIN', '')
+                self.sc_folder = self.sc_folder.replace('SECT/DRGN0.BIN', '')
                 new_files = []
                 for current_texture_file in text_files:
                     change_path = current_texture_file.replace('CLONED:', '')
                     new_files.append(change_path)
                 text_files = new_files
-            texture_folder_full_path = f'{self.sc_folder}{text_folder}'.replace('/', '\\').replace('\\\\', '\\').replace('\\\\\\', '\\')
+            texture_folder_full_path = f'{self.sc_folder}{text_folder}'.replace('/', '/').replace('//', '/').replace('///', '/')
             textures_initial_dict = {'Format': 'TIM', 'Path': texture_folder_full_path, 'Files': text_files}
             textures_to_dict = binary_to_dict.BinariesToDict(binaries_to_dict=textures_initial_dict)
             for current_texture_name in textures_to_dict.binaries_data_dict:
                 new_texture_name = current_texture_name
                 if len(current_texture_name) > 3:
-                    take_extra_positions = new_texture_name.rfind('\\')
+                    take_extra_positions = new_texture_name.rfind('/')
                     new_texture_name = new_texture_name[(take_extra_positions + 1):]
                 current_texture_dict = textures_to_dict.binaries_data_dict.get(f'{current_texture_name}')
                 convert_texture_rgba = asunder_binary_data.Asset(bin_to_split=current_texture_dict)
                 current_rgba_texture = convert_texture_rgba.texture_converted_data
-                deploy_texture_full = f'{deploy_folder}\\{new_texture_name}'
+                deploy_texture_full = f'{deploy_folder}/{new_texture_name}'
                 write_texture = png_writer.PngFile(texture_data=current_rgba_texture, file_deploy_path=deploy_texture_full, texture_type='TIM')
             self.sc_folder = retry_sc_folder
         else:
-            extra_texture_folder_full_path = f'{self.sc_folder}{extra_textures_folder}'.replace('/', '\\').replace('\\\\', '\\').replace('\\\\\\', '\\')
+            extra_texture_folder_full_path = f'{self.sc_folder}{extra_textures_folder}'.replace('/', '/').replace('//', '/').replace('///', '/')
             extra_textures_initial_dict = {'Format': 'TIM', 'Path': extra_texture_folder_full_path, 'Files': extra_texture_files}
             extra_textures_to_dict = binary_to_dict.BinariesToDict(binaries_to_dict=extra_textures_initial_dict)
             for current_extra_texture in extra_textures_to_dict.binaries_data_dict:

@@ -198,7 +198,7 @@ class gltfFile:
         buffer_glb_gltf.uri = binary_file_name
         gltf_file.buffers.append(buffer_glb_gltf)
 
-        gltf_file.save_json(f'{self.gltf_deploy_path}\\{file_name}.gltf')
+        gltf_file.save_json(f'{self.gltf_deploy_path}/{file_name}.gltf')
 
         buffer_data_total: list = []
         for current_object_buffer in binary_buffers_gltf:
@@ -229,6 +229,6 @@ class gltfFile:
         
         final_buffer_data = b''.join(buffer_data_total)
 
-        with open(f'{self.gltf_deploy_path}\\{file_name}_buffers.bin', 'wb') as gltf_binary_buffer:
+        with open(f'{self.gltf_deploy_path}/{file_name}_buffers.bin', 'wb') as gltf_binary_buffer:
             gltf_binary_buffer.write(final_buffer_data)
             gltf_binary_buffer.close()

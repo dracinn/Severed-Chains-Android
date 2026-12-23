@@ -54,9 +54,9 @@ class TmdClonedFile:
         get_cloned_tmd_parent = self.cloned_tmd_data.get('Parent')
 
         cloned_file_path = get_cloned_tmd_file_path.replace('CLONED:', '')
-        changed_sc_folder = self.sc_folder.replace('SECT\\DRGN0.BIN', '')
+        changed_sc_folder = self.sc_folder.replace('SECT/DRGN0.BIN', '')
 
-        complete_file_path = f'{changed_sc_folder}{cloned_file_path}'.replace('/', '\\').replace('\\\\', '\\')
+        complete_file_path = f'{changed_sc_folder}{cloned_file_path}'.replace('/', '/').replace('//', '/')
         cloned_tmd_binary: bytes = b''
         try:
             with open(complete_file_path, 'rb') as binary_file:
@@ -73,7 +73,7 @@ class TmdClonedFile:
         animations_converted: dict = {}
         current_animation_converting = 0
         for current_animation in get_cloned_tmd_extra_anims:
-            complete_extra_anim_file_path = f'{self.path_to_file}{current_animation}'.replace('/', '\\').replace('\\\\', '\\')
+            complete_extra_anim_file_path = f'{self.path_to_file}{current_animation}'.replace('/', '/').replace('//', '/')
             animation_binary_file: bytes = b''
             try:
                 with open(complete_extra_anim_file_path, 'rb') as anim_binary_file:

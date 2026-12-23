@@ -57,6 +57,22 @@ the file, enable "Blender to SAF", panel appears in View3D sidebar.
 
 `lod-hd-assets/tools/` scripts need only PIL+numpy (already in the venv).
 
+**assets-manager carries a local macOS patch**: upstream hardcodes Windows
+`\\` path separators (~74 literals incl. deliberate `.replace('/','\\')`
+normalizers). All were converted to `/` — uniform, keeps split/join
+consistent, and Windows accepts `/` paths anyway. After a subtree pull of
+`assets-manager`, re-apply:
+
+    find tools/lod/assets-manager -name "*.py" -not -path "*__pycache__*" \
+      -exec sed -i '' 's/\\\\/\//g' {} +
+
+**Studio runtime data** lives in `tools/lod/AI_Models/` (gitignored) —
+populated from LOD-HD-Assets release `v0.1.0-beta`
+(`STUDIO_STARTER_ASSETS` + `AUTHORING_ASSETS_01/02`): rigs/payloads for all
+9 characters + outfit variants. `posestudio.rig`/`saveDir` system props in
+`PoseStudioApp.java` default to `../AI_Models/Kongol/...` relative to the
+lod-studio dir.
+
 ## Updating
 
     git subtree pull --prefix tools/lod/<dir> <upstream-url> main --squash

@@ -36,7 +36,7 @@ class StaticTmd:
         get_static_tmd_frame_end = self.static_tmd_dict.get('Frame End')
         get_static_tmd_parent = self.static_tmd_dict.get('Parent')
 
-        complete_static_tmd_path = f'{self.path_to_file}{get_static_tmd_file_path}'.replace('/', '\\').replace('\\\\', '\\')
+        complete_static_tmd_path = f'{self.path_to_file}{get_static_tmd_file_path}'.replace('/', '/').replace('//', '/')
         this_cc_model_dict = {'Format': 'TMD_CContainer', 'Path': complete_static_tmd_path}
         this_cc_model_binary = binary_to_dict.BinaryToDict(bin_file_to_dict=this_cc_model_dict)
         adjusted_cc_model_binary = self.adjust_tmd_address(original_model_dict=this_cc_model_binary.bin_data_dict)

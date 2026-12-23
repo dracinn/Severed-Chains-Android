@@ -52,7 +52,7 @@ class TmdAnimatedFile:
         get_animated_tmd_frame_end = self.animated_tmd_data.get('Frame End')
         get_animated_tmd_parent = self.animated_tmd_data.get('Parent')
 
-        complete_file_path = f'{self.path_to_file}{get_animated_tmd_file_path}'.replace('/', '\\').replace('\\\\', '\\')
+        complete_file_path = f'{self.path_to_file}{get_animated_tmd_file_path}'.replace('/', '/').replace('//', '/')
         animated_tmd_binary: bytes = b''
         try:
             with open(complete_file_path, 'rb') as binary_file:
@@ -96,7 +96,7 @@ class TmdAnimatedFile:
             total_extra_animations = len(get_animated_tmd_extra_anims)
             for current_extra_animation in range(0, total_extra_animations):
                 current_animation_file = get_animated_tmd_extra_anims[current_extra_animation]
-                complete_extra_anim_file_path = f'{self.path_to_file}{current_animation_file}'.replace('/', '\\').replace('\\\\', '\\')
+                complete_extra_anim_file_path = f'{self.path_to_file}{current_animation_file}'.replace('/', '/').replace('//', '/')
                 animation_binary_file: bytes = b''
                 try:
                     with open(complete_extra_anim_file_path, 'rb') as anim_binary_file:

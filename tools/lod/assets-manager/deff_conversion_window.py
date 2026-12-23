@@ -268,10 +268,10 @@ class QThreadConverting(QThread):
 
 if __name__ == '__main__':
     absolute_path_current = os.path.abspath(os.getcwd())
-    absolute_path_databases = f'{absolute_path_current}\\Databases'
-    icon_app = f'{absolute_path_current}\\Resources\\Dragoon_Eyes.ico'
-    sc_folder_static = f'D:\\TLoD_Modding\\Severed_Chains\\files\\SECT\\DRGN0.BIN\\'
-    deploy_folder_static = f'C:\\Users\\Axel\\Desktop\\TMD_DUMP'
+    absolute_path_databases = f'{absolute_path_current}/Databases'
+    icon_app = f'{absolute_path_current}/Resources/Dragoon_Eyes.ico'
+    sc_folder_static = f'D:/TLoD_Modding/Severed_Chains/files/SECT/DRGN0.BIN/'
+    deploy_folder_static = f'C:/Users/Axel/Desktop/TMD_DUMP'
     testapp = QApplication(sys.argv)
     build_database = database_handler.DatabaseHandler(database_path=absolute_path_databases)
     testwindow = DeffConversionMainWindow(parent=None, icon=icon_app, assets_database=build_database.full_database, sc_folder=sc_folder_static, deploy_folder=deploy_folder_static)
