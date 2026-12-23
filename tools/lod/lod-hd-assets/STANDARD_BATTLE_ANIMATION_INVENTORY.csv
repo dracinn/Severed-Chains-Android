@@ -1,0 +1,64 @@
+character,role,native_slot,native_path,studio_file,disposition
+dart,Idle / normal ready stance,0,characters/dart/models/combat/0,library/pose-studio/outputs/battle-clips/dart/battle-idle-0.anim.json,Included and statically discoverable
+dart,Damage reaction,1,characters/dart/models/combat/1,library/pose-studio/outputs/battle-clips/dart/standard-1.anim.json,Included and statically discoverable
+dart,Guard,5,characters/dart/models/combat/5,library/pose-studio/outputs/battle-clips/dart/standard-5.anim.json,Included and statically discoverable
+dart,Dispirited idle,10,characters/dart/models/combat/10,library/pose-studio/outputs/battle-clips/dart/standard-10.anim.json,Included and statically discoverable
+dart,Low-HP idle,11,characters/dart/models/combat/11,library/pose-studio/outputs/battle-clips/dart/standard-11.anim.json,Included and statically discoverable
+dart,Dead or stunned,14,characters/dart/models/combat/14,library/pose-studio/outputs/battle-clips/dart/standard-14.anim.json,Included and statically discoverable
+dart,"Standard clip 29, victory role unverified",29,characters/dart/models/combat/29,library/pose-studio/outputs/battle-clips/dart/standard-29.anim.json,Included and statically discoverable
+lavitz,Idle / normal ready stance,0,characters/lavitz/models/combat/0,library/pose-studio/outputs/battle-clips/lavitz/battle-idle-0.anim.json,Included and statically discoverable
+lavitz,Damage reaction,1,characters/lavitz/models/combat/1,library/pose-studio/outputs/battle-clips/lavitz/standard-1.anim.json,Included and statically discoverable
+lavitz,Guard,5,characters/lavitz/models/combat/5,library/pose-studio/outputs/battle-clips/lavitz/standard-5.anim.json,Included and statically discoverable
+lavitz,Dispirited idle,10,characters/lavitz/models/combat/10,library/pose-studio/outputs/battle-clips/lavitz/standard-10.anim.json,Included and statically discoverable
+lavitz,Low-HP idle,11,characters/lavitz/models/combat/11,library/pose-studio/outputs/battle-clips/lavitz/standard-11.anim.json,Included and statically discoverable
+lavitz,Dead or stunned,14,characters/lavitz/models/combat/14,library/pose-studio/outputs/battle-clips/lavitz/standard-14.anim.json,Included and statically discoverable
+lavitz,"Standard clip 29, victory role unverified",29,characters/lavitz/models/combat/29,library/pose-studio/outputs/battle-clips/lavitz/standard-29.anim.json,Included and statically discoverable
+shana,Idle / normal ready stance,0,characters/shana/models/combat/0,library/pose-studio/outputs/battle-clips/shana/battle-idle-0.anim.json,Included and statically discoverable
+shana,Damage reaction,1,characters/shana/models/combat/1,library/pose-studio/outputs/battle-clips/shana/standard-1.anim.json,Included and statically discoverable
+shana,Guard,5,characters/shana/models/combat/5,library/pose-studio/outputs/battle-clips/shana/standard-5.anim.json,Included and statically discoverable
+shana,Dispirited idle,10,characters/shana/models/combat/10,library/pose-studio/outputs/battle-clips/shana/standard-10.anim.json,Included and statically discoverable
+shana,Low-HP idle,11,characters/shana/models/combat/11,library/pose-studio/outputs/battle-clips/shana/standard-11.anim.json,Included and statically discoverable
+shana,Dead or stunned,14,characters/shana/models/combat/14,library/pose-studio/outputs/battle-clips/shana/standard-14.anim.json,Included and statically discoverable
+shana,"Standard clip 29, victory role unverified",29,characters/shana/models/combat/29,library/pose-studio/outputs/battle-clips/shana/standard-29.anim.json,Included and statically discoverable
+rose,Idle / normal ready stance,0,characters/rose/models/combat/0,library/pose-studio/outputs/battle-clips/rose/battle-idle-0.anim.json,Included and statically discoverable
+rose,Damage reaction,1,characters/rose/models/combat/1,library/pose-studio/outputs/battle-clips/rose/standard-1.anim.json,Included and statically discoverable
+rose,Guard,5,characters/rose/models/combat/5,library/pose-studio/outputs/battle-clips/rose/standard-5.anim.json,Included and statically discoverable
+rose,Dispirited idle,10,characters/rose/models/combat/10,library/pose-studio/outputs/battle-clips/rose/standard-10.anim.json,Included and statically discoverable
+rose,Low-HP idle,11,characters/rose/models/combat/11,library/pose-studio/outputs/battle-clips/rose/standard-11.anim.json,Included and statically discoverable
+rose,Dead or stunned,14,characters/rose/models/combat/14,library/pose-studio/outputs/battle-clips/rose/standard-14.anim.json,Included and statically discoverable
+rose,"Standard clip 29, victory role unverified",29,characters/rose/models/combat/29,library/pose-studio/outputs/battle-clips/rose/standard-29.anim.json,Included and statically discoverable
+haschel,Idle / normal ready stance,0,characters/haschel/models/combat/0,library/pose-studio/outputs/battle-clips/haschel/battle-idle-0.anim.json,Included and statically discoverable
+haschel,Damage reaction,1,characters/haschel/models/combat/1,library/pose-studio/outputs/battle-clips/haschel/standard-1.anim.json,Included and statically discoverable
+haschel,Guard,5,characters/haschel/models/combat/5,library/pose-studio/outputs/battle-clips/haschel/standard-5.anim.json,Included and statically discoverable
+haschel,Dispirited idle,10,characters/haschel/models/combat/10,library/pose-studio/outputs/battle-clips/haschel/standard-10.anim.json,Included and statically discoverable
+haschel,Low-HP idle,11,characters/haschel/models/combat/11,library/pose-studio/outputs/battle-clips/haschel/standard-11.anim.json,Included and statically discoverable
+haschel,Dead or stunned,14,characters/haschel/models/combat/14,library/pose-studio/outputs/battle-clips/haschel/standard-14.anim.json,Included and statically discoverable
+haschel,"Standard clip 29, victory role unverified",29,characters/haschel/models/combat/29,library/pose-studio/outputs/battle-clips/haschel/standard-29.anim.json,Included and statically discoverable
+albert,Idle / normal ready stance,0,characters/albert/models/combat/0,library/pose-studio/outputs/battle-clips/albert/battle-idle-0.anim.json,Included and statically discoverable
+albert,Damage reaction,1,characters/albert/models/combat/1,library/pose-studio/outputs/battle-clips/albert/standard-1.anim.json,Included and statically discoverable
+albert,Guard,5,characters/albert/models/combat/5,library/pose-studio/outputs/battle-clips/albert/standard-5.anim.json,Included and statically discoverable
+albert,Dispirited idle,10,characters/albert/models/combat/10,library/pose-studio/outputs/battle-clips/albert/standard-10.anim.json,Included and statically discoverable
+albert,Low-HP idle,11,characters/albert/models/combat/11,library/pose-studio/outputs/battle-clips/albert/standard-11.anim.json,Included and statically discoverable
+albert,Dead or stunned,14,characters/albert/models/combat/14,library/pose-studio/outputs/battle-clips/albert/standard-14.anim.json,Included and statically discoverable
+albert,"Standard clip 29, victory role unverified",29,characters/albert/models/combat/29,library/pose-studio/outputs/battle-clips/albert/standard-29.anim.json,Included and statically discoverable
+meru,Idle / normal ready stance,0,characters/meru/models/combat/0,library/pose-studio/outputs/battle-clips/meru/battle-idle-0.anim.json,Included and statically discoverable
+meru,Damage reaction,1,characters/meru/models/combat/1,library/pose-studio/outputs/battle-clips/meru/standard-1.anim.json,Included and statically discoverable
+meru,Guard,5,characters/meru/models/combat/5,library/pose-studio/outputs/battle-clips/meru/standard-5.anim.json,Included and statically discoverable
+meru,Dispirited idle,10,characters/meru/models/combat/10,library/pose-studio/outputs/battle-clips/meru/standard-10.anim.json,Included and statically discoverable
+meru,Low-HP idle,11,characters/meru/models/combat/11,library/pose-studio/outputs/battle-clips/meru/standard-11.anim.json,Included and statically discoverable
+meru,Dead or stunned,14,characters/meru/models/combat/14,library/pose-studio/outputs/battle-clips/meru/standard-14.anim.json,Included and statically discoverable
+meru,"Standard clip 29, victory role unverified",29,characters/meru/models/combat/29,library/pose-studio/outputs/battle-clips/meru/standard-29.anim.json,Included and statically discoverable
+kongol,Idle / normal ready stance,0,characters/kongol/models/combat/0,library/pose-studio/outputs/battle-clips/kongol/normal-ready-0.anim.json,Included and statically discoverable
+kongol,Damage reaction,1,characters/kongol/models/combat/1,library/pose-studio/outputs/battle-clips/kongol/standard-1.anim.json,Included and statically discoverable
+kongol,Guard,5,characters/kongol/models/combat/5,library/pose-studio/outputs/battle-clips/kongol/standard-5.anim.json,Included and statically discoverable
+kongol,Dispirited idle,10,characters/kongol/models/combat/10,library/pose-studio/outputs/battle-clips/kongol/standard-10.anim.json,Included and statically discoverable
+kongol,Low-HP idle,11,characters/kongol/models/combat/11,library/pose-studio/outputs/battle-clips/kongol/standard-11.anim.json,Included and statically discoverable
+kongol,Dead or stunned,14,characters/kongol/models/combat/14,library/pose-studio/outputs/battle-clips/kongol/standard-14.anim.json,Included and statically discoverable
+kongol,"Standard clip 29, victory role unverified",29,characters/kongol/models/combat/29,library/pose-studio/outputs/battle-clips/kongol/standard-29.anim.json,Included and statically discoverable
+miranda,Idle / normal ready stance,0,characters/miranda/models/combat/0,library/pose-studio/outputs/battle-clips/miranda/battle-idle-0.anim.json,Included and statically discoverable
+miranda,Damage reaction,1,characters/miranda/models/combat/1,library/pose-studio/outputs/battle-clips/miranda/standard-1.anim.json,Included and statically discoverable
+miranda,Guard,5,characters/miranda/models/combat/5,library/pose-studio/outputs/battle-clips/miranda/standard-5.anim.json,Included and statically discoverable
+miranda,Dispirited idle,10,characters/miranda/models/combat/10,library/pose-studio/outputs/battle-clips/miranda/standard-10.anim.json,Included and statically discoverable
+miranda,Low-HP idle,11,characters/miranda/models/combat/11,library/pose-studio/outputs/battle-clips/miranda/standard-11.anim.json,Included and statically discoverable
+miranda,Dead or stunned,14,characters/miranda/models/combat/14,library/pose-studio/outputs/battle-clips/miranda/standard-14.anim.json,Included and statically discoverable
+miranda,"Standard clip 29, victory role unverified",29,characters/miranda/models/combat/29,library/pose-studio/outputs/battle-clips/miranda/standard-29.anim.json,Included and statically discoverable
