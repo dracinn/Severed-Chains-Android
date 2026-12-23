@@ -1,0 +1,100 @@
+/* HD Pose Studio: selected and focus states. The rest of the editor keeps the default theme. */
+
+/* The inspector shows its tabs in InspectorTabBar; the TabPane's own header would repeat them and hide some behind an arrow. */
+.studio-inspector > .tab-header-area {
+  visibility: hidden;
+  -fx-min-height: 0;
+  -fx-pref-height: 0;
+  -fx-max-height: 0;
+  -fx-padding: 0;
+}
+
+.inspector-tab-bar {
+  -fx-background-color: #dde3ea;
+  -fx-border-color: #c5ccd6;
+  -fx-border-width: 0 0 1 0;
+}
+
+.inspector-tab-button {
+  -fx-padding: 4 7 4 7;
+  -fx-background-color: #f4f6f9;
+  -fx-background-radius: 3;
+  -fx-border-color: #c5ccd6;
+  -fx-border-radius: 3;
+  -fx-text-fill: #1f2933;
+}
+
+.inspector-tab-button:hover {
+  -fx-background-color: #e6f0fb;
+}
+
+/* Selected is shown by fill and weight, not by colour alone. */
+.inspector-tab-button:selected {
+  -fx-background-color: #1d5fa8;
+  -fx-border-color: #134272;
+  -fx-text-fill: white;
+  -fx-font-weight: bold;
+}
+
+.inspector-tab-button:focused {
+  -fx-border-color: #e8a317;
+  -fx-border-width: 2;
+  -fx-padding: 3 6 3 6;
+}
+
+/* Tighter top bar so it stays on one line on a laptop screen. */
+.quick-bar > .button, .quick-bar > .toggle-button {
+  -fx-padding: 4 6 4 6;
+}
+
+.menu-row {
+  -fx-background-color: #e8ecf2;
+}
+
+.menu-row > .menu-bar {
+  -fx-background-color: transparent;
+}
+
+.menu-row > .quick-bar > .button {
+  -fx-padding: 2 10 2 10;
+}
+
+/* The Original / Full Strength / Blended choice on the dark timeline. */
+.preview-choice {
+  -fx-background-color: #2d333b;
+  -fx-text-fill: #d0d7de;
+  -fx-border-color: #4b535f;
+}
+
+.preview-choice:selected {
+  -fx-background-color: #2f7fd1;
+  -fx-text-fill: white;
+  -fx-font-weight: bold;
+  -fx-border-color: #9cc9f5;
+}
+
+.preview-choice:focused {
+  -fx-border-color: #e8a317;
+}
+
+.timeline-separator {
+  -fx-text-fill: #5b6572;
+}
+
+.primary-action {
+  -fx-base: #2f7fd1;
+  -fx-font-weight: bold;
+}
+
+.section-heading {
+  -fx-font-weight: bold;
+  -fx-font-size: 12px;
+}
+
+.studio-status-bar {
+  -fx-background-color: #e8ecf2;
+  -fx-border-color: #c5ccd6;
+  -fx-border-width: 1 0 0 0;
+  -fx-padding: 2 8 2 8;
+  -fx-font-size: 11px;
+}

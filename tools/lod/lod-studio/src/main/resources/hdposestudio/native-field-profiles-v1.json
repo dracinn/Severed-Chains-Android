@@ -1,0 +1,66 @@
+{
+  "format": "hd-pose-studio-native-field-profiles",
+  "version": 1,
+  "scope": "Qualified retail identity and animation bank layout only",
+  "profiles": [
+    {
+      "id": "dart-native",
+      "display_name": "Dart (Field)",
+      "char_id": 0,
+      "character": "dart",
+      "domain": "field",
+      "archive": "SECT/DRGN21.BIN/725",
+      "model_member": 0,
+      "texture_member": "SECT/DRGN21.BIN/725/textures/0",
+      "native_sha256": "0e4d55fa11640f416ff5d5ec339ce906bd0d67613f887d902f7dac86945d7cf8",
+      "native_fingerprint": "bea92e3789fb72133ef08cb0408aab9b258e25e62fc9663589e88b646395a1e8",
+      "native_parts": 15,
+      "first_animation_member": 1,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "LeftForeArm": 0,
+        "RightForeArm": 1,
+        "Spine1": 2,
+        "LeftFoot": 3,
+        "RightFoot": 4,
+        "LeftHand": 5,
+        "RightHand": 6,
+        "Neck": 7,
+        "Hips": 8,
+        "LeftLeg": 9,
+        "RightLeg": 10,
+        "LeftArm": 11,
+        "RightArm": 12,
+        "LeftUpLeg": 13,
+        "RightUpLeg": 14
+      },
+      "hips_part": 8,
+      "hand_parts": { "left": 5, "right": 6 },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "FieldPartyRigSkin + SECT/DRGN21.BIN/725/0 revalidation"
+      },
+      "non_driver_parts": [],
+      "weapon": { "family": "fists", "parts": [], "primary_hand": "right", "capabilities": [] },
+      "height_parts": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    },
+    {
+      "id": "dart-sword",
+      "form_of": "dart-native",
+      "display_name": "Dart (Field, sword-equipped)",
+      "archive": "SECT/DRGN21.BIN/725",
+      "model_member": 66,
+      "native_sha256": "bc8f23c5162ac5c0980a0ad732fbf2e7c1d51387c07f4d7b264973207c8a3c98",
+      "native_fingerprint": "d09f951783ab87af941e4cac0568e707c5f7fc4ffbb120c0167378cee77ce209",
+      "native_parts": 15,
+      "first_animation_member": 67,
+      "animation_slots": 32,
+      "native_sword": {
+        "part": 6,
+        "shares_geometry_with": "right hand",
+        "face_indices": [6, 7, 8, 9, 14, 15, 16, 17, 18, 19]
+      }
+    }
+  ]
+}

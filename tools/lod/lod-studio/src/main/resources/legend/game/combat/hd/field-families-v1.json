@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "families": [
+    {
+      "id": "dart-field",
+      "character": "dart-native",
+      "char_id": 0,
+      "rig_group": "dart-field-body-15",
+      "rig_parts": 15,
+      "reference_form": "standing",
+      "sword_form": "sword",
+      "forms": [
+        {
+          "id": "standing",
+          "model": "SECT/DRGN21.BIN/725/0",
+          "native_model_sha256": "0e4d55fa11640f416ff5d5ec339ce906bd0d67613f887d902f7dac86945d7cf8",
+          "native_fingerprint": "bea92e3789fb72133ef08cb0408aab9b258e25e62fc9663589e88b646395a1e8",
+          "native_parts": 15,
+          "weapon": "none"
+        },
+        {
+          "id": "sword",
+          "model": "SECT/DRGN21.BIN/725/66",
+          "native_model_sha256": "bc8f23c5162ac5c0980a0ad732fbf2e7c1d51387c07f4d7b264973207c8a3c98",
+          "native_fingerprint": "d09f951783ab87af941e4cac0568e707c5f7fc4ffbb120c0167378cee77ce209",
+          "native_parts": 15,
+          "weapon": "sword",
+          "animation_member": 67
+        },
+        {
+          "id": "detailed",
+          "model": "SECT/DRGN21.BIN/20/0",
+          "native_model_sha256": "c98e332eba70ca91eaf5b3d8ee09dd97b04f365d40182e2feb6f07bbed404d1d",
+          "alternate_model_sha256": ["e54027ac459be6fda764343b36e21172aa37c0d404b3ab5e0a387e762440564f"],
+          "native_fingerprint": "ba909715a3a51ec9caea6005077ce6be07480949d904b7ef425ab0dabb226f46",
+          "native_parts": 15,
+          "weapon": "none"
+        },
+        {
+          "id": "low",
+          "model": "SECT/DRGN21.BIN/50/0",
+          "native_model_sha256": "16de3822068af6a80eddb2b3565ff9b41d77def60fcef3e0061b9b4bdc30f72f",
+          "native_fingerprint": "0ffabbb62e3cbb8cc7ae03a296b4e82c3d1d8323ef43e042bf95f39e1a912b05",
+          "native_parts": 15,
+          "weapon": "none"
+        },
+        {
+          "id": "cut12",
+          "model": "SECT/DRGN21.BIN/41/0",
+          "native_model_sha256": "157d382c2dd94b355cde1a376d4d7db95fed1e90e55a15892095fb4533cedfae",
+          "native_fingerprint": "a3f578636f6619c1304b1d0874370b0052a5ed859d0b99f3ea99c1e38702e7fa",
+          "native_parts": 15,
+          "weapon": "none"
+        },
+        {
+          "id": "cut112",
+          "model": "SECT/DRGN21.BIN/341/0",
+          "native_model_sha256": "3a5fb7e527c0223149b2c3dfff1cd523654776acb85f2570f8f22e60959753cf",
+          "native_fingerprint": "f59f526fec64248fdbd94640f95a7a92037efa2063e68e0611d50a7413ea0106",
+          "native_parts": 15,
+          "weapon": "sword"
+        },
+        {
+          "id": "cut227",
+          "model": "SECT/DRGN22.BIN/686/0",
+          "native_model_sha256": "929210c6d150f7293de030e675094fd9b9d64a5ab0538ecba32db9ad6dbe05a3",
+          "native_fingerprint": "0ffabbb62e3cbb8cc7ae03a296b4e82c3d1d8323ef43e042bf95f39e1a912b05",
+          "native_parts": 15,
+          "weapon": "none"
+        },
+        {
+          "id": "cut460",
+          "model": "SECT/DRGN23.BIN/395/0",
+          "native_model_sha256": "ca77a44159a5d2afc3f8a30b45f009d3ca72b8308f3d4099beb6b9054b01e5ae",
+          "native_fingerprint": "ae9d7c8dfcac4d3743f67e5a76b773bba41e32ed629159a5f24116951d0e9769",
+          "native_parts": 15,
+          "weapon": "none"
+        },
+        {
+          "id": "ax",
+          "model": "SECT/DRGN21.BIN/128/33",
+          "native_model_sha256": "5e33ea058925838de846b0697d4c696a7e788dd2035c8fd6cf13cd8389fd822f",
+          "native_fingerprint": "00e324ee2585274c9cc7facd8697a2f90751c616d18d8e03df1788a6a60878e1",
+          "native_parts": 16,
+          "weapon": "ax",
+          "driver_map": [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          "native_visible_parts": [2]
+        }
+      ]
+    }
+  ]
+}

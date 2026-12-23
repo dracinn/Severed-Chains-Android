@@ -1,0 +1,60 @@
+{
+  "distribution": "HD-Pose-Studio-v0.3.1-beta-win64.zip",
+  "components": [
+    {
+      "jar": "gson-2.13.2.jar",
+      "bytes": 289901,
+      "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+    },
+    {
+      "jar": "joml-1.10.8.jar",
+      "bytes": 778846,
+      "sha256": "bf19510145178df82cd3bd37edd514c13f411531ec5545299fd3abcbc98fe7c2"
+    },
+    {
+      "jar": "lwjgl-3.4.3-natives-linux.jar",
+      "bytes": 137717,
+      "sha256": "d719e545a6db4ea87eb64d55630ba628755572bb5b56d51a1548347b5354cadb"
+    },
+    {
+      "jar": "lwjgl-3.4.3-natives-windows.jar",
+      "bytes": 178848,
+      "sha256": "19949bca7b780f55e5d2db12ac061a7657a4c1b7c860c30607f5406e7017aa2b"
+    },
+    {
+      "jar": "lwjgl-3.4.3.jar",
+      "bytes": 1255440,
+      "sha256": "46eeca5471833c3cf5da3c1da015b41e3bb3eb16dd3da03f366886da10096751"
+    },
+    {
+      "jar": "lwjgl-assimp-3.4.3-natives-windows.jar",
+      "bytes": 3151351,
+      "sha256": "459c624bb6947469e7081acdec6089580b9c8f42c357adeb1ae83bc76267a0e4"
+    },
+    {
+      "jar": "lwjgl-assimp-3.4.3.jar",
+      "bytes": 259902,
+      "sha256": "6e42be582e5215a0d94a7fe098076426a988cc1c039287ba4eed8a73c4a78a5c"
+    },
+    {
+      "jar": "lwjgl-stb-3.4.3-natives-linux.jar",
+      "bytes": 286507,
+      "sha256": "5c66a2f11b18062b62ef9c6433f753720f7bdad44b18ab4078a0a6404a64a720"
+    },
+    {
+      "jar": "lwjgl-stb-3.4.3-natives-windows.jar",
+      "bytes": 293076,
+      "sha256": "28dc585f78f577c9773078bd7545d3e97700dfaa2f440c2e31f286321e26063d"
+    },
+    {
+      "jar": "lwjgl-stb-3.4.3.jar",
+      "bytes": 143041,
+      "sha256": "544753f5e49c53580949b9f1fc341f0e434991303c93d5a428fbaafaacc2cd69"
+    },
+    {
+      "jar": "posestudio.jar",
+      "bytes": 1453229,
+      "sha256": "e5c5194ff8660651059b4a92891fd5671551610367eae8e54cf2129406bc3209"
+    }
+  ]
+}

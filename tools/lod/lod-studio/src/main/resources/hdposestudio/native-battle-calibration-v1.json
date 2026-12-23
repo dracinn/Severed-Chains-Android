@@ -1,0 +1,289 @@
+{
+    "format":  "hd-pose-studio-native-battle-calibration",
+    "version":  1,
+    "scope":  "how the accepted battle binds were calibrated against each native battle model: the reference pose is key 0 of clip 0; chain end points are the per-coordinate median over every key of the listed clips; the body height uses the listed parts; geometry mode takes the bone direction from the part geometry (Lavitz and Rose: part origins are not joints)",
+    "characters":  [
+                       {
+                           "id": "dart",
+                           "axes_mode": "default",
+                           "height_parts": [
+                               0,
+                               1,
+                               2,
+                               3,
+                               4,
+                               5,
+                               6,
+                               7,
+                               8,
+                               9,
+                               10,
+                               11,
+                               12,
+                               13,
+                               15,
+                               16
+                           ],
+                           "clips": [
+                               "0",
+                               "1",
+                               "5",
+                               "10",
+                               "11",
+                               "14",
+                               "29"
+                           ],
+                           "source_script": "tools/fieldintake/prepare_dart_battle_bind.py (retained native clip inventory; uses the shared V3 calibration algorithm)"
+                       },
+                       {
+                           "id":  "albert",
+                           "axes_mode":  "default",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                2,
+                                                4,
+                                                5,
+                                                6,
+                                                7,
+                                                8,
+                                                9,
+                                                15,
+                                                16,
+                                                17,
+                                                18,
+                                                19,
+                                                20
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_rig_battle_bind.py"
+                       },
+                       {
+                           "id":  "lavitz",
+                           "axes_mode":  "geometry",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                2,
+                                                4,
+                                                5,
+                                                6,
+                                                7,
+                                                8,
+                                                9,
+                                                10,
+                                                11,
+                                                12,
+                                                13,
+                                                14,
+                                                15
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_rig_battle_bind.py"
+                       },
+                       {
+                           "id":  "haschel",
+                           "axes_mode":  "default",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                2,
+                                                3,
+                                                4,
+                                                5,
+                                                6,
+                                                7,
+                                                10,
+                                                11,
+                                                12,
+                                                13,
+                                                14,
+                                                15,
+                                                16
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_rig_battle_bind.py"
+                       },
+                       {
+                           "id":  "kongol",
+                           "axes_mode":  "default",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                2,
+                                                3,
+                                                4,
+                                                5,
+                                                6,
+                                                7,
+                                                8,
+                                                12,
+                                                13,
+                                                14,
+                                                15,
+                                                16,
+                                                17
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_rig_battle_bind.py"
+                       },
+                       {
+                           "id":  "meru",
+                           "axes_mode":  "default",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                2,
+                                                3,
+                                                4,
+                                                6,
+                                                7,
+                                                8,
+                                                12,
+                                                15,
+                                                16,
+                                                17,
+                                                18,
+                                                19,
+                                                20
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_rig_battle_bind.py"
+                       },
+                       {
+                           "id":  "rose",
+                           "axes_mode":  "geometry",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                2,
+                                                5,
+                                                6,
+                                                8,
+                                                9,
+                                                10,
+                                                11,
+                                                12,
+                                                13,
+                                                14,
+                                                15,
+                                                16,
+                                                17
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_rig_battle_bind.py"
+                       },
+                       {
+                           "id":  "shana",
+                           "axes_mode":  "default",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                5,
+                                                6,
+                                                7,
+                                                8,
+                                                9,
+                                                10,
+                                                11,
+                                                12,
+                                                13,
+                                                14,
+                                                15,
+                                                16,
+                                                17,
+                                                18,
+                                                19
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_shana_battle_bind.py"
+                       },
+                       {
+                           "id":  "miranda",
+                           "axes_mode":  "default",
+                           "height_parts":  [
+                                                0,
+                                                1,
+                                                6,
+                                                7,
+                                                8,
+                                                9,
+                                                10,
+                                                11,
+                                                12,
+                                                13,
+                                                14,
+                                                15,
+                                                16,
+                                                17,
+                                                18
+                                            ],
+                           "clips":  [
+                                         "0",
+                                         "1",
+                                         "5",
+                                         "10",
+                                         "11",
+                                         "14",
+                                         "29"
+                                     ],
+                           "source_script":  "tools/fieldintake/prepare_rig_battle_bind.py"
+                       }
+                   ]
+}

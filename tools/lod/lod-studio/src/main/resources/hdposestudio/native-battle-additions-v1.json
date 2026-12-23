@@ -1,0 +1,85 @@
+{
+  "format": "hd-pose-studio-native-battle-additions",
+  "version": 1,
+  "scope": "Complete 35 retail normal Additions across all 9 playable characters (SECT/DRGN0.BIN/<id>/<slot>), reconciled with engine LodAdditions.java and M3-4B.1 ADDITION_COVERAGE_MATRIX.csv. Shana and Miranda have no Additions.",
+  "characters": [
+    {
+      "id": "dart",
+      "additions": [
+        { "id": 4031, "registry_id": "double_slash", "name": "Double Slash", "slots": [16, 17] },
+        { "id": 4032, "registry_id": "volcano", "name": "Volcano", "slots": [16, 17, 18, 19] },
+        { "id": 4033, "registry_id": "burning_rush", "name": "Burning Rush", "slots": [16, 17, 18] },
+        { "id": 4034, "registry_id": "crush_dance", "name": "Crush Dance", "slots": [16, 17, 18, 19, 20] },
+        { "id": 4035, "registry_id": "madness_hero", "name": "Madness Hero", "slots": [16, 17, 18, 19, 20, 21] },
+        { "id": 4036, "registry_id": "moon_strike", "name": "Moon Strike", "slots": [16, 17, 18, 19, 20, 21, 22] },
+        { "id": 4037, "registry_id": "blazing_dynamo", "name": "Blazing Dynamo", "slots": [16, 17, 18, 19, 20, 21, 22, 23, 24] }
+      ]
+    },
+    {
+      "id": "lavitz",
+      "additions": [
+        { "id": 4039, "registry_id": "harpoon", "name": "Harpoon", "slots": [16, 17] },
+        { "id": 4040, "registry_id": "spinning_cane", "name": "Spinning Cane", "slots": [16, 17, 18, 19, 25] },
+        { "id": 4041, "registry_id": "rod_typhoon", "name": "Rod Typhoon", "slots": [16, 17, 18, 19, 20, 25] },
+        { "id": 4042, "registry_id": "gust_of_wind_dance", "name": "Gust of Wind Dance", "slots": [16, 17, 18, 19, 20, 21, 22, 25] },
+        { "id": 4043, "registry_id": "flower_storm", "name": "Flower Storm", "slots": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25] }
+      ]
+    },
+    {
+      "id": "rose",
+      "additions": [
+        { "id": 4055, "registry_id": "whip_smack", "name": "Whip Smack", "slots": [16, 17] },
+        { "id": 4056, "registry_id": "more_more", "name": "More and More", "slots": [16, 17, 18] },
+        { "id": 4057, "registry_id": "hard_blade", "name": "Hard Blade", "slots": [16, 17, 18, 19, 20, 21, 24] },
+        { "id": 4058, "registry_id": "demons_dance", "name": "Demon's Dance", "slots": [16, 17, 18, 19, 20, 21, 22, 23, 24] }
+      ]
+    },
+    {
+      "id": "haschel",
+      "additions": [
+        { "id": 4063, "registry_id": "double_punch", "name": "Double Punch", "slots": [16, 17] },
+        { "id": 4064, "registry_id": "ferry_of_styx", "name": "Ferry of Styx", "slots": [16, 17, 18] },
+        { "id": 4065, "registry_id": "summon_4_gods", "name": "Summon 4 Gods", "slots": [16, 17, 18, 19, 25] },
+        { "id": 4066, "registry_id": "five_ring_shattering", "name": "Five Ring Shattering", "slots": [16, 17, 18, 19, 20, 25] },
+        { "id": 4067, "registry_id": "hex_hammer", "name": "Hex Hammer", "slots": [16, 17, 18, 19, 20, 21, 22] },
+        { "id": 4068, "registry_id": "omni_sweep", "name": "Omni Sweep", "slots": [16, 17, 18, 19, 20, 21, 22, 23] }
+      ]
+    },
+    {
+      "id": "albert",
+      "additions": [
+        { "id": 4071, "registry_id": "albert_harpoon", "name": "Harpoon", "slots": [16, 17] },
+        { "id": 4072, "registry_id": "albert_spinning_cane", "name": "Spinning Cane", "slots": [16, 17, 18] },
+        { "id": 4073, "registry_id": "albert_rod_typhoon", "name": "Rod Typhoon", "slots": [16, 17, 18, 19, 20] },
+        { "id": 4074, "registry_id": "albert_gust_of_wind_dance", "name": "Gust of Wind Dance", "slots": [16, 17, 18, 19, 20, 21, 22] },
+        { "id": 4075, "registry_id": "albert_flower_storm", "name": "Flower Storm", "slots": [16, 17, 18, 19, 20, 21, 22, 23, 25] }
+      ]
+    },
+    {
+      "id": "meru",
+      "additions": [
+        { "id": 4079, "registry_id": "double_smack", "name": "Double Smack", "slots": [16, 17, 24] },
+        { "id": 4080, "registry_id": "hammer_spin", "name": "Hammer Spin", "slots": [16, 17, 18, 19, 24] },
+        { "id": 4081, "registry_id": "cool_boogie", "name": "Cool Boogie", "slots": [16, 17, 18, 19, 20, 24] },
+        { "id": 4082, "registry_id": "cats_cradle", "name": "Cat's Cradle", "slots": [16, 17, 18, 19, 20, 21, 22, 24, 25] },
+        { "id": 4083, "registry_id": "perky_step", "name": "Perky Step", "slots": [16, 17, 18, 19, 20, 21, 22, 23, 24, 25] }
+      ]
+    },
+    {
+      "id": "kongol",
+      "additions": [
+        { "id": 4087, "registry_id": "pursuit", "name": "Pursuit", "slots": [16, 17] },
+        { "id": 4088, "registry_id": "inferno", "name": "Inferno", "slots": [16, 17, 18, 19] },
+        { "id": 4089, "registry_id": "bone_crush", "name": "Bone Crush", "slots": [16, 17, 18, 19, 20, 21, 25] }
+      ]
+    },
+    {
+      "id": "shana",
+      "additions": []
+    },
+    {
+      "id": "miranda",
+      "additions": []
+    }
+  ]
+}
