@@ -71,3 +71,9 @@ android-release.jks
 # IDE build output (Eclipse / VS Code Java)
 /bin/
 .wrangler/
+
+# Vendored LoD modding tools
+/tools/lod/.venv/
+/tools/lod/**/__pycache__/
+/tools/lod/**/build/
+/tools/lod/**/.gradle/

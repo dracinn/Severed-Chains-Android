@@ -29,6 +29,34 @@ platform build and NOT part of the mod classpath scan.
 3. `lod-studio` → import `.glb`, calibrate, package → preview in LOD-HD-Player
 4. `tmd-converter` / `blender-anim` / `texture-converter` for native-format work
 
+## Running on macOS (verified arm64)
+
+Python tools share one venv (created at `tools/lod/.venv`, gitignored):
+
+    cd tools/lod
+    python3.14 -m venv .venv          # 3.14: tkinter + wheels for PyQt6/scipy
+    .venv/bin/pip install PyQt6 Pillow numpy pygltflib scipy TkToolTip
+    # shim: tools import `tktooltip` but the package ships module `TkToolTip`
+    printf 'from TkToolTip import *\nfrom TkToolTip import ToolTip, ToolTipStatus\n' \
+      > .venv/lib/python3.14/site-packages/tktooltip.py
+
+Launch (from each tool's dir so its relative imports resolve):
+
+    cd assets-manager    && ../.venv/bin/python main_gui.py      # PyQt6 GUI
+    cd texture-converter && ../.venv/bin/python main_gui.py      # tkinter GUI
+    cd tmd-converter     && ../.venv/bin/python tlod_tmd_converter.py
+
+Java/Gradle (JDK 25 via Homebrew; both detect `natives-macos-arm64`):
+
+    cd lod-studio    && ./gradlew run          # wrapper copied from repo root
+    cd lod-hd-player && ./gradlew run          # ships its own wrapper
+
+`blender-anim/blender_to_saf.py` — Blender addon (verified on Blender 5.3.1,
+`brew install --cask blender`): Edit > Preferences > Add-ons > Install… pick
+the file, enable "Blender to SAF", panel appears in View3D sidebar.
+
+`lod-hd-assets/tools/` scripts need only PIL+numpy (already in the venv).
+
 ## Updating
 
     git subtree pull --prefix tools/lod/<dir> <upstream-url> main --squash
