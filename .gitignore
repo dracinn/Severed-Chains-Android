@@ -1,0 +1,102 @@
+*.rom
+*.mcr
+*.ddmp
+*.conf
+!launch.conf
+*.dcnf
+
+
+
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+
+
+
+.gradle
+/build/
+/out/
+
+# Ignore Gradle GUI config
+gradle-app.setting
+
+# Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
+!gradle-wrapper.jar
+
+# Cache of project
+.gradletasknamecache
+
+# # Work around https://youtrack.jetbrains.com/issue/IDEA-116898
+# gradle/wrapper/gradle-wrapper.properties
+
+
+
+# Mac
+.DS_STORE
+
+# JDK files
+/jdk*
+
+# Local prepared derivative and runtime files; approved master lives outside repo.
+/trellis-assets/
+/trellis-assets-75000/
+/shana-assets/
+/shana-assets-grip/
+/shana-assets-grip-180/
+/shana-assets-socket-basis/
+/shana-assets-glb/
+/shana-assets-glb-socket-*/
+/tools/shana/__pycache__/
+/saves/
+/files/
+/isos/
+/trellis-evidence/
+/plos-evidence/
+/plos-assets-full-*/
+/tools/plos/__pycache__/
+/tools/trellis/__pycache__/
+/rose-assets/
+/rose-assets-bind-*/
+/tools/rose/__pycache__/
+/feyrbrand-assets-*/
+/feyrbrand-trial/
+/tools/feyrbrand/__pycache__/
+/outputs/dart-field-detailed-bind-v1/
+
+/meru-assets/
+/meru-assets-bind-*/
+/meru-assets-autorig-*/
+/meru-assets-finger-curl-*/
+/tools/meru/__pycache__/
+
+/rose-field-assets/
+/rose-field-trial/
+/albert-field-assets/
+/albert-field-assets-cut11/
+/albert-field-assets-cut11-mirror/
+/albert-field-trial/
+/rose-field-assets-crouch/
+/rose-field-assets-multi-stage/
+/rose-field-assets-model5/
+/rose-field-assets-v3/
+__pycache__/

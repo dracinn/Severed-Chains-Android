@@ -1,0 +1,65 @@
+{
+  "revision": 1,
+  "modules": [
+    {
+      "id": "disc1_scenery",
+      "provider": "seraphim.disc1.Disc1Scenery",
+      "group": "General",
+      "sha256": "13f447ed56b07c11393c382f18535413db96640464b87de056e1cdcc5b87f7d2"
+    },
+    {
+      "id": "later_scenery",
+      "provider": "seraphim.later.LaterScenery",
+      "group": "General",
+      "sha256": "549216a7abff67373c0675c04b3ef5ac06f8ad123a526e39394ee2994044cdb2"
+    },
+    {
+      "id": "seles_village",
+      "provider": "seraphim.seles.SelesVillage",
+      "group": "Seles",
+      "sha256": "3ed14287bed48b7d9922219dd79ccbd292fcfd30978d2b96cf052a7b54699b6b"
+    },
+    {
+      "id": "seles_overlook",
+      "provider": "seraphim.seles.SelesOverlook",
+      "group": "Seles",
+      "sha256": "b78131450653db1cd3db4b7a59bbe8a3713eee3be1423610ccd628d598e4fd3b"
+    },
+    {
+      "id": "seles_parents",
+      "provider": "seraphim.seles.SelesParents",
+      "group": "Seles",
+      "sha256": "4bb9822f879d2d9982dc24b3f419b2e10b35ad0ad9c0dffa24bc770dd7d7837c"
+    },
+    {
+      "id": "fletz_entrance",
+      "provider": "seraphim.fletz.FletzEntrance",
+      "group": "Fletz",
+      "sha256": "e8b833c03236e06330c0bd993dd272d8ff022ba7433903cdd49767e74fe99f1c"
+    },
+    {
+      "id": "fletz_canal_bridge",
+      "provider": "seraphim.fletz.FletzCanalBridge",
+      "group": "Fletz",
+      "sha256": "091066818f2ba87865114b084bb5976b1b5d52a4cc90f0353485894469366336"
+    },
+    {
+      "id": "fletz_crystal_shop",
+      "provider": "seraphim.fletz.FletzCrystalShop",
+      "group": "Fletz",
+      "sha256": "56f95daa91ddb7c5e75b5cffe01ec227fc6cd8ce0443ede9f584b025185b759b"
+    },
+    {
+      "id": "fletz_city",
+      "provider": "seraphim.fletz.FletzCity",
+      "group": "Fletz",
+      "sha256": "9ba572afc0dc576a5b64536f5e5df9702d451c6a20dbe195386a2345ff739565"
+    },
+    {
+      "id": "donau_city",
+      "provider": "seraphim.donau.DonauCity",
+      "group": "Donau",
+      "sha256": "0a7f159b05c715d1b12327c2011ac7d5b19d5d50df0deda9de66dceeeab2568f"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+function Test-ManagedPath([string]$Path) {
+  $Path -cmatch '^runtime/.+' -or $Path -cin $installedFront -or $Path -ceq 'HD Backgrounds.cmd' -or
+    ($Path -cmatch '^state/.+' -and $Path -inotmatch '^state/(scenery\.json|scenery-trust|config\.conf|saves|mods|corrections|corrections\.disabled|user-packages|\.launch)(/|$)')
+}
+
+function Show-BackgroundsHint($Index, [string]$Root) {
+  if ($Index.files.path -cnotcontains 'HD Backgrounds.cmd') { return }
+  Write-Host "Optional backgrounds: open $Root\HD Backgrounds.cmd before Play HD."
+  if ($Action -eq 'Setup' -and $env:LOD_HD_UNATTENDED -ne '1' -and
+      [Environment]::UserInteractive -and ![Console]::IsInputRedirected -and ![Console]::IsOutputRedirected) {
+    $null = Read-Host 'Press Enter to finish'
+  }
+}
+
+$zip = $null
+$mediaStream = $null
+$lock = $null
+$guard = $null
+try {
+  if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or
+      [Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64' -or ![Environment]::Is64BitProcess) {
+    throw 'Use 64-bit Windows PowerShell on Windows x64.'
+  }
+  $media = Get-Ordinary $PSScriptRoot
+  $root = Get-Ordinary $InstallRoot -MayBeMissing
+  $control = Get-Member $root '.hd-control'
+  $activePath = Get-Member $control 'active.json'
+  $journalPath = Get-Member $control 'pending.json'
+  $marker = Get-Member $control 'identity'
+  $uninstalledIdentity = 'sc-hd-player-uninstalled-v1'
+  $operationPath = Get-Member $control 'operation.lock'
+  $members = $null
+  $applying = $Action -in 'Setup','Repair','Upgrade'
+  if ($applying -or $Action -eq 'Update') {
+    foreach ($oldFolder in 'LOD HD Player Beta 0.1.3','LOD HD Player Beta 0.1.2','LOD HD Player Beta') {
+      Assert-Separate $root ([IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA $oldFolder)))
+    }
+  }
+
+  $archivePath = ''
+  $cached = $media -ieq (Get-Member $control "media/$indexPin")
+  if ($OperationLock) {
+    $downloads = Get-Member $control 'downloads'
+    if (!$OperationLock.CanWrite -or $OperationLock.Name -ine $operationPath -or $Action -ne 'Upgrade' -or
+        [IO.Path]::GetDirectoryName($media) -ine $downloads -or [IO.Path]::GetFileName($media) -cnotmatch '^[0-9a-f]{32}$') {
+      throw 'Invalid internal update staging or operation lock.'
+    }
+  } elseif (!$cached) {
+    Assert-Separate $root $media
+  }
+  if ($applying) {
+    if ($Archive) {
+      $archivePath = Get-Ordinary $Archive
+      if ($OperationLock) {
+        if ([IO.Path]::GetDirectoryName($archivePath) -ine $media) { throw 'The updater archive escaped staging.' }
+      } else { Assert-Separate $root $archivePath }
+      $mediaStream = [IO.File]::OpenRead($archivePath)
+      $zip = [IO.Compression.ZipArchive]::new($mediaStream,[IO.Compression.ZipArchiveMode]::Read,$true)
+      $members = Get-ZipMembers $zip
+      $indexBytes = Read-ZipIndex $members
+    } else { $indexBytes = [IO.File]::ReadAllBytes((Get-Member $media 'distribution-index.json')) }
+    $index = Read-Index $indexBytes
+    Assert-Media $index $members $media
+  }
+
+  if (![IO.File]::Exists($marker)) {
+    if ($Action -ne 'Setup') { throw 'Installation is incomplete. Run Setup with approved media.' }
+    if ([IO.Directory]::Exists($root) -and @(Get-ChildItem -LiteralPath $root -Force).Count -ne 0) {
+      throw 'Select a new or empty installation directory.'
+    }
+    $selection = Initialize-PlayerSetup $null $root $media $archivePath
+    [void][IO.Directory]::CreateDirectory($control)
+    $first = [IO.File]::Open($marker,[IO.FileMode]::CreateNew)
+    try {
+      $identity = [Text.Encoding]::ASCII.GetBytes($releaseId)
+      $first.Write($identity,0,$identity.Length)
+      $first.Flush($true)
+    } finally { $first.Dispose() }
+  }
+  $identity = [IO.File]::ReadAllText($marker)
+  if ($identity -cne $uninstalledIdentity) { [void](Get-ReleaseVersion $identity) }
+  $lock = if ($OperationLock) { $OperationLock } else { Open-Operation $control }
+  $receipt = Read-Active $activePath
+  if (!$receipt -and $identity -cnotin $releaseId,$uninstalledIdentity) { throw 'Resume Setup with the original Player media.' }
+  if ($receipt) {
+    $prior = Read-ActiveIndex $receipt $control
+    if ([IO.File]::Exists((Get-Member $control 'upgrade-v1.json'))) {
+      $guard = Open-GameGuard $root
+      Complete-Upgrade $root $control $receipt
+      if (!$OperationLock) { Clear-UpgradeScratch $control 'downloads' }
+      if ($guard) { $guard.Dispose(); $guard = $null }
+    }
+  } elseif ($Action -ne 'Setup') { throw 'Installation is incomplete. Rerun Setup with approved media.' }
+
+  if (!$applying -and $receipt.index -cne $indexPin) {
+    $forward = Get-Member $control ("media/$($receipt.index)/Release-Manager.ps1")
+    if (![IO.File]::Exists($forward)) { throw 'Run this action with the media for the active Player release.' }
+    $lock.Dispose()
+    $lock = $null
+    $PSBoundParameters['InstallRoot'] = $root
+    & $forward @PSBoundParameters
+    exit $LASTEXITCODE
+  }
+
+  if ($Action -eq 'Backgrounds' -or ($Action -eq 'PlayHD' -and
+      (Test-Path -LiteralPath (Join-Path $root 'state/scenery.json')))) {
+    foreach ($tool in 'Scenery-Configuration.ps1','scenery-seed.json','Scenery-Configurator.ps1') {
+      $relative = "runtime/$tool"
+      $record = @($prior.Index.files | Where-Object path -CEQ $relative)
+      if (!$record.Count -and $Action -eq 'PlayHD') { continue }
+      if ($record.Count -ne 1 -or !(Test-Exact (Get-Member $root $relative) $record[0])) {
+        throw "Missing or modified scenery component: $tool. Run Repair."
+      }
+    }
+  }
+  switch ($Action) {
+    'Backgrounds' {
+      $guard = Open-GameGuard $root
+      & (Get-Member $root 'runtime/Scenery-Configurator.ps1') -State (Join-Path $root 'state') -JavaHome (Get-Ordinary $receipt.java)
+    }
+    { $_ -in 'Setup','Upgrade','Repair' } {
+      $upgrading = $receipt -and $receipt.index -cne $indexPin
+      if ($upgrading) {
+        Assert-NoPendingSetup $control
+        if ($Action -eq 'Repair' -or (Get-ReleaseVersion $releaseId) -le (Get-ReleaseVersion $receipt.release)) {
+          throw 'Use matching media to repair, or a newer Player release to upgrade.'
+        }
+        if ($DiscImages -or $DiscFolder -or $NativeDestination) { throw 'Use existing retail data for a managed upgrade.' }
+        $guard = Open-GameGuard $root
+        Clear-UpgradeScratch $control 'upgrade-work'
+      } elseif ($Action -eq 'Upgrade') { throw 'Upgrade requires an existing older Player install.' }
+      if (!$selection) { $selection = Initialize-PlayerSetup $receipt $root $media $archivePath }
+      if ($upgrading) {
+        Install-Upgrade $index $indexBytes $root $control $media $members $receipt $prior $selection.Jdk $selection.Retail
+        break
+      }
+
+      if (!$receipt -and $identity -ceq $uninstalledIdentity) {
+        Write-Atomic $marker ([Text.Encoding]::ASCII.GetBytes($releaseId))
+      }
+      $owned = @(Install-Managed $index $root $control $media $members $selection.Support $receipt)
+      if ($selection.Discs) {
+        $selection.Retail = Invoke-Fresh $index $root $selection.Jdk $selection.Discs
+      } else {
+        Invoke-Release $index $root $selection.Jdk @{RetailFiles=$selection.Retail; VerifyOnly=$true}
+      }
+      if (!$receipt) { Import-LegacySaves $root $control }
+      if (!$cached) { Stage-InstalledManager $control $indexBytes }
+      Write-Record $activePath @{release=$releaseId;index=$indexPin;owned=$owned;java=$selection.Jdk;native=$selection.Retail}
+      if ([IO.File]::Exists($journalPath)) { [IO.File]::Delete($journalPath) }
+      Write-Host "Player installed at: $root"
+      break
+    }
+    { $_ -in 'PlayHD','PlayNative','Verify' } {
+      $jdk = Get-Ordinary $receipt.java
+      $native = Get-Ordinary $receipt.native
+      Assert-Separate $root $jdk
+      Assert-Separate $root ([IO.Path]::GetDirectoryName($native))
+      if ($Action -eq 'Verify') { Assert-Destinations $prior.Index $root }
+      $mode = @{RetailFiles=$native; VerifyOnly=($VerifyOnly -or $Action -eq 'Verify'); Native=($Action -eq 'PlayNative')}
+      if ($SceneryPack) { $mode.SceneryPack = $SceneryPack }
+      Invoke-Release $prior.Index $root $jdk $mode
+      break
+    }
+    'Update' {
+      Assert-NoPendingSetup $control
+      Invoke-PlayerUpdate $root $control $receipt $ManifestUrl $LocalManifest
+    }
+    'Uninstall' {
+      if ([IO.File]::Exists($journalPath)) { throw 'Finish the pending setup or repair before uninstalling.' }
+      Remove-Managed $prior.Index $root $receipt
+      Write-Atomic $marker ([Text.Encoding]::ASCII.GetBytes($uninstalledIdentity))
+      [IO.File]::Delete($activePath)
+      Write-Host 'Removed verified managed files. External prerequisites and player-owned data were preserved.'
+    }
+    'ImportSave' { Copy-Save $root $SaveSource $SaveDestination $true }
+    'ExportSave' { Copy-Save $root $SaveSource $SaveDestination $false }
+  }
+} catch {
+  [Console]::Error.WriteLine("LOD HD Player: $($_.Exception.Message)")
+  exit 2
+} finally {
+  if ($guard) { $guard.Dispose() }
+  if ($lock -and !$OperationLock) { $lock.Dispose() }
+  if ($zip) { $zip.Dispose() }
+  if ($mediaStream) { $mediaStream.Dispose() }
+}
+# A user can immediately open the advertised command while Setup is still visible.
+# Release the operation and game locks before waiting for input.
+if ($Action -eq 'Setup') { Show-BackgroundsHint $index $root }
+exit 0

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOD HD Player — The Legend of Dragoon Community Remaster</title>
+  <meta name="description" content="Play The Legend of Dragoon on Windows with HD character models, weapons, and one-click Native PS1 fallback. Built on Severed Chains 3.0.0." />
+  <meta property="og:title" content="LOD HD Player — The Legend of Dragoon Community Remaster" />
+  <meta property="og:description" content="Interactive Native PS1 vs. HD Remaster showcase, v0.1.8-beta Player download, and LOD Character Studio v0.4.0-beta modding suite." />
+  <meta property="og:image" content="assets/og-card.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">LOD HD <strong>REMASTER</strong></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#compare">Compare</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#roster">Heroes</a>
+        <a href="#install">Quick Start</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#chinese" lang="zh-Hans" aria-label="Chinese language preview">中文</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="https://github.com/daemon2007/LOD-HD-Player/releases/latest">
+        Download v0.1.8-beta
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <div class="eyebrow">
+          <span class="dot"></span>
+          Community Beta &middot; Built on Severed Chains 3.0.0
+        </div>
+        <h1>The Legend of Dragoon,<br /><span class="accent-text">Reimagined in HD.</span></h1>
+        <p class="hero-subtitle">
+          Experience all 9 playable heroes with high-definition character models, custom weapons,
+          and instant one-click Native PS1 fallback on Windows&nbsp;x64.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="https://github.com/daemon2007/LOD-HD-Player/releases/download/v0.1.8-beta/LOD-HD-Player-v0.1.8-beta-win64.zip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Player v0.1.8-beta
+            <span class="btn-meta">792.3 MiB</span>
+          </a>
+          <a class="btn btn-glass btn-lg" href="#compare">
+            Compare Native vs. HD
+          </a>
+          <a class="btn btn-ghost btn-lg" href="https://www.youtube.com/watch?v=Z8pGTjOpOmM" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Watch Demo
+          </a>
+        </div>
+        <p class="hero-footnote">
+          Windows 10/11 64-bit &middot; Unofficial, noncommercial fan project &middot; No PS1 game data included (supply your own NTSC-U discs).
+        </p>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE BEFORE / AFTER DRAG SLIDER -->
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Interactive 4K Comparison</span>
+          <h2>Drag to Compare Native PS1 vs. HD</h2>
+          <p>Captured from identical 4K scenes, camera angles, and script states — only the HD character payload changes.</p>
+        </div>
+
+        <div class="scene-tabs" role="tablist" aria-label="Comparison scenes">
+          <button class="scene-tab active" role="tab" aria-selected="true" data-scene="queenfury">
+            Queen Fury Party
+          </button>
+          <button class="scene-tab" role="tab" aria-selected="false" data-scene="battle-dart-lavitz">
+            Battle: Dart &amp; Lavitz
+          </button>
+          <button class="scene-tab" role="tab" aria-selected="false" data-scene="battle-cave-party">
+            Battle: Cave Party
+          </button>
+          <button class="scene-tab" role="tab" aria-selected="false" data-scene="battle-meru-dart-kongol">
+            Battle: Meru, Dart &amp; Kongol
+          </button>
+          <button class="scene-tab" role="tab" aria-selected="false" data-scene="battle-meru-closeup">
+            Battle: Meru Close-Up
+          </button>
+          <button class="scene-tab" role="tab" aria-selected="false" data-scene="battle-arena-wide">
+            Battle: Arena Wide
+          </button>
+          <button class="scene-tab" role="tab" aria-selected="false" data-scene="albert">
+            Albert Dialogue
+          </button>
+        </div>
+
+        <div class="compare-shell">
+          <div class="compare-stage" id="compareStage" style="--pos: 50%;" tabindex="0" role="slider" aria-label="Before and after comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <img id="imgAfter" class="compare-img" src="assets/queenfury-after.jpg" alt="HD Remaster scene" draggable="false" />
+            <div class="compare-before-wrap" id="beforeWrap">
+              <img id="imgBefore" class="compare-img" src="assets/queenfury-before.jpg" alt="Native PS1 scene" draggable="false" />
+            </div>
+            <div class="compare-label label-before">NATIVE PS1</div>
+            <div class="compare-label label-after">HD REMASTER</div>
+            <div class="compare-divider" id="compareDivider" aria-hidden="true">
+              <div class="compare-handle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-toolbar">
+            <span id="sceneCaption" class="compare-caption">Queen Fury Party (Cut 212) — 4K Overworld Native PS1 vs. HD Remaster</span>
+            <div class="compare-presets">
+              <button class="preset-btn" data-pos="100">Native PS1</button>
+              <button class="preset-btn active" data-pos="50">50 / 50</button>
+              <button class="preset-btn" data-pos="0">Full HD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL GALLERY -->
+    <section class="section section-alt" id="showcase">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">In-Game &amp; Modding Suite</span>
+          <h2>Battle, Overworld &amp; Live Studio Authoring</h2>
+          <p>Recalibrated 9-hero battle and unarmed field models, HD character &amp; weapon lighting, Fruegel field HD, and optional 4K backgrounds by qmqz in Player v0.1.8-beta — paired with LOD Character Studio v0.4.0-beta.</p>
+        </div>
+
+        <div class="bento-grid">
+          <figure class="bento-card bento-wide">
+            <img src="assets/dart-battle-idle.jpg" alt="V3 Dart HD model in-game" loading="lazy" />
+            <figcaption>
+              <strong>V3 Dart — Built-in Overworld &amp; Battle</strong>
+              <span>Included built-in with Player v0.1.8-beta alongside recalibrated battle and unarmed field models for all 9 heroes, HD lighting, and key bosses including Fruegel (field).</span>
+            </figcaption>
+          </figure>
+          <figure class="bento-card">
+            <img src="assets/dart-battle-attack.jpg" alt="HD Rose combat action frame" loading="lazy" />
+            <figcaption>
+              <strong>HD Combat &amp; Weapons — Rose</strong>
+              <span>Native combat timing preserved with high-resolution character models and weapons.</span>
+            </figcaption>
+          </figure>
+          <figure class="bento-card">
+            <img src="assets/studio-ui-beginner.jpg" alt="LOD Character Studio v0.4.0-beta Character Import" loading="lazy" />
+            <figcaption>
+              <strong>LOD Character Studio v0.4.0-beta</strong>
+              <span>9-character battle &amp; field import, custom weapons &amp; bows, single-clip animation diagnostics, and Interactive Academy v27.</span>
+            </figcaption>
+          </figure>
+          <a class="bento-card bento-video" href="https://www.youtube.com/watch?v=Z8pGTjOpOmM" target="_blank" rel="noopener">
+            <img src="assets/queenfury-after.jpg" alt="Watch the YouTube Showcase" loading="lazy" />
+            <div class="video-overlay">
+              <div class="play-ring" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+              <strong>Watch Full Showcase on YouTube</strong>
+              <span>HD Gameplay + LOD Studio Walkthrough</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 PLAYABLE HEROES + FEATURES -->
+    <section class="section" id="roster">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Complete Party Coverage</span>
+          <h2>All Nine Playable Heroes</h2>
+          <p>Every party member is supported in overworld exploration and normal battles, plus select story enemies including Urobolus, cloaked Lloyd, Feyrbrand, Hoax Kongol, Fruegel (field), and Emperor Doel — with HD character and weapon lighting on by default in Play HD.</p>
+        </div>
+
+        <div class="roster-strip">
+          <div class="hero-chip"><span class="chip-dot fire"></span>Dart</div>
+          <div class="hero-chip"><span class="chip-dot wind"></span>Lavitz</div>
+          <div class="hero-chip"><span class="chip-dot light"></span>Shana</div>
+          <div class="hero-chip"><span class="chip-dot dark"></span>Rose</div>
+          <div class="hero-chip"><span class="chip-dot wind"></span>Albert</div>
+          <div class="hero-chip"><span class="chip-dot thunder"></span>Haschel</div>
+          <div class="hero-chip"><span class="chip-dot water"></span>Meru</div>
+          <div class="hero-chip"><span class="chip-dot earth"></span>Kongol</div>
+          <div class="hero-chip"><span class="chip-dot light"></span>Miranda</div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>One-Click Native PS1 Fallback</h3>
+            <p>Launch <code>Play HD.cmd</code> for remastered models or <code>Play Native.cmd</code> anytime to return to original PS1 models while sharing the same saves safely.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <h3>Managed Installs &amp; Updater</h3>
+            <p>Installs cleanly into <code>%LOCALAPPDATA%\LOD HD Player</code>, offers automatic save migration from earlier betas, and supports in-place upgrades via <code>Update.cmd</code>.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Custom Models, Weapons &amp; Fixes</h3>
+            <p>Drop community <code>.animcorr.json</code> animation corrections into <code>state/corrections</code> or build custom character and weapon/bow packages with LOD Character Studio v0.4.0-beta.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section class="section section-alt" id="install">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Get Playing in Minutes</span>
+          <h2>Quick Start (Windows 10/11 x64)</h2>
+          <p>Uses built-in Windows PowerShell — no extra PowerShell install required. You supply your own 4 NTSC-U PS1 discs or an existing Severed Chains <code>files</code> folder.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Prepare Prerequisites</h3>
+            <p>Unzip official <a href="https://github.com/Legend-of-Dragoon-Modding/Severed-Chains/releases/tag/release-3.0.0" target="_blank" rel="noopener">Severed Chains 3.0.0</a> into its own folder. Have <a href="https://docs.aws.amazon.com/corretto/latest/corretto-25-ug/downloads-list.html" target="_blank" rel="noopener">Java 25 (x64)</a> ready (reused automatically if already installed).</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Extract Player Beta</h3>
+            <p>Download <a href="https://github.com/daemon2007/LOD-HD-Player/releases/download/v0.1.8-beta/LOD-HD-Player-v0.1.8-beta-win64.zip">LOD-HD-Player-v0.1.8-beta-win64.zip</a> and unzip it into a separate writable folder.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Run Setup.cmd</h3>
+            <p>Double-click <code>Setup.cmd</code> and follow the prompts to link Severed Chains 3.0.0 and your retail NTSC-U discs or extracted <code>files</code> folder.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">4</span>
+            <h3>Launch Play HD.cmd</h3>
+            <p>Double-click <code>Play HD.cmd</code> (or <code>Play Native.cmd</code> anytime). Optionally run <code>HD Backgrounds.cmd</code> first to enable qmqz's external 4K field backgrounds. Leave the verification console open until the title screen appears.</p>
+          </div>
+        </div>
+
+        <details class="accordion">
+          <summary>SHA-256 Checksums, Optional 4K Backgrounds &amp; Upgrade Notes (v0.1.8-beta)</summary>
+          <div class="accordion-body">
+            <p><strong>Upgrading:</strong> From <code>v0.1.5-beta</code> or later, run <code>Update.cmd</code> in your existing install to upgrade in place while preserving saves, <code>scenery.json</code>, <code>scenery-trust/</code>, and user files. From <code>v0.1.4-beta</code> or earlier, download <code>v0.1.8-beta</code>, extract into a new folder, and run <code>Setup.cmd</code>. Do the same if an earlier version stopped with <code>Canonical Ogg digest mismatch</code>; <code>v0.1.8-beta</code> fixes that error.</p>
+            <p><strong>Optional 4K field backgrounds (credit: qmqz):</strong> Download externally (<a href="https://drive.google.com/drive/folders/1CxU0UhbBCANn4AnsIKWYmYQwGX2cTgZl" target="_blank" rel="noopener">Official link</a> · <a href="https://drive.google.com/file/d/116NG_674djfnOzG64J9LFJxvcxrS74uX/view" target="_blank" rel="noopener">Alternate link approved by qmqz</a> · <a href="https://1drv.ms/u/c/b3012d88a0f49a69/IQCChYJ-1MfYTKGD2Kwjxk19AUSH_IOK_4qnl7ZhiYafLEo?e=VddH4W" target="_blank" rel="noopener">OneDrive link approved by qmqz</a> — all three carry the same file), extract outside Player, and configure with <code>HD Backgrounds.cmd</code>. See <a href="https://github.com/daemon2007/LOD-HD-Player/blob/main/docs/external-scenery.md">External Scenery Guide</a>.</p>
+            <div class="checksum-box">
+              <code>LOD-HD-Player-v0.1.8-beta-win64.zip</code>
+              <span class="hash">3e7325ae4a7d9e33348c3888e6eef8d2f51d7ebdc7baa230e4b9b1dfd8f5bfc0</span>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ECOSYSTEM -->
+    <section class="section" id="ecosystem">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Open-Source Suite</span>
+          <h2>Explore All Four Repositories</h2>
+        </div>
+
+        <div class="eco-grid">
+          <a class="eco-card" href="https://github.com/daemon2007/LOD-HD-Player">
+            <div class="eco-top">
+              <h3>LOD-HD-Player</h3>
+              <span class="eco-tag crimson">v0.1.8-beta</span>
+            </div>
+            <p>Modified Severed Chains engine, 9-hero HD models &amp; lighting, Fruegel field HD, optional 4K background configurator, and in-place updater.</p>
+            <span class="eco-link">Open repository &rarr;</span>
+          </a>
+          <a class="eco-card" href="https://github.com/daemon2007/LOD-Studio">
+            <div class="eco-top">
+              <h3>LOD-Studio</h3>
+              <span class="eco-tag">v0.4.0-beta</span>
+            </div>
+            <p>LOD Character Studio (formerly HD Pose Studio): 9-character &amp; weapon importer, animation diagnostics, and Interactive Academy v27.</p>
+            <span class="eco-link">Open repository &rarr;</span>
+          </a>
+          <a class="eco-card" href="https://github.com/daemon2007/LOD-HD-Assets">
+            <div class="eco-top">
+              <h3>LOD-HD-Assets</h3>
+              <span class="eco-tag">Contributor Packs</span>
+            </div>
+            <p>Kongol Starter Assets, 9-character authoring rigs, weapons, and Option A battle-clip policy.</p>
+            <span class="eco-link">Open repository &rarr;</span>
+          </a>
+          <a class="eco-card" href="https://github.com/daemon2007/LOD-HD-Documentation">
+            <div class="eco-top">
+              <h3>LOD-HD-Documentation</h3>
+              <span class="eco-tag">Handbook</span>
+            </div>
+            <p>Install &amp; play guides, Studio First Steps, known limitations, and contributor onboarding.</p>
+            <span class="eco-link">Open repository &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHINESE LANGUAGE PREVIEW -->
+    <section class="section section-alt" id="chinese">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Future Language Support</span>
+          <h2>Chinese Language Preview <span lang="zh-Hans">中文预览</span></h2>
+          <p>An early look at Simplified Chinese dialogue running with HD characters. Chinese is planned for a future version and is not included in the current download.</p>
+          <p class="preview-zh" lang="zh-Hans">简体中文对话与高清角色的早期预览。中文支持计划在未来版本中推出，当前下载版本尚不包含。</p>
+        </div>
+
+        <div class="preview-grid">
+          <figure class="bento-card preview-card">
+            <a href="assets/chinese-preview-story.jpg" target="_blank" rel="noopener">
+              <img src="assets/chinese-preview-story.jpg" width="1500" height="980" alt="Four opening scenes with Chinese dialogue: Rose on a cliff watching Feyrbrand, Dart facing two mounted soldiers in the forest, Rose beside a glowing light, and Dart on a forest path" loading="lazy" />
+            </a>
+            <figcaption>
+              <strong>Opening Scenes</strong>
+              <span>Rose and Dart in the opening story, with Chinese speech boxes. Select the image to view it full size.</span>
+            </figcaption>
+          </figure>
+          <figure class="bento-card preview-card">
+            <a href="assets/chinese-preview-seles.jpg" target="_blank" rel="noopener">
+              <img src="assets/chinese-preview-seles.jpg" width="1300" height="850" alt="Four scenes of Dart confronting Sandora soldiers in the ruins of Seles, with Chinese dialogue boxes" loading="lazy" />
+            </a>
+            <figcaption>
+              <strong>The Attack on Seles</strong>
+              <span>Dart confronts the Sandora soldiers, with full Chinese dialogue boxes. Select the image to view it full size.</span>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="preview-note">Backgrounds shown are from the optional 4K background pack by qmqz.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        Unofficial, noncommercial fan project built on
+        <a href="https://github.com/Legend-of-Dragoon-Modding/Severed-Chains">Severed Chains</a>.
+        Not affiliated with or endorsed by Sony Interactive Entertainment. No original PS1 game files are distributed.
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/daemon2007/LOD-HD-Player/blob/main/LICENSE">AGPL-3.0 License</a>
+        <a href="https://github.com/daemon2007/LOD-HD-Documentation/blob/main/KNOWN_LIMITATIONS.md">Known Limitations</a>
+        <a href="https://github.com/daemon2007/LOD-HD-Documentation/blob/main/CONTRIBUTING.md">Contributing</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+Third-party software in the Studio companion runtime (v0.3.1)
+=============================================================
+
+The libraries are unmodified files from Maven Central, JitPack or the Legend of Dragoon Modding
+package repository, in runtime/lib. Licence texts named below are in this folder. Notices that a
+library embeds in its own JAR are in third-party/ (see THIRD-PARTY-INDEX.json).
+Where a library offers a choice of licences, the licence named here is the one relied on.
+
+Corresponding source
+--------------------
+The release asset HD-Pose-Studio-v0.3.1-beta-companion-third-party-source.zip (same release page)
+holds the source for FFmpeg 8.0.1 with the build script and patches used to compile these binaries,
+LAME 3.100, OpenAL Soft 1.25.2, OpenJFX 21.0.1, Mod Loader 4.3.5, Script Recompiler 0.7.11 and
+Dig Dabas (mogul-dabas) 0.0.1. Source for this project's engine is in the engine source asset.
+
+You may replace any LGPL library: each is a separate DLL inside its JAR. The companion verifies
+file integrity at start, so run a replaced library from your own build of the engine source.
+
+Apache License 2.0 (Apache-2.0.txt)
+-----------------------------------
+Commons BeanUtils, CLI, Collections 3 and 4, IO, Lang, Logging, Text; Log4j API and Core; Gson;
+Error Prone annotations; JSR-305 annotations; LMAX Disruptor; OpenCSV; java-diff-utils; fastutil;
+Jansi; Javassist; JNA; JetBrains annotations; Kotlin standard library; Reflections; slugify.
+JavaCPP and JavaCV, and the JavaCPP Presets Java classes for FFmpeg, OpenCV, OpenBLAS, Leptonica,
+Tesseract, ARToolKitPlus, FlyCapture, libdc1394, libfreenect, libfreenect2, librealsense,
+librealsense2 and videoInput. Only the FFmpeg preset ships native code.
+
+Other licences, Java libraries
+------------------------------
+ANTLR 4 (BSD-3-Clause)               antlr4-4.13.2.txt
+ANTLR 3 runtime (BSD)                antlr3-3.5.3.txt
+StringTemplate 4 (BSD)               stringtemplate4-4.3.4.txt
+TreeLayout (BSD-3-Clause)            treelayout-1.0.3.txt
+JOML (MIT)                           joml-1.10.8.txt
+discord-game-sdk4j (MIT)             discord-game-sdk4j.txt
+semver4j (MIT)                       semver4j-3.1.0.txt
+SLF4J (MIT)                          embedded in the JAR
+ICU4J (Unicode licence)              embedded in the JAR
+JSON-java (public domain)
+Mod Loader, Script Recompiler, Dig Dabas (Legend of Dragoon Modding, GNU AGPL 3.0)
+                                     AGPL-3.0.txt
+                                     https://github.com/Legend-of-Dragoon-Modding
+
+OpenJFX 21.0.1 (GPL 2.0 with the Classpath Exception)
+-----------------------------------------------------
+openjfx-21.0.1-LICENSE.txt, openjfx-21.0.1-ADDITIONAL.txt, openjfx-21.0.1-jpeg_fx.md,
+openjfx-21.0.1-mesa3d.md. javafx-graphics also contains Microsoft Visual C++ and Universal C
+runtime files, redistributed as supplied in the OpenJFX artifact.
+This software is based in part on the work of the Independent JPEG Group.
+
+LWJGL 3.4.3 and the native libraries it ships
+---------------------------------------------
+LWJGL (BSD-3-Clause)                 lwjgl-3.4.3.txt
+Assimp                               assimp.txt
+Draco                                draco.txt
+GLFW (zlib)                          glfw-3.4.txt
+mimalloc (MIT)                       mimalloc.txt
+OpenAL Soft 1.25.2 (LGPL)            openal-soft-1.25.2-LGPL.txt, -BSD-3Clause, -pffft, -fmt, -gsl
+Opus (BSD)                           opus-1.3.1.txt
+SDL 3.4.14 (zlib)                    SDL-3.4.14.txt
+shaderc, glslang, SPIRV-Tools,
+SPIRV-Headers, SPIRV-Cross           shaderc.txt, glslang.txt, SPIRV-*.txt
+stb (public domain / MIT)            stb.txt
+
+FFmpeg 8.0.1 (JavaCPP Presets 1.5.13 build)
+-------------------------------------------
+This software uses libraries from the FFmpeg project under the LGPL version 3 or later.
+The build is configured without the GPL or non-free options.
+ffmpeg-8.0.1-LICENSE.md, ffmpeg-8.0.1-COPYING.LGPLv3.txt, ffmpeg-8.0.1-COPYING.GPLv3.txt,
+ffmpeg-8.0.1-COPYING.LGPLv2.1.txt
+
+Compiled into the FFmpeg binaries:
+zlib 1.3.2                           zlib-1.3.2.txt
+LAME 3.100 (LGPL)                    LGPL-2.0.txt
+Speex 1.2.1                          speex-1.2.1.txt
+Opus 1.3.1                           opus-1.3.1.txt
+opencore-amr 0.1.6, vo-amrwbenc 0.1.3 (Apache-2.0)
+OpenSSL 3.5.5                        openssl-3.5.5.txt
+OpenH264 2.6.0                       openh264-2.6.0.txt
+libvpx 1.15.2                        libvpx-1.15.2.txt, -PATENTS
+FreeType 2.14.1 (FreeType Licence)   freetype-2.14.1.txt, -FTL
+  Portions of this software are copyright (c) The FreeType Project (www.freetype.org).
+  All rights reserved.
+HarfBuzz 12.3.0                      harfbuzz-12.3.0.txt
+libxml2 2.9.12                       libxml2-2.9.12.txt
+SRT 1.5.4 (MPL 2.0)                  srt-1.5.4.txt   source: https://github.com/Haivision/srt
+libwebp 1.6.0                        libwebp-1.6.0.txt, -PATENTS
+libaom 3.9.1                         libaom-3.9.1.txt, -PATENTS
+SVT-AV1 3.1.2                        SVT-AV1-3.1.2.txt, -PATENTS
+zimg 3.0.6                           zimg-3.0.6.txt
+mfx_dispatch 1.35.1                  mfx_dispatch-1.35.1.txt
+nv-codec-headers 13.0.19.0 (MIT)     nv-codec-headers-13.0.19.0.txt
+
+Codec patents are separate from copyright licences; this notice grants no patent rights.

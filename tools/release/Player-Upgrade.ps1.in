@@ -1,0 +1,274 @@
+# Player v0.1.4+ managed upgrade and recovery
+function Read-Active([string]$Path) {
+  if (![IO.File]::Exists($Path)) { return $null }
+  $record = [IO.File]::ReadAllText($Path,$utf8) | ConvertFrom-Json
+  if ($record.release -cnotmatch '^sc-hd-player-v[0-9]+\.[0-9]+\.[0-9]+-beta$' -or
+      $record.index -cnotmatch '^[0-9a-f]{64}$' -or !$record.java -or !$record.native -or
+      $null -eq $record.owned) { throw 'Unrecognized install receipt.' }
+  return $record
+}
+
+function Read-ActiveIndex($Record, [string]$Control) {
+  $path = Get-Member $Control ("media/$($Record.index)/distribution-index.json")
+  if (![IO.File]::Exists($path)) { $path = Get-Member $Control 'distribution-index.json' }
+  $old = Read-Index ([IO.File]::ReadAllBytes((Get-Ordinary $path))) $Record.index $Record.release
+  $rows = @{}
+  foreach ($row in $old.files) { $rows.Add($row.path,$row) }
+  $owned = @{}
+  foreach ($name in $Record.owned) {
+    if ($name -isnot [string] -or !$rows.ContainsKey($name) -or $rows[$name].path -cne $name -or $owned.ContainsKey($name)) {
+      throw 'Invalid ownership in the install receipt.'
+    }
+    $owned.Add($name,$rows[$name])
+  }
+  return @{ Index=$old; Owned=$owned }
+}
+
+function Stage-InstalledManager([string]$Control, [byte[]]$IndexBytes) {
+  $cache = Get-Member $Control "media/$indexPin"
+  [void][IO.Directory]::CreateDirectory($cache)
+  Write-Atomic (Get-Member $cache 'distribution-index.json') $IndexBytes
+  Write-Atomic (Get-Member $cache 'Release-Manager.ps1') ([IO.File]::ReadAllBytes($PSCommandPath))
+}
+
+function Assert-Destinations($Index, [string]$Root) {
+  foreach ($entry in $Index.files) {
+    if (!(Test-Exact (Get-Member $Root $entry.path) $entry)) { throw "Destination verification failed: $($entry.path)" }
+  }
+}
+
+function Assert-NoPendingSetup([string]$Control) {
+  if ([IO.File]::Exists((Get-Member $Control 'pending.json'))) {
+    throw 'Finish the pending setup or repair using the previous Player media before updating.'
+  }
+}
+
+function Open-Operation([string]$Control) {
+  try {
+    return [IO.File]::Open((Get-Member $Control 'operation.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+  } catch [IO.IOException] { throw 'Close the game and any other Player operation before retrying.' }
+}
+
+function Open-GameGuard([string]$Root) {
+  $session = Get-Member $Root 'state/.launch/session.lock'
+  if ([IO.File]::Exists($session)) {
+    try { return [IO.File]::Open($session,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::None) }
+    catch [IO.IOException] { throw 'The game is running. Close it before upgrading the Player.' }
+  }
+}
+
+function Get-SaveFiles([string]$Folder, [string]$Prefix = '') {
+  if (![IO.Directory]::Exists($Folder)) { return }
+  foreach ($item in (Get-ChildItem -LiteralPath $Folder -Force)) {
+    $path = Get-Ordinary $item.FullName
+    $rel = $Prefix + $item.Name
+    if ($item.PSIsContainer) { Get-SaveFiles $path ($rel + '/') }
+    else { [pscustomobject]@{ source=$path; path=$rel; bytes=$item.Length } }
+  }
+}
+
+function Copy-SaveFiles($Files, [string]$Target) {
+  foreach ($file in $Files) {
+    $dest = Get-Member $Target $file.path
+    if (Test-Path -LiteralPath $dest) {
+      if ([IO.File]::Exists($dest) -and (Get-Sha $dest) -ceq (Get-Sha $file.source)) { continue }
+      throw "Save conflict: $dest"
+    }
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
+    Write-Atomic $dest ([IO.File]::ReadAllBytes($file.source))
+    if ((Get-Sha $dest) -cne (Get-Sha $file.source)) { throw "Save copy failed: $dest" }
+  }
+}
+
+function Import-LegacySaves([string]$Root, [string]$Control) {
+  $choice = Get-Member $Control 'legacy-save-copy.json'
+  $answer = $null
+  if ([IO.File]::Exists($choice)) {
+    $answer = [IO.File]::ReadAllText($choice,$utf8) | ConvertFrom-Json
+    if ($answer.complete -or !$answer.copy) { return }
+  }
+  foreach ($folder in 'LOD HD Player Beta 0.1.3','LOD HD Player Beta 0.1.2','LOD HD Player Beta') {
+    if ($answer -and $answer.folder -cne $folder) { continue }
+    $legacy = Get-Ordinary (Join-Path $env:LOCALAPPDATA $folder) -MayBeMissing
+    if ($Root -ieq $legacy) { continue }
+    $files = @(Get-SaveFiles (Get-Member $legacy 'state/saves') | Where-Object path -Like '*.dsav')
+    if (!$files.Count) { continue }
+    if (!$answer) {
+      $answer = @{ folder=$folder; copy=((Read-Host "Copy saves from $legacy? [Y/N]").Trim() -ieq 'Y') }
+      Write-Record $choice $answer
+      if (!$answer.copy) { break }
+    }
+    Copy-SaveFiles $files (Get-Member $Root 'state/saves')
+    Write-Record $choice @{ folder=$folder; copy=$true; complete=$true }
+    Write-Host "Copied saves from: $legacy"
+    break
+  }
+}
+
+function Move-FileTo([string]$Source, [string]$Destination) {
+  [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Destination))
+  [IO.File]::Move($Source,$Destination)
+}
+
+function Remove-ControlTree([string]$Path) {
+  if (![IO.Directory]::Exists($Path)) { return }
+  foreach ($child in (Get-ChildItem -LiteralPath (Get-Ordinary $Path) -Force)) {
+    $ordinary = Get-Ordinary $child.FullName
+    if ($child.PSIsContainer) { Remove-ControlTree $ordinary }
+    else { [IO.File]::Delete($ordinary) }
+  }
+  [IO.Directory]::Delete($Path)
+}
+
+function Clear-UpgradeScratch([string]$Control, [string]$Name) {
+  $parent = Get-Member $Control $Name
+  if (![IO.Directory]::Exists($parent)) { return }
+  foreach ($dir in (Get-ChildItem -LiteralPath $parent -Directory -Force)) {
+    if ($dir.Name -cmatch '^[0-9a-f]{32}$') { Remove-ControlTree (Get-Member $parent $dir.Name) }
+  }
+  Remove-EmptyDirectory $parent
+}
+
+function Remove-EmptyDirectory([string]$Path) {
+  if ([IO.Directory]::Exists($Path) -and !(Get-ChildItem -LiteralPath $Path -Force | Select-Object -First 1)) {
+    [IO.Directory]::Delete($Path)
+  }
+}
+
+function Complete-Upgrade([string]$Root, [string]$Control, $Active) {
+  $journal = Get-Member $Control 'upgrade-v1.json'
+  if (![IO.File]::Exists($journal)) { return }
+  $plan = [IO.File]::ReadAllText($journal,$utf8) | ConvertFrom-Json
+  if ($plan.id -cnotmatch '^[0-9a-f]{32}$' -or
+      $plan.from -cnotmatch '^[0-9a-f]{64}$' -or $plan.to -cnotmatch '^[0-9a-f]{64}$' -or
+      !$Active -or $Active.index -cnotin $plan.from,$plan.to) { throw 'Unrecognized upgrade journal.' }
+  $tx = Get-Member $Control "upgrade-work/$($plan.id)"
+  $committed = $Active.index -ceq $plan.to
+  foreach ($op in $plan.ops) {
+    if (!(Test-ManagedPath $op.path)) { throw 'Unsafe upgrade journal path.' }
+    $backup = Get-Member $tx ('rollback/' + $op.path)
+    if ($committed) {
+      if ($op.preserve) {
+        $saved = Get-Member $Control ("preserved/$($plan.id)/" + $op.path)
+        if ([IO.File]::Exists($backup)) { Move-FileTo $backup $saved }
+        if ([IO.File]::Exists($saved)) { Write-Host "Preserved modified file: $saved" }
+      }
+      continue
+    }
+    if ($plan.reverted) { continue }
+    $dest = Get-Member $Root $op.path
+    $staged = Get-Member $tx ('stage/' + $op.path)
+    # A missing staged file shows that the atomic move installed the new file.
+    # A backup shows that the original move took place.
+    $hasBackup = [IO.File]::Exists($backup)
+    if (($hasBackup -or (!$op.before -and $op.after -and ![IO.File]::Exists($staged))) -and [IO.File]::Exists($dest)) {
+      if (Test-Exact $dest $op.after) { [IO.File]::Delete($dest) }
+      else {
+        $saved = Get-Member $Control ("preserved/$($plan.id)/failed-upgrade/" + $op.path)
+        Move-FileTo $dest $saved
+        Write-Host "Preserved unexpected file during rollback: $saved"
+      }
+    }
+    if ($hasBackup) {
+      if (!(Test-Exact $backup $op.before)) { throw "Rollback snapshot failed verification: $backup" }
+      Move-FileTo $backup $dest
+    }
+  }
+  if (!$committed -and !$plan.reverted) {
+    foreach ($relative in ($plan.new_dirs | Sort-Object Length -Descending)) {
+      if ($relative -cnotmatch '^(runtime|state)(?:/.+)?$' -or
+          ($relative -cne 'runtime' -and $relative -cne 'state' -and !(Test-ManagedPath $relative))) { throw 'Unsafe upgrade journal directory.' }
+      Remove-EmptyDirectory (Get-Member $Root $relative)
+    }
+    $plan.reverted = $true
+    Write-Record $journal $plan
+    Write-Host 'Rolled back interrupted or failed Player upgrade.'
+  }
+  Remove-ControlTree $tx
+  Remove-EmptyDirectory ([IO.Path]::GetDirectoryName($tx))
+  [IO.File]::Delete($journal)
+}
+
+function Install-Upgrade($Index, [byte[]]$IndexBytes, [string]$Root, [string]$Control,
+                         [string]$Media, $Members, $Previous, $Old, [string]$Jdk, [string]$Native) {
+  $marker = Get-Member $Control 'upgrade-v1.json'
+  $active = Get-Member $Control 'active.json'
+  $rows = @{}
+  $owned = [Collections.Generic.List[string]]::new()
+  $ops = [Collections.Generic.List[object]]::new()
+  $newDirs = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+  [long]$required = 0
+  foreach ($row in $Index.files) {
+    $rows.Add($row.path,$row)
+    $dest = Get-Member $Root $row.path
+    $oldRow = $Old.Owned[$row.path]
+    if ($oldRow) { $owned.Add($row.path) }
+    if (Test-Exact $dest $row) { continue }
+    # Packaged state files are verified at every launch, so they follow the same rule as runtime files:
+    # the release's bytes are installed and an edited copy is preserved. Player data is never an index row.
+    if ([IO.Directory]::Exists($dest) -or ([IO.File]::Exists($dest) -and !$oldRow)) {
+      throw "Unowned destination conflicts with the new release: $dest"
+    }
+    $before = $null
+    $preserve = $false
+    if ([IO.File]::Exists($dest)) {
+      $before = @{bytes=([IO.FileInfo]::new($dest)).Length; sha256=(Get-Sha $dest)}
+      $preserve = $before.sha256 -cne $oldRow.sha256 -or $before.bytes -ne $oldRow.bytes
+    }
+    if (!$oldRow) { $owned.Add($row.path) }
+    for ($parent = [IO.Path]::GetDirectoryName($dest); ![IO.Directory]::Exists($parent); $parent = [IO.Path]::GetDirectoryName($parent)) {
+      [void]$newDirs.Add($parent.Substring($Root.Length + 1).Replace('\','/'))
+    }
+    $ops.Add(@{path=$row.path;before=$before;after=$row;preserve=$preserve})
+    $required += $row.bytes
+  }
+  foreach ($oldRow in $Old.Owned.Values) {
+    if ($rows.ContainsKey($oldRow.path) -or $oldRow.path.StartsWith('state/')) { continue }
+    $dest = Get-Member $Root $oldRow.path
+    if ([IO.Directory]::Exists($dest)) { throw "Owned file was replaced with a directory: $dest" }
+    if (![IO.File]::Exists($dest)) { continue }
+    $before = @{bytes=([IO.FileInfo]::new($dest)).Length; sha256=(Get-Sha $dest)}
+    $ops.Add(@{path=$oldRow.path;before=$before;after=$null;preserve=($before.sha256 -cne $oldRow.sha256 -or $before.bytes -ne $oldRow.bytes)})
+  }
+  $saveBackup = Get-Member $Control 'saves-before-first-upgrade'
+  $saves = @()
+  if (![IO.Directory]::Exists($saveBackup)) {
+    $saves = @(Get-SaveFiles (Get-Member $Root 'state/saves'))
+    foreach ($save in $saves) { $required += $save.bytes }
+  }
+  Assert-Free $Root ($required + 64MB)
+  $id = [Guid]::NewGuid().ToString('N')
+  $tx = Get-Member $Control "upgrade-work/$id"
+  [void][IO.Directory]::CreateDirectory($tx)
+  try {
+    foreach ($op in $ops) {
+      if ($op.after) { Add-StageFile $op.after (Get-Member $tx ('stage/' + $op.path)) $Media $Members '' }
+    }
+    if (![IO.Directory]::Exists($saveBackup)) {
+      $scratch = Get-Member $tx 'save-backup'
+      [void][IO.Directory]::CreateDirectory($scratch)
+      Copy-SaveFiles $saves $scratch
+      [IO.Directory]::Move($scratch,$saveBackup)
+      Write-Host "Backed up saves: $saveBackup"
+    }
+    Stage-InstalledManager $Control $IndexBytes
+    Write-Record $marker @{id=$id;from=$Previous.index;to=$indexPin;ops=$ops.ToArray();new_dirs=@($newDirs);reverted=$false}
+    foreach ($op in $ops) {
+      $dest = Get-Member $Root $op.path
+      if ($op.before) {
+        if (!(Test-Exact $dest $op.before)) { throw "Destination changed during staging: $dest" }
+        Move-FileTo $dest (Get-Member $tx ('rollback/' + $op.path))
+      } elseif (Test-Path -LiteralPath $dest) { throw "Destination appeared during staging: $dest" }
+      if ($op.after) { Move-FileTo (Get-Member $tx ('stage/' + $op.path)) $dest }
+    }
+    Assert-Destinations $Index $Root
+    Write-Record $active @{release=$releaseId;index=$indexPin;owned=$owned.ToArray();java=$Jdk;native=$Native}
+  } finally {
+    if ([IO.File]::Exists($marker)) { Complete-Upgrade $Root $Control (Read-Active $active) }
+    else {
+      Remove-ControlTree $tx
+      Remove-EmptyDirectory ([IO.Path]::GetDirectoryName($tx))
+    }
+  }
+  Write-Host "Player upgraded at: $Root"
+}

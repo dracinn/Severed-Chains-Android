@@ -1,0 +1,3 @@
+*.bat   text eol=crlf
+src/main/resources/legend/game/release/retail-native-profile-v1.json text eol=lf
+src/main/resources/legend/game/release/retail-native-audio-v1.json text eol=lf

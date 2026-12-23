@@ -1,0 +1,412 @@
+{
+    "bomFormat": "CycloneDX",
+    "components": [
+        {
+            "bom-ref": "com.google.code.gson:gson:2.13.2",
+            "group": "com.google.code.gson",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+                }
+            ],
+            "name": "gson",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "gson-2.13.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "289901"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.google.code.gson/gson@2.13.2",
+            "type": "library",
+            "version": "2.13.2"
+        },
+        {
+            "bom-ref": "legend:posestudio:snapshot",
+            "group": "legend",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "c10a6349834071b6eb8b74954b8c21c02c3151530e17d7ee6fba5c0d5286d306"
+                }
+            ],
+            "name": "posestudio",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "posestudio.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "1370297"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "type": "application",
+            "version": "snapshot"
+        },
+        {
+            "bom-ref": "org.joml:joml:1.10.8",
+            "group": "org.joml",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "bf19510145178df82cd3bd37edd514c13f411531ec5545299fd3abcbc98fe7c2"
+                }
+            ],
+            "name": "joml",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "joml-1.10.8.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "778846"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.joml/joml@1.10.8",
+            "type": "library",
+            "version": "1.10.8"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-assimp:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "6e42be582e5215a0d94a7fe098076426a988cc1c039287ba4eed8a73c4a78a5c"
+                }
+            ],
+            "name": "lwjgl-assimp",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-assimp-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "259902"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-assimp@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-assimp:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "459c624bb6947469e7081acdec6089580b9c8f42c357adeb1ae83bc76267a0e4"
+                }
+            ],
+            "name": "lwjgl-assimp",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-assimp-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "3151351"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-assimp@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-stb:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "544753f5e49c53580949b9f1fc341f0e434991303c93d5a428fbaafaacc2cd69"
+                }
+            ],
+            "name": "lwjgl-stb",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-stb-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "143041"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-stb@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-stb:3.4.3:natives-linux",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "5c66a2f11b18062b62ef9c6433f753720f7bdad44b18ab4078a0a6404a64a720"
+                }
+            ],
+            "name": "lwjgl-stb",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-stb-3.4.3-natives-linux.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "286507"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-stb@3.4.3?classifier=natives-linux",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-stb:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "28dc585f78f577c9773078bd7545d3e97700dfaa2f440c2e31f286321e26063d"
+                }
+            ],
+            "name": "lwjgl-stb",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-stb-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "293076"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-stb@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "46eeca5471833c3cf5da3c1da015b41e3bb3eb16dd3da03f366886da10096751"
+                }
+            ],
+            "name": "lwjgl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "1255440"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl:3.4.3:natives-linux",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "d719e545a6db4ea87eb64d55630ba628755572bb5b56d51a1548347b5354cadb"
+                }
+            ],
+            "name": "lwjgl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-3.4.3-natives-linux.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "137717"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl@3.4.3?classifier=natives-linux",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "19949bca7b780f55e5d2db12ac061a7657a4c1b7c860c30607f5406e7017aa2b"
+                }
+            ],
+            "name": "lwjgl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "178848"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.openjfx:javafx-base:21.0.1:win",
+            "group": "org.openjfx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "0a46d1c7c69e177b937612574647eb54a31c6498cba6ee5ea20a0e8c2d4c2444"
+                }
+            ],
+            "name": "javafx-base",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javafx-base-21.0.1-win.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "754326"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.openjfx/javafx-base@21.0.1?classifier=win",
+            "type": "library",
+            "version": "21.0.1"
+        },
+        {
+            "bom-ref": "org.openjfx:javafx-controls:21.0.1:win",
+            "group": "org.openjfx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "c030356e6ba7860257d2de7587508989af77d1bae8c58e670100f991bc9e573c"
+                }
+            ],
+            "name": "javafx-controls",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javafx-controls-21.0.1-win.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "2585104"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.openjfx/javafx-controls@21.0.1?classifier=win",
+            "type": "library",
+            "version": "21.0.1"
+        },
+        {
+            "bom-ref": "org.openjfx:javafx-graphics:21.0.1:win",
+            "group": "org.openjfx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "3650023a3d1de09fba0db9045dbaa995abdef2bfa316188bd6ae674023ae2e28"
+                }
+            ],
+            "name": "javafx-graphics",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javafx-graphics-21.0.1-win.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "5918808"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.openjfx/javafx-graphics@21.0.1?classifier=win",
+            "type": "library",
+            "version": "21.0.1"
+        }
+    ],
+    "metadata": {
+        "component": {
+            "group": "legend",
+            "name": "hd-pose-studio-packaged-distribution",
+            "properties": [
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "type": "application",
+            "version": "snapshot"
+        }
+    },
+    "specVersion": "1.5",
+    "version": 1
+}

@@ -1,0 +1,2513 @@
+{
+    "bomFormat": "CycloneDX",
+    "components": [
+        {
+            "bom-ref": "com.github.JnCrMx:discord-game-sdk4j:v1.0.0",
+            "group": "com.github.JnCrMx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "91592f91f9121fdf29d33a5cfe8bb7eb782a35a096f4d32c8a97c8a84088add7"
+                }
+            ],
+            "name": "discord-game-sdk4j",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "discord-game-sdk4j-v1.0.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "115746"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.github.JnCrMx/discord-game-sdk4j@v1.0.0",
+            "type": "library",
+            "version": "v1.0.0"
+        },
+        {
+            "bom-ref": "com.github.slugify:slugify:3.0.7",
+            "group": "com.github.slugify",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "ef45019422c817770d33d7248cedce50047b4a32c4d4dfdd68f3228e7ac2c9e4"
+                }
+            ],
+            "name": "slugify",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "slugify-3.0.7.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "9609"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.github.slugify/slugify@3.0.7",
+            "type": "library",
+            "version": "3.0.7"
+        },
+        {
+            "bom-ref": "com.google.code.findbugs:jsr305:3.0.2",
+            "group": "com.google.code.findbugs",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+                }
+            ],
+            "name": "jsr305",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "jsr305-3.0.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "19936"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.google.code.findbugs/jsr305@3.0.2",
+            "type": "library",
+            "version": "3.0.2"
+        },
+        {
+            "bom-ref": "com.google.code.gson:gson:2.13.2",
+            "group": "com.google.code.gson",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+                }
+            ],
+            "name": "gson",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "gson-2.13.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "289901"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.google.code.gson/gson@2.13.2",
+            "type": "library",
+            "version": "2.13.2"
+        },
+        {
+            "bom-ref": "com.google.errorprone:error_prone_annotations:2.41.0",
+            "group": "com.google.errorprone",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+                }
+            ],
+            "name": "error_prone_annotations",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "error_prone_annotations-2.41.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "20389"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.google.errorprone/error_prone_annotations@2.41.0",
+            "type": "library",
+            "version": "2.41.0"
+        },
+        {
+            "bom-ref": "com.ibm.icu:icu4j:72.1",
+            "group": "com.ibm.icu",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "3df572b240a68d13b5cd778ad2393e885d26411434cd8f098ac5987ea2e64ce3"
+                }
+            ],
+            "name": "icu4j",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "icu4j-72.1.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "14386028"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.ibm.icu/icu4j@72.1",
+            "type": "library",
+            "version": "72.1"
+        },
+        {
+            "bom-ref": "com.lmax:disruptor:3.4.4",
+            "group": "com.lmax",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "1524ed31f13bcabee1b6146e67be30c6317cb94fcd0c7c2f7c7a1f3e82087c51"
+                }
+            ],
+            "name": "disruptor",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "disruptor-3.4.4.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "84626"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.lmax/disruptor@3.4.4",
+            "type": "library",
+            "version": "3.4.4"
+        },
+        {
+            "bom-ref": "com.opencsv:opencsv:5.9",
+            "group": "com.opencsv",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "2023969b86ce968ad8ae549648ac587d141c19ae684a9a5c67c9105f37ab0d1c"
+                }
+            ],
+            "name": "opencsv",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "opencsv-5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "240388"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.opencsv/opencsv@5.9",
+            "type": "library",
+            "version": "5.9"
+        },
+        {
+            "bom-ref": "com.vdurmont:semver4j:3.1.0",
+            "group": "com.vdurmont",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "0f33724dd012099f0737e3d9203e28f4a804435526998d4f5841993058651cb8"
+                }
+            ],
+            "name": "semver4j",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "semver4j-3.1.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "27357"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/com.vdurmont/semver4j@3.1.0",
+            "type": "library",
+            "version": "3.1.0"
+        },
+        {
+            "bom-ref": "commons-beanutils:commons-beanutils:1.9.4",
+            "group": "commons-beanutils",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "7d938c81789028045c08c065e94be75fc280527620d5bd62b519d5838532368a"
+                }
+            ],
+            "name": "commons-beanutils",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-beanutils-1.9.4.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "246918"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/commons-beanutils/commons-beanutils@1.9.4",
+            "type": "library",
+            "version": "1.9.4"
+        },
+        {
+            "bom-ref": "commons-cli:commons-cli:1.6.0",
+            "group": "commons-cli",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "69e1237059acd56f0f8654dcde09d8a1412eee82918bef5564d51f8fb275711b"
+                }
+            ],
+            "name": "commons-cli",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-cli-1.6.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "59528"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/commons-cli/commons-cli@1.6.0",
+            "type": "library",
+            "version": "1.6.0"
+        },
+        {
+            "bom-ref": "commons-collections:commons-collections:3.2.2",
+            "group": "commons-collections",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8"
+                }
+            ],
+            "name": "commons-collections",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-collections-3.2.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "588337"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/commons-collections/commons-collections@3.2.2",
+            "type": "library",
+            "version": "3.2.2"
+        },
+        {
+            "bom-ref": "commons-io:commons-io:2.18.0",
+            "group": "commons-io",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "f3ca0f8d63c40e23a56d54101c60d5edee136b42d84bfb85bc7963093109cf8b"
+                }
+            ],
+            "name": "commons-io",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-io-2.18.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "538910"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/commons-io/commons-io@2.18.0",
+            "type": "library",
+            "version": "2.18.0"
+        },
+        {
+            "bom-ref": "commons-logging:commons-logging:1.2",
+            "group": "commons-logging",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636"
+                }
+            ],
+            "name": "commons-logging",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-logging-1.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "61829"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/commons-logging/commons-logging@1.2",
+            "type": "library",
+            "version": "1.2"
+        },
+        {
+            "bom-ref": "io.github.java-diff-utils:java-diff-utils:4.15",
+            "group": "io.github.java-diff-utils",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "964c69e3a23a892db2778ae6806aa1d42f81230032bd8e4982dc8620582ee6b7"
+                }
+            ],
+            "name": "java-diff-utils",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "java-diff-utils-4.15.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "75692"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/io.github.java-diff-utils/java-diff-utils@4.15",
+            "type": "library",
+            "version": "4.15"
+        },
+        {
+            "bom-ref": "it.unimi.dsi:fastutil:8.5.15",
+            "group": "it.unimi.dsi",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "cffeb6673bdf1e6e4377d684df2f55ac359cf5cf6df613e05e62deeea500936a"
+                }
+            ],
+            "name": "fastutil",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "fastutil-8.5.15.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "23730770"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/it.unimi.dsi/fastutil@8.5.15",
+            "type": "library",
+            "version": "8.5.15"
+        },
+        {
+            "bom-ref": "net.java.dev.jna:jna:5.16.0",
+            "group": "net.java.dev.jna",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "3f5233589a799eb66dc2969afa3433fb56859d3d787c58b9bc7dd9e86f0a250c"
+                }
+            ],
+            "name": "jna",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "jna-5.16.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "2003058"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/net.java.dev.jna/jna@5.16.0",
+            "type": "library",
+            "version": "5.16.0"
+        },
+        {
+            "bom-ref": "org.abego.treelayout:org.abego.treelayout.core:1.0.3",
+            "group": "org.abego.treelayout",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "fa5e31395c39c2e7d46aca0f81f72060931607b2fa41bd36038eb2cb6fb93326"
+                }
+            ],
+            "name": "org.abego.treelayout.core",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "org.abego.treelayout.core-1.0.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "26773"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.abego.treelayout/org.abego.treelayout.core@1.0.3",
+            "type": "library",
+            "version": "1.0.3"
+        },
+        {
+            "bom-ref": "org.antlr:ST4:4.3.4",
+            "group": "org.antlr",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "f927ac384c46d749f8b5ec68972a53aed21e00313509299616edb73bfa15ff33"
+                }
+            ],
+            "name": "ST4",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "ST4-4.3.4.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "251081"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.antlr/ST4@4.3.4",
+            "type": "library",
+            "version": "4.3.4"
+        },
+        {
+            "bom-ref": "org.antlr:antlr-runtime:3.5.3",
+            "group": "org.antlr",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "68bf9f5a33dfcb34033495c587e6236bef4e37aa6612919f5b1e843b90669fb9"
+                }
+            ],
+            "name": "antlr-runtime",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "antlr-runtime-3.5.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "173220"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.antlr/antlr-runtime@3.5.3",
+            "type": "library",
+            "version": "3.5.3"
+        },
+        {
+            "bom-ref": "org.antlr:antlr4-runtime:4.13.2",
+            "group": "org.antlr",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "dd3e8a13a2d669bf84fb8d834de35ce4875f27157698d206241ec8488aadcaf7"
+                }
+            ],
+            "name": "antlr4-runtime",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "antlr4-runtime-4.13.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "326307"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.antlr/antlr4-runtime@4.13.2",
+            "type": "library",
+            "version": "4.13.2"
+        },
+        {
+            "bom-ref": "org.antlr:antlr4:4.13.2",
+            "group": "org.antlr",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "e6f0b10d2ad206f338afe16867fc47148b6729d6e3a260ea28379b91f03a3657"
+                }
+            ],
+            "name": "antlr4",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "antlr4-4.13.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "1350599"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.antlr/antlr4@4.13.2",
+            "type": "library",
+            "version": "4.13.2"
+        },
+        {
+            "bom-ref": "org.apache.commons:commons-collections4:4.4",
+            "group": "org.apache.commons",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "1df8b9430b5c8ed143d7815e403e33ef5371b2400aadbe9bda0883762e0846d1"
+                }
+            ],
+            "name": "commons-collections4",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-collections4-4.4.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "751914"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.apache.commons/commons-collections4@4.4",
+            "type": "library",
+            "version": "4.4"
+        },
+        {
+            "bom-ref": "org.apache.commons:commons-lang3:3.13.0",
+            "group": "org.apache.commons",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "82f528cf718c7a3c2f30fc5bc784e3c6a0a10b17605dadb9e16c82ede11e6064"
+                }
+            ],
+            "name": "commons-lang3",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-lang3-3.13.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "632267"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.apache.commons/commons-lang3@3.13.0",
+            "type": "library",
+            "version": "3.13.0"
+        },
+        {
+            "bom-ref": "org.apache.commons:commons-text:1.11.0",
+            "group": "org.apache.commons",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "2acf30a070b19163d5a480eae411a281341e870020e3534c6d5d4c8472739e30"
+                }
+            ],
+            "name": "commons-text",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "commons-text-1.11.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "246659"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.apache.commons/commons-text@1.11.0",
+            "type": "library",
+            "version": "1.11.0"
+        },
+        {
+            "bom-ref": "org.apache.logging.log4j:log4j-api:2.26.1",
+            "group": "org.apache.logging.log4j",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822"
+                }
+            ],
+            "name": "log4j-api",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "log4j-api-2.26.1.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "351428"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.apache.logging.log4j/log4j-api@2.26.1",
+            "type": "library",
+            "version": "2.26.1"
+        },
+        {
+            "bom-ref": "org.apache.logging.log4j:log4j-core:2.26.1",
+            "group": "org.apache.logging.log4j",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "2ec8c3bf5a6d7c89be8620116a2fc973f7dda1ad0261ad393c4d4726edfd3dcb"
+                }
+            ],
+            "name": "log4j-core",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "log4j-core-2.26.1.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "2015459"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.26.1",
+            "type": "library",
+            "version": "2.26.1"
+        },
+        {
+            "bom-ref": "org.bytedeco:artoolkitplus:2.3.1-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "a981d290d14ab130bb21541483a307d87c04a4acec5d9561a4cbc2c4f94281ba"
+                }
+            ],
+            "name": "artoolkitplus",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "artoolkitplus-2.3.1-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "25929"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/artoolkitplus@2.3.1-1.5.9",
+            "type": "library",
+            "version": "2.3.1-1.5.9"
+        },
+        {
+            "bom-ref": "org.bytedeco:ffmpeg:8.0.1-1.5.13",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "04eea81256800ac56b46ecc86dd4340ec5bc8341e5ecf3df373abe0f4d352ad0"
+                }
+            ],
+            "name": "ffmpeg",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "ffmpeg-8.0.1-1.5.13.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "273659"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/ffmpeg@8.0.1-1.5.13",
+            "type": "library",
+            "version": "8.0.1-1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:ffmpeg:8.0.1-1.5.13:windows-x86_64",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "cb570de36a555156e22cac3ddb21be9051e6b3df05142a29445773ea0e7fedb9"
+                }
+            ],
+            "name": "ffmpeg",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "ffmpeg-8.0.1-1.5.13-windows-x86_64.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "29995608"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/ffmpeg@8.0.1-1.5.13?classifier=windows-x86_64",
+            "type": "library",
+            "version": "8.0.1-1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:flycapture:2.13.3.31-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "5ec13444de21369733ffdba57416921b4fa2fbc77f2302ea59342a120610e201"
+                }
+            ],
+            "name": "flycapture",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "flycapture-2.13.3.31-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "139114"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/flycapture@2.13.3.31-1.5.9",
+            "type": "library",
+            "version": "2.13.3.31-1.5.9"
+        },
+        {
+            "bom-ref": "org.bytedeco:javacpp:1.5.13",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "077f27d663cc928adce43e912a90ec06f97f92f120ca02d414735ae0fb1c743c"
+                }
+            ],
+            "name": "javacpp",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javacpp-1.5.13.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "526511"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/javacpp@1.5.13",
+            "type": "library",
+            "version": "1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:javacv:1.5.13",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "afe801023e187950bd9df29ba6e3a726fc8cfbd8e5bbbf560258d6a05027cdeb"
+                }
+            ],
+            "name": "javacv",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javacv-1.5.13.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "434648"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/javacv@1.5.13",
+            "type": "library",
+            "version": "1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:leptonica:1.87.0-1.5.13",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "aef3a16dde6f2b94fafa3fd1263bac10f5ef85cdf5cf1fe490a3158940384884"
+                }
+            ],
+            "name": "leptonica",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "leptonica-1.87.0-1.5.13.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "164610"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/leptonica@1.87.0-1.5.13",
+            "type": "library",
+            "version": "1.87.0-1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:libdc1394:2.2.6-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "d712b07c9713c5b79329dbb03d9bd212df0e535ade52f1f7ae5045793accf1b9"
+                }
+            ],
+            "name": "libdc1394",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "libdc1394-2.2.6-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "31885"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/libdc1394@2.2.6-1.5.9",
+            "type": "library",
+            "version": "2.2.6-1.5.9"
+        },
+        {
+            "bom-ref": "org.bytedeco:libfreenect2:0.2.0-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "e4239659dbd92f91262ad2131cdb8502a5095b0442756884b55ae93d34db7d2d"
+                }
+            ],
+            "name": "libfreenect2",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "libfreenect2-0.2.0-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "25761"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/libfreenect2@0.2.0-1.5.9",
+            "type": "library",
+            "version": "0.2.0-1.5.9"
+        },
+        {
+            "bom-ref": "org.bytedeco:libfreenect:0.5.7-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "1a339b47f9f0091774cdcf852dd75616768b3adfb96917c6f89c24f7184d23cb"
+                }
+            ],
+            "name": "libfreenect",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "libfreenect-0.5.7-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "21565"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/libfreenect@0.5.7-1.5.9",
+            "type": "library",
+            "version": "0.5.7-1.5.9"
+        },
+        {
+            "bom-ref": "org.bytedeco:librealsense2:2.53.1-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "d38bc851c948ea1370483e42b3a67209d4da66b4b5ad5e1616583308fb64afbd"
+                }
+            ],
+            "name": "librealsense2",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "librealsense2-2.53.1-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "72495"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/librealsense2@2.53.1-1.5.9",
+            "type": "library",
+            "version": "2.53.1-1.5.9"
+        },
+        {
+            "bom-ref": "org.bytedeco:librealsense:1.12.4-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "1ab5ed78cb40903eb3734c1867e53403c86f63f67abee5c18bd417566fa99ee9"
+                }
+            ],
+            "name": "librealsense",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "librealsense-1.12.4-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "51398"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/librealsense@1.12.4-1.5.9",
+            "type": "library",
+            "version": "1.12.4-1.5.9"
+        },
+        {
+            "bom-ref": "org.bytedeco:openblas:0.3.31-1.5.13",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "587c44a3b8dc5c0383d829577aa293a799bc2131724fa51b675e4d93e4a5a34e"
+                }
+            ],
+            "name": "openblas",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "openblas-0.3.31-1.5.13.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "338411"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/openblas@0.3.31-1.5.13",
+            "type": "library",
+            "version": "0.3.31-1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:opencv:4.13.0-1.5.13",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "87e2b7e6edd42e5b5dcb7baefbb2257b5c0bdc2becf5155d6ada511e1b32e514"
+                }
+            ],
+            "name": "opencv",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "opencv-4.13.0-1.5.13.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "1908057"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/opencv@4.13.0-1.5.13",
+            "type": "library",
+            "version": "4.13.0-1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:tesseract:5.5.2-1.5.13",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "f57edd554a37c3432fa82830099a07f8eb78fa55468211253320d38e3fcb9ebd"
+                }
+            ],
+            "name": "tesseract",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "tesseract-5.5.2-1.5.13.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "57596"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/tesseract@5.5.2-1.5.13",
+            "type": "library",
+            "version": "5.5.2-1.5.13"
+        },
+        {
+            "bom-ref": "org.bytedeco:videoinput:0.200-1.5.9",
+            "group": "org.bytedeco",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "09cc270f22a1d49ac3166ab7a12f153362c5fdbe7febdc04704b2522af36c5e5"
+                }
+            ],
+            "name": "videoinput",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "videoinput-0.200-1.5.9.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "18066"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.bytedeco/videoinput@0.200-1.5.9",
+            "type": "library",
+            "version": "0.200-1.5.9"
+        },
+        {
+            "bom-ref": "org.fusesource.jansi:jansi:2.4.3",
+            "group": "org.fusesource.jansi",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "ec168cf31c4c3849348dfff7a04e90170615f7784f1255ee6747b98a854c04c5"
+                }
+            ],
+            "name": "jansi",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "jansi-2.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "258321"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.fusesource.jansi/jansi@2.4.3",
+            "type": "library",
+            "version": "2.4.3"
+        },
+        {
+            "bom-ref": "org.javassist:javassist:3.28.0-GA",
+            "group": "org.javassist",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "57d0a9e9286f82f4eaa851125186997f811befce0e2060ff0a15a77f5a9dd9a7"
+                }
+            ],
+            "name": "javassist",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javassist-3.28.0-GA.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "851531"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.javassist/javassist@3.28.0-GA",
+            "type": "library",
+            "version": "3.28.0-GA"
+        },
+        {
+            "bom-ref": "org.jetbrains.kotlin:kotlin-stdlib-common:1.8.20",
+            "group": "org.jetbrains.kotlin",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "fa20188abaa8ecf1d0035e93a969b071f10e45a1c8378c314521eade73f75fd5"
+                }
+            ],
+            "name": "kotlin-stdlib-common",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "kotlin-stdlib-common-1.8.20.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "221491"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@1.8.20",
+            "type": "library",
+            "version": "1.8.20"
+        },
+        {
+            "bom-ref": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.20",
+            "group": "org.jetbrains.kotlin",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "af1ec40c3b951afdcc0c2a0173c7b81763c5281c2d5bafbf0a8544a24c5dcc0c"
+                }
+            ],
+            "name": "kotlin-stdlib-jdk7",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "kotlin-stdlib-jdk7-1.8.20.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "963"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.8.20",
+            "type": "library",
+            "version": "1.8.20"
+        },
+        {
+            "bom-ref": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.20",
+            "group": "org.jetbrains.kotlin",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "e398b67977622718bf18ff99b739c7d9da060f33fb458a2e25203221c16af010"
+                }
+            ],
+            "name": "kotlin-stdlib-jdk8",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "kotlin-stdlib-jdk8-1.8.20.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "969"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.8.20",
+            "type": "library",
+            "version": "1.8.20"
+        },
+        {
+            "bom-ref": "org.jetbrains.kotlin:kotlin-stdlib:1.8.20",
+            "group": "org.jetbrains.kotlin",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "4395647b1961d9fb730a34e8dbe56c293157bc0759004cca63d9b5ee6653e5c7"
+                }
+            ],
+            "name": "kotlin-stdlib",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "kotlin-stdlib-1.8.20.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "1670469"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.8.20",
+            "type": "library",
+            "version": "1.8.20"
+        },
+        {
+            "bom-ref": "org.jetbrains:annotations:13.0",
+            "group": "org.jetbrains",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+                }
+            ],
+            "name": "annotations",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "annotations-13.0.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "17536"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.jetbrains/annotations@13.0",
+            "type": "library",
+            "version": "13.0"
+        },
+        {
+            "bom-ref": "org.joml:joml:1.10.8",
+            "group": "org.joml",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "bf19510145178df82cd3bd37edd514c13f411531ec5545299fd3abcbc98fe7c2"
+                }
+            ],
+            "name": "joml",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "joml-1.10.8.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "778846"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.joml/joml@1.10.8",
+            "type": "library",
+            "version": "1.10.8"
+        },
+        {
+            "bom-ref": "org.json:json:20250107",
+            "group": "org.json",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "85d4c1ab192d3117fd02c7fff1ec0fe63ade45cf56def7fe950ef060cf06e99f"
+                }
+            ],
+            "name": "json",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "json-20250107.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "81363"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.json/json@20250107",
+            "type": "library",
+            "version": "20250107"
+        },
+        {
+            "bom-ref": "org.legendofdragoon:mod-loader:4.3.5",
+            "group": "org.legendofdragoon",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "9d419537ed8d175031325414e5247471abf22e796329553a273383f2f41a7535"
+                }
+            ],
+            "name": "mod-loader",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "mod-loader-4.3.5.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "52331"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.legendofdragoon/mod-loader@4.3.5",
+            "type": "library",
+            "version": "4.3.5"
+        },
+        {
+            "bom-ref": "org.legendofdragoon:mogul-dabas:0.0.1",
+            "group": "org.legendofdragoon",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "0a9dd2e6dd090f7e1627e55452558ec2687216e11e83846bca06143433d15d2a"
+                }
+            ],
+            "name": "mogul-dabas",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "mogul-dabas-0.0.1.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "129260"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.legendofdragoon/mogul-dabas@0.0.1",
+            "type": "library",
+            "version": "0.0.1"
+        },
+        {
+            "bom-ref": "org.legendofdragoon:script-recompiler:0.7.11",
+            "group": "org.legendofdragoon",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "70b0f0aed643086d06290f1f279bdb0dd696a05c3d3438d12bfa37028cfb6ca5"
+                }
+            ],
+            "name": "script-recompiler",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "script-recompiler-0.7.11.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "222637"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.legendofdragoon/script-recompiler@0.7.11",
+            "type": "library",
+            "version": "0.7.11"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-assimp:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "6e42be582e5215a0d94a7fe098076426a988cc1c039287ba4eed8a73c4a78a5c"
+                }
+            ],
+            "name": "lwjgl-assimp",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-assimp-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "259902"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-assimp@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-assimp:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "459c624bb6947469e7081acdec6089580b9c8f42c357adeb1ae83bc76267a0e4"
+                }
+            ],
+            "name": "lwjgl-assimp",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-assimp-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "3151351"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-assimp@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-glfw:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "2a60dbe93711632129a2ce6aa7e073aa58fa5450a88cde48a6af0a4dfeed606d"
+                }
+            ],
+            "name": "lwjgl-glfw",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-glfw-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "152633"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-glfw@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-glfw:3.4.3:natives-linux",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "aa25296d8fc96355acf0b69eb39083e98c881a204950a708a0c47ab1be34a5d4"
+                }
+            ],
+            "name": "lwjgl-glfw",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-glfw-3.4.3-natives-linux.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "142186"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-glfw@3.4.3?classifier=natives-linux",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-mimalloc:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "77b9a73517a020a098e497d8506daaaef4a9cc4411c30204052a1408063ecbd4"
+                }
+            ],
+            "name": "lwjgl-mimalloc",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-mimalloc-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "59020"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-mimalloc@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-mimalloc:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "cdd7741c3e9716bb4a1f6516da5a8e68e857bd9b52afe99fdd9bd91ee7566710"
+                }
+            ],
+            "name": "lwjgl-mimalloc",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-mimalloc-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "147132"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-mimalloc@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-openal:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "4a0049c8554d6890718fee76507572f2f9f8f3f6144d25d7d2ea76bccc2d9605"
+                }
+            ],
+            "name": "lwjgl-openal",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-openal-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "154573"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-openal@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-openal:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "2d48d9ab49badd70a2af9a5299f7b337f4813def20d4216f456a8b49dbe00824"
+                }
+            ],
+            "name": "lwjgl-openal",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-openal-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "992735"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-openal@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-opengl:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "a92cf30f25b6fb6066f3508511f83c5c4fe2a0cff14fc2e7373bc1f6c726374f"
+                }
+            ],
+            "name": "lwjgl-opengl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-opengl-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "953649"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-opengl@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-opengl:3.4.3:natives-linux",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "4056e81c1174201f63e980f76b9955746c0f13d712e4d30ee02c38ae6bccd4ce"
+                }
+            ],
+            "name": "lwjgl-opengl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-opengl-3.4.3-natives-linux.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "82244"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-opengl@3.4.3?classifier=natives-linux",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-opengl:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "0e082b9203ca4112c740735789cc4dd9dcaf2032212b64ba9089ac7dca035a40"
+                }
+            ],
+            "name": "lwjgl-opengl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-opengl-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "98282"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-opengl@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-opengles:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "b04d19ca16c17f9a9083294a398aef904e69ca9fc41ffaa1087f5d1b2c5e4318"
+                }
+            ],
+            "name": "lwjgl-opengles",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-opengles-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "377594"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-opengles@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-opengles:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "84fa0ea73084f8b06db39632019f0a382dec36926caec1aaf0dfc467799445bb"
+                }
+            ],
+            "name": "lwjgl-opengles",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-opengles-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "73719"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-opengles@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-opus:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "11d1975a613b14374d157d698adf43a93f2ee618a3d526d3c0e1e9df697a0663"
+                }
+            ],
+            "name": "lwjgl-opus",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-opus-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "105696"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-opus@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-opus:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "fc0e9d025c768912326799f0c3735cfd17ee0626507dbbb0e72bb6131e2baecc"
+                }
+            ],
+            "name": "lwjgl-opus",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-opus-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "4223011"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-opus@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-sdl:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "dcb33abcbd946553176bb668be80d7adc60cb9d919ab5c71fb01fc51cacc4c8f"
+                }
+            ],
+            "name": "lwjgl-sdl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-sdl-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "989769"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-sdl@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-sdl:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "0c76c67fb12c8ab1c88bc89bf9f87fabb313d2b4d735b274f1267f71df3613ad"
+                }
+            ],
+            "name": "lwjgl-sdl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-sdl-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "1241055"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-sdl@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-shaderc:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "82c7b5270d2c78458f5720c639459710c8f086ca050eea9ab0c44256fee7a626"
+                }
+            ],
+            "name": "lwjgl-shaderc",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-shaderc-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "153441"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-shaderc@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-shaderc:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "e8e631d007b36edf1440cb4d42654a9b5c03bcb91b9c333c6a81ec6a3911f8bc"
+                }
+            ],
+            "name": "lwjgl-shaderc",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-shaderc-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "2541979"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-shaderc@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-spvc:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "d737eba8512caa2f53db7a8dbea4c08d9c3d94493bb0a244e6d64af95541f742"
+                }
+            ],
+            "name": "lwjgl-spvc",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-spvc-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "150189"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-spvc@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-spvc:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "9c88232df7d4612f59d363577910837c28f922d297191f3dfedd35c91122a24b"
+                }
+            ],
+            "name": "lwjgl-spvc",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-spvc-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "966671"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-spvc@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-stb:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "544753f5e49c53580949b9f1fc341f0e434991303c93d5a428fbaafaacc2cd69"
+                }
+            ],
+            "name": "lwjgl-stb",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-stb-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "143041"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-stb@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-stb:3.4.3:natives-linux",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "5c66a2f11b18062b62ef9c6433f753720f7bdad44b18ab4078a0a6404a64a720"
+                }
+            ],
+            "name": "lwjgl-stb",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-stb-3.4.3-natives-linux.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "286507"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-stb@3.4.3?classifier=natives-linux",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl-stb:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "28dc585f78f577c9773078bd7545d3e97700dfaa2f440c2e31f286321e26063d"
+                }
+            ],
+            "name": "lwjgl-stb",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-stb-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "293076"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl-stb@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl:3.4.3",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "46eeca5471833c3cf5da3c1da015b41e3bb3eb16dd3da03f366886da10096751"
+                }
+            ],
+            "name": "lwjgl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-3.4.3.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "1255440"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl@3.4.3",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl:3.4.3:natives-linux",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "d719e545a6db4ea87eb64d55630ba628755572bb5b56d51a1548347b5354cadb"
+                }
+            ],
+            "name": "lwjgl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-3.4.3-natives-linux.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "137717"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl@3.4.3?classifier=natives-linux",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.lwjgl:lwjgl:3.4.3:natives-windows",
+            "group": "org.lwjgl",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "19949bca7b780f55e5d2db12ac061a7657a4c1b7c860c30607f5406e7017aa2b"
+                }
+            ],
+            "name": "lwjgl",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "lwjgl-3.4.3-natives-windows.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "178848"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.lwjgl/lwjgl@3.4.3?classifier=natives-windows",
+            "type": "library",
+            "version": "3.4.3"
+        },
+        {
+            "bom-ref": "org.openjfx:javafx-base:21.0.1:win",
+            "group": "org.openjfx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "0a46d1c7c69e177b937612574647eb54a31c6498cba6ee5ea20a0e8c2d4c2444"
+                }
+            ],
+            "name": "javafx-base",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javafx-base-21.0.1-win.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "754326"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.openjfx/javafx-base@21.0.1?classifier=win",
+            "type": "library",
+            "version": "21.0.1"
+        },
+        {
+            "bom-ref": "org.openjfx:javafx-controls:21.0.1:win",
+            "group": "org.openjfx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "c030356e6ba7860257d2de7587508989af77d1bae8c58e670100f991bc9e573c"
+                }
+            ],
+            "name": "javafx-controls",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javafx-controls-21.0.1-win.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "2585104"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.openjfx/javafx-controls@21.0.1?classifier=win",
+            "type": "library",
+            "version": "21.0.1"
+        },
+        {
+            "bom-ref": "org.openjfx:javafx-fxml:21.0.1:win",
+            "group": "org.openjfx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "c551f82b61c382b14e57ccd1fecd748f9fb8649801555298900c7047b3a9a033"
+                }
+            ],
+            "name": "javafx-fxml",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javafx-fxml-21.0.1-win.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "130175"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.openjfx/javafx-fxml@21.0.1?classifier=win",
+            "type": "library",
+            "version": "21.0.1"
+        },
+        {
+            "bom-ref": "org.openjfx:javafx-graphics:21.0.1:win",
+            "group": "org.openjfx",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "3650023a3d1de09fba0db9045dbaa995abdef2bfa316188bd6ae674023ae2e28"
+                }
+            ],
+            "name": "javafx-graphics",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "javafx-graphics-21.0.1-win.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "5918808"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.openjfx/javafx-graphics@21.0.1?classifier=win",
+            "type": "library",
+            "version": "21.0.1"
+        },
+        {
+            "bom-ref": "org.reflections:reflections:0.10.2",
+            "group": "org.reflections",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "938a2d08fe54050d7610b944d8ddc3a09355710d9e6be0aac838dbc04e9a2825"
+                }
+            ],
+            "name": "reflections",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "reflections-0.10.2.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "130398"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.reflections/reflections@0.10.2",
+            "type": "library",
+            "version": "0.10.2"
+        },
+        {
+            "bom-ref": "org.slf4j:slf4j-api:2.0.7",
+            "group": "org.slf4j",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "5d6298b93a1905c32cda6478808ac14c2d4a47e91535e53c41f7feeb85d946f4"
+                }
+            ],
+            "name": "slf4j-api",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "slf4j-api-2.0.7.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "63635"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.slf4j/slf4j-api@2.0.7",
+            "type": "library",
+            "version": "2.0.7"
+        },
+        {
+            "bom-ref": "org.slf4j:slf4j-nop:2.0.7",
+            "group": "org.slf4j",
+            "hashes": [
+                {
+                    "alg": "SHA-256",
+                    "content": "5411a0d44e2725182271230b9fb4c2c4062c1b5fa7df2d83e00c0302733db173"
+                }
+            ],
+            "name": "slf4j-nop",
+            "properties": [
+                {
+                    "name": "artifactFile",
+                    "value": "slf4j-nop-2.0.7.jar"
+                },
+                {
+                    "name": "bytes",
+                    "value": "4848"
+                },
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "purl": "pkg:maven/org.slf4j/slf4j-nop@2.0.7",
+            "type": "library",
+            "version": "2.0.7"
+        }
+    ],
+    "metadata": {
+        "component": {
+            "group": "legend",
+            "name": "severed-chains-hd-engine-runtime",
+            "properties": [
+                {
+                    "name": "targetPlatform",
+                    "value": "windows-x86_64"
+                }
+            ],
+            "type": "application",
+            "version": "snapshot"
+        }
+    },
+    "specVersion": "1.5",
+    "version": 1
+}

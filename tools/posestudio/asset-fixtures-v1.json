@@ -1,0 +1,958 @@
+{
+  "version": 1,
+  "evidenceCommit": "b79d6bbe60c0d798065690f13b8ff64c0a1130ac",
+  "cleanCheckoutOmissions": {
+    "AlbertProductionPromotionTest": 1,
+    "AuthoringSafetyTest": 7,
+    "CorrectionEligibilityTest": 3,
+    "ManualAcceptanceCleanupTest": 3,
+    "Phase10ContactsTest": 17,
+    "Phase11BPreviewTest": 8,
+    "Phase11BSpearUpFixtureTest": 1,
+    "Phase11CFollowPauseTest": 8,
+    "Phase11LiveGameTest": 10,
+    "Phase12AWeaponImporterTest": 1,
+    "Phase12B2DiagnosticsTest": 1,
+    "Phase91ExperienceModesTest": 7,
+    "Phase91RefinementTest": 8,
+    "Phase9EditingWorkflowTest": 7,
+    "ProductionBaselineTest": 7,
+    "ProductionBaselineViewTest": 1,
+    "ProductionPreviewProofTest": 2,
+    "RootTranslationScopeTest": 2,
+    "StudioBattleCorrectionExportTest": 9,
+    "StudioBattleReplayPreviewTest": 3,
+    "StudioBattleRigidWeaponFixtureTest": 1,
+    "StudioBattleTest": 6,
+    "StudioLifecycleTest": 2,
+    "StudioProductionAuthoringFixtureTest": 1,
+    "StudioRootScopeFixtureTest": 1,
+    "StudioVisualRootFixtureTest": 1,
+    "UnauthoredWeaponExportTest": 2
+  },
+  "files": [
+    {
+      "path": "battle-clips/albert/albert.working.anim.json",
+      "bytes": 26241,
+      "sha256": "955825449547a7748f825915e81551c20b9a9444eb6a7bfabf4d442c4014a2da",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/albert/battle-idle-0.anim.json",
+      "bytes": 74839,
+      "sha256": "cee83eae7d20c448b2a1b7334cb3cda8eb25328392e4b7da2b640f8532da850d",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/dart/battle-idle-0.anim.json",
+      "bytes": 19440,
+      "sha256": "e96a3fd1e41e93d9f5f8bcfb63d008f9286b54c44020533e5825cde1912b4fbb",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/dart/double-slash-16.anim.json",
+      "bytes": 27101,
+      "sha256": "3a4ba1694df6f897be744bb2a81e68a81935e8d5e30179343a697aaf4ca2298a",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/haschel/battle-idle-0.anim.json",
+      "bytes": 76905,
+      "sha256": "3d150854b16843364b353283e31ed2501867c4d14071ae1c27a5ef46df897436",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/haschel/double-punch-16.anim.json",
+      "bytes": 89785,
+      "sha256": "ca96303d8e9e0d94fc5026e9875414c3ba65988ea79559d44d2fa1c6aa1b73bd",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/haschel/double-punch-17.anim.json",
+      "bytes": 146861,
+      "sha256": "a5cb29b962d842c6366d6ea55c9ad27fe3d5b67d8e0d29a8aa9ca32d276d072a",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/haschel/ferry-of-styx-16.anim.json",
+      "bytes": 89786,
+      "sha256": "e52716dc4e76c37bee6f90111588ae420e4aa0af576a4f165c11d3f8c3a44412",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/haschel/ferry-of-styx-17.anim.json",
+      "bytes": 58024,
+      "sha256": "94caba67b2a33b35b404b91a3ce27bf9288467b37a6e51d2136cc65ad399255f",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/haschel/ferry-of-styx-18.anim.json",
+      "bytes": 324546,
+      "sha256": "77b5d437383860a09449ca3588656640338a71940cdc73230bbf0208f5adff3d",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/kongol/battle-idle-0.anim.json",
+      "bytes": 79645,
+      "sha256": "87a3bb1785a50ab95550272f323971980160ce01952af5082a13545ea5b5fb9d",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/lavitz/battle-idle-0.anim.json",
+      "bytes": 84872,
+      "sha256": "79ec9881f946cf8064fda0d4d3d84119ac64de0e393b6d4c0ad4718264694805",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/meru/battle-idle-0.anim.json",
+      "bytes": 79666,
+      "sha256": "eef0f95335b8a3d8a6ddbfabf3c501c7c019922ac3880f9053116b7968b48da5",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/miranda/battle-idle-0.anim.json",
+      "bytes": 78478,
+      "sha256": "5e3b9522619e2895da50c8650ce2693b36be28cda75f0c4bfdefc04475d0d3c3",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/rose/battle-idle-0.anim.json",
+      "bytes": 130513,
+      "sha256": "3e8924277b4da28c5ec87564c3b6cd98829b4f083912c2f71d38ccc933d7e01e",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "battle-clips/shana/battle-idle-0.anim.json",
+      "bytes": 59190,
+      "sha256": "b4a6548602c8c754142bfb62dc2790a867be48da6ebdb4bdb5cba0a72d41dcde",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/flower-storm-16.anim.json",
+      "bytes": 39408,
+      "sha256": "14bcfc198829e2dda3f1d854b41731683a6308c18e71099d14db6e96ed800462",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/flower-storm-17.anim.json",
+      "bytes": 166325,
+      "sha256": "1a047e9b24eaa13fa7338961727da3feb9875dbd85881ad4be43c09ed9f7700e",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/flower-storm-18.anim.json",
+      "bytes": 109199,
+      "sha256": "88f7b38a77471a7771bb213baea36a6f927a8d6480244825cd0dfbbb2cfa8680",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/gust-of-wind-dance-16.anim.json",
+      "bytes": 39414,
+      "sha256": "a9df07263f77071fb87ea74a29a16ee5946ec1331dd8102445dfc663375c8326",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/gust-of-wind-dance-17.anim.json",
+      "bytes": 210859,
+      "sha256": "94de4e9e102d67fff2ea4c64569a79f8bd32aced51c909fa7207e9ba5278011b",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/gust-of-wind-dance-18.anim.json",
+      "bytes": 204482,
+      "sha256": "db2483dde1c662ba5e1b35773766ff1a7f0bb8f362b52d7d570910801c11b168",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/harpoon-16.anim.json",
+      "bytes": 39403,
+      "sha256": "7d59afda34b88415d72582b08ab6a04a5446d1ab39722fd83dd244469c464399",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/harpoon-17.anim.json",
+      "bytes": 280457,
+      "sha256": "113029a7ef2e1e2b552a28ffb3a5e0f0d3daff2618466f7369d9de90340ee784",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/idle-0.anim.json",
+      "bytes": 89717,
+      "sha256": "656bd621797680ed3a58a5ce47ad495be9c80e9edaa3765bc1dc966c05573037",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/rod-typhoon-16.anim.json",
+      "bytes": 39407,
+      "sha256": "cab30b9e5eeb01605d3a9add336823da082c771226ce371987480bc3885ff390",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/rod-typhoon-17.anim.json",
+      "bytes": 197944,
+      "sha256": "f624760e0c8f73196130271adc072500f662205f800c61a6b7bd19371e40c8b6",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/rod-typhoon-18.anim.json",
+      "bytes": 71036,
+      "sha256": "19849f43b151da6ba7d1b2e96b3524ec9df344ac48df769cd0c8b061c1d0b7a8",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/spinning-cane-16.anim.json",
+      "bytes": 39409,
+      "sha256": "277d8604448626f154414bb10407f31716b5e37ae55cf7ea8e6562eecea7e844",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/spinning-cane-17.anim.json",
+      "bytes": 153615,
+      "sha256": "e2950b73a7f73980cb8f5aacd899bd950243ae7a0e3021ad4216124c17fe4069",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/spinning-cane-18.anim.json",
+      "bytes": 128345,
+      "sha256": "6ce2ead3bd4e81b22f99e7ec0f20617d6265e238680c8bf7af73a68a01840f41",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/standard-1.anim.json",
+      "bytes": 58227,
+      "sha256": "b265fab54acc88617f9ff2643ae03e61366fe8573fe260432ff71cd2d66584fb",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/standard-10.anim.json",
+      "bytes": 64657,
+      "sha256": "096d022fcbade78b7a85c4552010feee200036837b2c786c963fbc6455e14afe",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/standard-11.anim.json",
+      "bytes": 77169,
+      "sha256": "63870d7c3ad817128f1e143e6cb83320dafefcd5cbcb9fc90755a18e1b2ba981",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/standard-14.anim.json",
+      "bytes": 39280,
+      "sha256": "8a67f80a94ae0817467bc78af550383e2b1ab0bc5a098531b95a92bcdd67da5d",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/standard-29.anim.json",
+      "bytes": 39321,
+      "sha256": "1583cd8a44d3fcd1b33af00abc48ca97c372d2ff9ef232fb1aa08baadfc9645c",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/clips/standard-5.anim.json",
+      "bytes": 39264,
+      "sha256": "ad56764df27456cfbf57b621bf5cec27fab705b2f6146cd07ff8657d330c0a97",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/rig/basecolor.jpg",
+      "bytes": 4271832,
+      "sha256": "c5d1f7b4c130d4a248ab90c9552ea74918f81aa7526370c8b4aded6adb5d62d3",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/rig/bind.json",
+      "bytes": 32118,
+      "sha256": "55d835868165ae9b04f8ed17f82a40ea1b4e4c8f2ad9ce5b40573891bf7dcf96",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/rig/manifest.json",
+      "bytes": 991,
+      "sha256": "b0454377f26e1ada313f7eb418347b5df9873b04ef0fbe96df172518faf7ee21",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/rig/mesh.trls",
+      "bytes": 2440296,
+      "sha256": "26027e876e61abba1715c2742aada862727407c42afab9c58bc3cdd29855dbc2",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/rig/native-weights.bin",
+      "bytes": 1863124,
+      "sha256": "7d7d8c9a75bd55b2d2708e688da2066c03ba7d450097f242664a3db296683d10",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/battle/rig/weight-derivative.json",
+      "bytes": 862527,
+      "sha256": "0c856af5f4b0a1bf41f5339543a7b549f5750756d0b83b612e2b7f371c0a8899",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/calibrated/calibration.json",
+      "bytes": 855,
+      "sha256": "637fdc38ad9ea824b0d6963320a038f2b806c2471422e9e75a89991fcc0ebb87",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/flower-storm-16.native.diagnostics.json",
+      "bytes": 2729,
+      "sha256": "f8afa7dfae7efa321ed7b560a3f20bda2b712aead46c99a391c2c4fb0070ab40",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/flower-storm-17.native.diagnostics.json",
+      "bytes": 3284,
+      "sha256": "e74a86138bca4f5fb040c345a53f97d48154a51c58adb05a38f9ad1bb81f4a86",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/flower-storm-18.native.diagnostics.json",
+      "bytes": 3280,
+      "sha256": "633f69dd574df9216a5b99965c2e9b75fc93ae86f776a1072572397ba054f946",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/gust-of-wind-dance-16.native.diagnostics.json",
+      "bytes": 2735,
+      "sha256": "e53b65b0552f341a51e74dd433ae612569c95408c7bf86630357d22b348616e5",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/gust-of-wind-dance-17.native.diagnostics.json",
+      "bytes": 3966,
+      "sha256": "97c8ce485c4907eb700703ff93840ec353b44bcb8f38a09fc3463574ca2a7265",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/gust-of-wind-dance-18.native.diagnostics.json",
+      "bytes": 3242,
+      "sha256": "aefe813dae8eb57c75431230b21e5decb6e9d62615bfd01c806f2631c7947ce2",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/harpoon-16.native.diagnostics.json",
+      "bytes": 2724,
+      "sha256": "c07861143d9c86f9f6e7187f80cca98961e314a4aaa3d1481e8d781db58b24b6",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/harpoon-17.native.diagnostics.json",
+      "bytes": 2560,
+      "sha256": "56f7a49a216e89e97f0966f2a28a0a9938602052cb726d8060502812888d7f74",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/idle-0.native.diagnostics.json",
+      "bytes": 2720,
+      "sha256": "6b05daedcc04b54b9bb33a1135e87b972227952ae5cab6cbd2afc7b2cc87b75e",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/rod-typhoon-16.native.diagnostics.json",
+      "bytes": 2728,
+      "sha256": "9b2943b456a427feecfbd3f5904d0e8c191e0dda37584c5d581aadc4cb2d394e",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/rod-typhoon-17.native.diagnostics.json",
+      "bytes": 2565,
+      "sha256": "7743980c16fb73b66c5b6dc54aa44f2f6ad3d8f427aee5a6d2022bcea06c0dcc",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/rod-typhoon-18.native.diagnostics.json",
+      "bytes": 2565,
+      "sha256": "546d182ce60c56b817e4b073f2481f7cf8f36c6136bd3604b04620d3f14ac44a",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/spinning-cane-16.native.diagnostics.json",
+      "bytes": 2730,
+      "sha256": "4c1410b92604031399734cad759cd312bfa708b87f2f97ebf1e301f728ea079a",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/spinning-cane-17.native.diagnostics.json",
+      "bytes": 2566,
+      "sha256": "9ea60871d8e61df2b410ab1bccbd086a56605a1c4b444c4ed4baa3ab258f390f",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/spinning-cane-18.native.diagnostics.json",
+      "bytes": 2726,
+      "sha256": "6232cf589d307b0827dce3c2139794b6e21acd7f0ded1cd24c70cfac22bb469a",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/standard-1.native.diagnostics.json",
+      "bytes": 2554,
+      "sha256": "04c20168489e62289294c79d84e0fc6cb000f0ec2e8beeaabe6f1453868857a0",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/standard-10.native.diagnostics.json",
+      "bytes": 2722,
+      "sha256": "a6ef4a9d405893e49e0077f2a18e5177663bc5c594b942eb9f52bd1d11f488c4",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/standard-11.native.diagnostics.json",
+      "bytes": 2722,
+      "sha256": "3b112539c00ce7af23d7d579daa4c9185c16eb9571c29c6e132b524232b3bb94",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/standard-14.native.diagnostics.json",
+      "bytes": 3855,
+      "sha256": "15d5e6f8b9e76f45f630b55c9b6d315c409ef38e7ebc9d077daf3d20425d5386",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/standard-29.native.diagnostics.json",
+      "bytes": 2723,
+      "sha256": "6683a9bc618c82073c63f0b32761842b2a755ae51543e3f0293b6ea5626c28ee",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/diagnostics/standard-5.native.diagnostics.json",
+      "bytes": 2720,
+      "sha256": "d3b5ece03472367bc36f7e6779feab6d589e367dfcccd58ce48391e9249ee4f0",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/import.json",
+      "bytes": 1241,
+      "sha256": "1cdbd9d843980273fc3211bef2eee85ea3802c9ad6d45bce210dc91fcef856df",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/inventory.json",
+      "bytes": 17343,
+      "sha256": "13444edc20f4fdac1eabdd64009f38705270d6d18dd01508fd6ab0d1b2acd001",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/mapping.json",
+      "bytes": 15795,
+      "sha256": "4b93be23b09b773e5ff89768a19145bdffa260b9a84c92d9ee29c8e3259ec860",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/profile.json",
+      "bytes": 1647,
+      "sha256": "9fb1b07732e8925a00e2153bd9170a0102404f67f0197c28a23dab2244db195a",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/source/Lloyd.glb",
+      "bytes": 12740516,
+      "sha256": "f36c8d89e3a275524dad1c81d6045a5a1e522588471c4edd683ab9dbd9702d63",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase12c-evidence/intakes/imported-character-lloyd/validation.json",
+      "bytes": 1252,
+      "sha256": "f948605192ea951ce87be824b09f595e68bafe6af31a4dd2704f28214673c236",
+      "origin": "historical calibrated Lloyd golden",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1c1/ferry-of-styx-18.anim.json",
+      "bytes": 324640,
+      "sha256": "1e3639a8ca1eba9206b1ba7f8625b83d5cf68dfa78d81ffdf475e6d1d6b3e5fb",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1d/ferry-of-styx-17.anim.json",
+      "bytes": 58118,
+      "sha256": "00ca0523afb85ffbba24680a240bebfd395db3d4e3239e7fabb6146b34cb072e",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1d/ferry-of-styx-18.anim.json",
+      "bytes": 324640,
+      "sha256": "1e3639a8ca1eba9206b1ba7f8625b83d5cf68dfa78d81ffdf475e6d1d6b3e5fb",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/albert/addition-17.anim.json",
+      "bytes": 223479,
+      "sha256": "ae78242eb2a5963e8491bfbcd259705f3428a174d1caf5c165a7f5a9bec69006",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/albert/battle-idle-0.anim.json",
+      "bytes": 71465,
+      "sha256": "35ac390e4c10e4bedaf3a6a7db3ce26467d00c8a95a668f42c31b93c62a491a3",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/haschel/battle-idle-0.anim.json",
+      "bytes": 76999,
+      "sha256": "295825c95b79bd6704a0c93ce2746cef6e6414f561e3a021b24a0c9c58176417",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/kongol/battle-idle-0.anim.json",
+      "bytes": 76771,
+      "sha256": "9e526e9d28baeb42c4eea587c16c1f346580de2df62915261044fc1202de6fd9",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/lavitz/battle-idle-0.anim.json",
+      "bytes": 81745,
+      "sha256": "3bf5ffc651355bf71f4f193efcba17110648b3cad5a30ef4de7069975447661a",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/meru/addition-17.anim.json",
+      "bytes": 134208,
+      "sha256": "e38d569a4bd1994d2798f836a206ddd27156c6e0adab1b0c17b3d238ce8eba8e",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/meru/battle-idle-0.anim.json",
+      "bytes": 76791,
+      "sha256": "9da6c877566a00d51ecf220a9da5ba501200964869a8f2b4e12a67625ce778dd",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/miranda/battle-idle-0.anim.json",
+      "bytes": 75624,
+      "sha256": "87cfeb6815179d53199dfc1cbde5680435a395b707d4912256c52fccb3cc0d2e",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/rose/battle-idle-0.anim.json",
+      "bytes": 125730,
+      "sha256": "3ccd8be120a6e47d960a08edf9c8c660bdd1e076c3a0c9773d9877e29b14269b",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1e/shana/battle-idle-0.anim.json",
+      "bytes": 57043,
+      "sha256": "4caa35b98fee4c687ba36063675d18117ea46f6c73fdea0cc0399b1f32fc81d1",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f1/shana/attack-16.anim.json",
+      "bytes": 200460,
+      "sha256": "0bca16d62c4dcc34d3126903f782ac85708e44647a738bd719c24ef0f35d8f98",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f2/meru/addition-17.anim.json",
+      "bytes": 139434,
+      "sha256": "449c6b1313545bc078538e42c06fe55b1f39cc273ceae61181510dfd62455619",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f3b/albert/addition-17.anim.json",
+      "bytes": 234329,
+      "sha256": "f7fe4865e17579e6ed16ecfd3d1dba390c51a1b9cc4872321e9ec33d330e778e",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f3b/kongol/addition-17.anim.json",
+      "bytes": 198350,
+      "sha256": "b6218e97a7f6b3e6289bf8fe949ee43db7839735bc775822925a58fe5054ab0e",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f3b/lavitz/addition-17.anim.json",
+      "bytes": 163497,
+      "sha256": "d8acb1ee63208317bb5cbe57219e837e64639c6cbd7fd2a3291b29d2e3006f05",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f3b/meru/addition-17.anim.json",
+      "bytes": 139444,
+      "sha256": "36ca4836f05266e1c608bf720a354e1e247ece908456f46ce620414dca04f24c",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f3b/rose/addition-17.anim.json",
+      "bytes": 105072,
+      "sha256": "dfd395bcd6fb881fb2ecccade9231692b20e59b99744c65b82a04e9526a38170",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f3c2/albert/addition-17.anim.json",
+      "bytes": 234329,
+      "sha256": "f7fe4865e17579e6ed16ecfd3d1dba390c51a1b9cc4872321e9ec33d330e778e",
+      "origin": "native export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "phase8-1f3c2/albert/addition-17.production.anim.json",
+      "bytes": 292655,
+      "sha256": "d8cb94a884442653a0fac7cece44f63e88f93cadcf17d9b0b10be22747dfa782",
+      "origin": "production capture export",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "td86-production/albert/harpoon-17-td86.anim.json",
+      "bytes": 234422,
+      "sha256": "d351a76c43794284fc8560a5e42adc938bd4253eac8c5584dbfd85910c389166",
+      "origin": "production capture and native exports",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "td86-production/albert/harpoon-17-td86.production.anim.json",
+      "bytes": 292809,
+      "sha256": "7bb08f29d0bf353bf5bf58134f0672250f56c176cceb39baf655d5c4184ebbeb",
+      "origin": "production capture and native exports",
+      "kind": "frozenGoldenReference"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/import.json",
+      "bytes": 1270,
+      "sha256": "2db41bf5e87a15a33513cc122dc0e05f8fffa95c69dd3d948b4a76bbb81e3fec"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/inventory.json",
+      "bytes": 14398,
+      "sha256": "207b920ea9a5bf1b96ad26493e074abc802d6791467a4e90a6e458be5cef53fd"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/mapping.json",
+      "bytes": 13016,
+      "sha256": "e4c21426ea132befdf11ee724b1a35f323125b3a1eebf1b6cd80a0191b3a048b"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/validation.json",
+      "bytes": 1143,
+      "sha256": "36093fd45a1572bf53469497ddca32b44833adbcf5f4e7bb938d6f79c2ed0e9c"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/profile.json",
+      "bytes": 1690,
+      "sha256": "ab51a7a23bb0177336e980b0832e04b373fe65ac9d281132455429cb897615a9"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/optimizer-candidate/candidate.json",
+      "bytes": 877,
+      "sha256": "6429feeeab24654e7f071e0c0dfa5b08f39b30be1d8cc0b4799f3fc443c7f394"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/optimizer-candidate/source.bin",
+      "bytes": 2059636,
+      "sha256": "4899012482aeaa5486b6188b54d24f254dccd8be42ae6aaa143df4fe02bd7b7c"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/optimizer-candidate/f2c.bin",
+      "bytes": 2059636,
+      "sha256": "16dc28ec0c310263b11a630f73862023e03ea3a7dfd8490fbc227fcd9da37730"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/optimizer-candidate/optimizer.bin",
+      "bytes": 2059636,
+      "sha256": "01561ab26638663eda1fff614c0d7693fc0d5a36efef05019ff92f4b3765532f"
+    },
+    {
+      "path": "td-b2-parity/Dart/imported-character-dart-source-copy/source/dart_source_copy.glb",
+      "bytes": 8074340,
+      "sha256": "5aed9df344f0e65dead367c451e11cc7a9d25239b2c0cb225e02e441eb1a6e24"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/import.json",
+      "bytes": 1274,
+      "sha256": "c4b26a2c2b8a700766c508b30be72026da359a6a3d88e1d4dcc7bee8ed97d8bd"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/inventory.json",
+      "bytes": 13807,
+      "sha256": "221afaa9e0ef0145249060ca1580ca8d5000518526b136a53a51dfb5f32cc162"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/mapping.json",
+      "bytes": 12575,
+      "sha256": "740b569dfed4444e50f9ce64ae8428844ea848b736cbf65319ea16ad56873bd8"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/validation.json",
+      "bytes": 1143,
+      "sha256": "8143ba3e9c4be050fe7f1e9562e3de3964af694bf8b8c1dac48b5f6a831c495f"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/profile.json",
+      "bytes": 1684,
+      "sha256": "48f24ea0404bb44c402958a636d798079c9b9b2a89e76c8ee2f61241443ad323"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/optimizer-candidate/candidate.json",
+      "bytes": 888,
+      "sha256": "ae82089e157b59163ba89cdddc5bf46ce641dafccff6178d82acfed4c6a72e6f"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/optimizer-candidate/source.bin",
+      "bytes": 1875156,
+      "sha256": "8dee412df2084cd6ecd9b1a2ce9936e24e271025c724ae7a5dca543117a3ef24"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/optimizer-candidate/f2c.bin",
+      "bytes": 1875156,
+      "sha256": "dc27d98d4de4ca38e324d2ac3c06f83d7ad3c8bf6de25a5b56cd032fc0211dcf"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/optimizer-candidate/optimizer.bin",
+      "bytes": 1875156,
+      "sha256": "e7c141149bfa4f0903449923542e816ff4ab68ac342cef447892d263f76e5342"
+    },
+    {
+      "path": "td-b2-parity/Albert689/imported-character-albert-rigged/source/Albert - rigged.glb",
+      "bytes": 8053976,
+      "sha256": "59422ba24704459ad0b6e84311a076320d276440e95b25fa6afde545b19c3b8e"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/import.json",
+      "bytes": 1294,
+      "sha256": "c8fa7930d994a323690b559f729709f81d64370c0cc02b4a6582993c66bddb7e"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/inventory.json",
+      "bytes": 17228,
+      "sha256": "1eb8ad1a55c83b5be1e6abb8c4b861beae07369c3ae805b2afc70003dc4e0412"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/mapping.json",
+      "bytes": 15793,
+      "sha256": "577df3e340c0ea5f36c876697d5d00fb6870cb370375e4dd069770f916c4c43a"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/validation.json",
+      "bytes": 828,
+      "sha256": "c64c272e0d6e5232c2b3160d2215f9145374e810be156b8592c5e5c65d2d352b"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/profile.json",
+      "bytes": 1722,
+      "sha256": "81af00ac892cb918a4a4d8fb4e0f904cc976a63c97c76667e9f2525b468e0bcb"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/optimizer-candidate/candidate.json",
+      "bytes": 876,
+      "sha256": "2669af5a9a4acae76322315052fc8d8cca43105683343976254467f1ab398e6f"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/optimizer-candidate/source.bin",
+      "bytes": 1748340,
+      "sha256": "abe55b9e1195fd8cbb4d39461c2add93d4ce198896e3c80919062a56ebae4da3"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/optimizer-candidate/f2c.bin",
+      "bytes": 1748340,
+      "sha256": "72b97ff0ea6b9d5c94b69e4f448231decbb52bd29a9fb64f5e18f7d52cb4a09b"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/optimizer-candidate/optimizer.bin",
+      "bytes": 1748340,
+      "sha256": "66d10fc04134acf5e70af20f5a1fda8defcb9cef86aaee01e12ae063fbe67912"
+    },
+    {
+      "path": "td-b2-parity/Meru/imported-character-meru-animated-and-rigged/source/Meru - Animated and Rigged.glb",
+      "bytes": 10288668,
+      "sha256": "525333fa92fbaa882c59b5f74e88efb731b437c344eed41bfeedc082cd7c355b"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/import.json",
+      "bytes": 1265,
+      "sha256": "5bc0366c4262545b21ab9aa5b1b6722399b1d27f8ba2bca3cabf72465f790d5f"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/inventory.json",
+      "bytes": 17262,
+      "sha256": "01eed22d75772f141d07108085c9dd9b9b54b4cf174f992517a4a643daaa146c"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/mapping.json",
+      "bytes": 15794,
+      "sha256": "9d3a2087ed35c3f6ee1205de8eba311b9b8c7f4f7dc606d267dfc65f0d1f06c4"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/validation.json",
+      "bytes": 1252,
+      "sha256": "9101f369a154b1fbe1defea8b4b3017f69048ae43ab7824eff1760adca5b1fab"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/profile.json",
+      "bytes": 1673,
+      "sha256": "cfb1e1838d6fd13c82f54203df030421bb4eed8ecac4f77d9b35aa38d2e18c94"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/optimizer-candidate/candidate.json",
+      "bytes": 880,
+      "sha256": "fb01adc9254ec455e79b2f6c79d0e5644b9535ed63d2249cdc965338435e84f0"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/optimizer-candidate/source.bin",
+      "bytes": 1818484,
+      "sha256": "6f005a205af0f42d1711395ee02a7ad9592ea976439b260f7f9e7d8777338195"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/optimizer-candidate/f2c.bin",
+      "bytes": 1818484,
+      "sha256": "e5cd9d7b19747850b84632d85cd9b2e1b0dd7b193e4295ca02c5a53c2f399608"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/optimizer-candidate/optimizer.bin",
+      "bytes": 1818484,
+      "sha256": "e4ecb734494a79f39fba98541c2bee5d6f6940d81540a78fda06a94f1abb1e85"
+    },
+    {
+      "path": "td-b2-parity/Haschel/imported-character-haschel-v2/source/Haschel - v2.glb",
+      "bytes": 13473304,
+      "sha256": "0709a3c1a575a03ba5112263ddb46e755c82448ebaa26d27270948204467eec6"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/import.json",
+      "bytes": 1272,
+      "sha256": "62e98bc3fbde7acb1a197b17a74eabf75a17c5de96177a3317a958c44c4646f5"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/inventory.json",
+      "bytes": 17293,
+      "sha256": "504ddb5ef0fa813112ea3b2d93f2b327056341319eadad3c62e99434ff96c64c"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/mapping.json",
+      "bytes": 15793,
+      "sha256": "25bebd4e88161df26c8d0eabb6f5aabda00a9df443429e9945db4d84dbf128c0"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/validation.json",
+      "bytes": 1252,
+      "sha256": "e4d48b8958aa23c52707e06c455b1d7912525b94f3978558331e8c64cdd8911c"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/profile.json",
+      "bytes": 1682,
+      "sha256": "4b342c0ee12f44f3b6e6e4b2aa6630c9614805fb210f490e2c1732b762bed56c"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/optimizer-candidate/candidate.json",
+      "bytes": 881,
+      "sha256": "3aead6d878f4cc8b82f5540bb9e858db833622480c67361bf1760161ffd7f385"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/optimizer-candidate/source.bin",
+      "bytes": 2032148,
+      "sha256": "e46fedbee33ecd1ca9b4129a72c0ae37dd03e1e129c1590d98d6a59c769ac356"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/optimizer-candidate/f2c.bin",
+      "bytes": 2032148,
+      "sha256": "0ec60ab77c853e4f925e808361924dd912fd7b7c9720c8772181dc03514bac8f"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/optimizer-candidate/optimizer.bin",
+      "bytes": 2032148,
+      "sha256": "6ae15e70c628ea36394641604c7faecf7e72ffedc28cafebe43cd428e757e941"
+    },
+    {
+      "path": "td-b2-parity/Kongol96/imported-character-kongol-rigged/source/Kongol - Rigged.glb",
+      "bytes": 14238360,
+      "sha256": "1acf9001115f4c5f6f7121029c29a1771b5e3011e82ceda354a6f75bd5ab9b2f"
+    }
+  ],
+  "inputKinds": {
+    "synthetic": "Tier 1 generates malformed and small valid weapon GLBs and isolated publication cases in JUnit temp directories.",
+    "production": "Use accepted battle and field rigs and weapon derivatives under AI_Models read-only; their bind and payload manifests preserve identity.",
+    "retail": "Use an authorized extracted files tree read-only. Native profile and clip checks verify model and animation identity.",
+    "frozenGoldenReference": "Restore byte-for-byte from the immutable local fixture store. Exported clips, independent captures, and a full historical Lloyd calibrated intake are inputs."
+  },
+  "retailDartCombatSha256": "c8b7ebc75104ccc9fe00f38f51a044b90bdf45fff33d41980f520a41754e30be",
+  "tdB2Parity": "outputs/td-b2-parity: the five intakes with the accepted Weight Optimizer V3 candidate weights (44e92e7fa), copied from tmp/weight-optimizer-v2/v3/owner; frozen golden references for weight parity. Store: preservation/20261206-td-b2-golden-fixtures-v3."
+}
