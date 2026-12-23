@@ -195,6 +195,10 @@ hardcoded into the game.
   placeholder boxes instead of crashing — upstream's INVALID fallback
   font itself NPEs on its null path during init, and a null glyph map is
   guarded across init/queueChar/usesColour/charWidth/lineWidth.
+- Options > Other > "Debug logging" lets release users write the verbose
+  engine log (debug-<ts>.log) into Documents/Severed Chains/logs/ — the
+  same output debug builds always produce, for bug reports that don't
+  come with a crash.
 
 ## Testing and development tooling
 
