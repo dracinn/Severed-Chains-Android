@@ -1,0 +1,34 @@
+package legend.core;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+
+public final class Async {
+  private Async() { }
+
+  private static final int AVAILABLE_PROCESSORS = Runtime.getRuntime().availableProcessors();
+  private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(AVAILABLE_PROCESSORS);
+
+  public static CompletableFuture<Void> run(final Runnable task) {
+    return CompletableFuture.runAsync(task, EXECUTOR);
+  }
+
+  public static <T> CompletableFuture<T> run(final Supplier<T> task) {
+    return CompletableFuture.supplyAsync(task, EXECUTOR);
+  }
+
+  public static void shutdown() {
+    EXECUTOR.shutdown();
+  }
+
+  public static void shutdownNow() {
+    EXECUTOR.shutdownNow();
+  }
+
+  public static boolean awaitShutdown() throws InterruptedException {
+    return EXECUTOR.awaitTermination(5, TimeUnit.SECONDS);
+  }
+}

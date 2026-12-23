@@ -1,0 +1,1778 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+import org.gradle.internal.os.OperatingSystem
+
+plugins {
+  id 'java'
+  id 'org.openjfx.javafxplugin' version '0.1.0'
+  id 'java-library'
+  id 'maven-publish'
+}
+
+project.ext.hash = System.getenv("GITHUB_SHA")
+
+if(project.ext.hash == null) {
+  project.ext.hash = 'snapshot'
+}
+
+group = 'legend'
+version = project.ext.hash
+
+java {
+  sourceCompatibility = targetCompatibility = JavaVersion.VERSION_25
+}
+
+compileJava.options.encoding = 'UTF-8'
+
+project.ext.lwjglVersion = "3.4.3"
+project.ext.jomlVersion = "1.10.8"
+
+final def operatingSystem = hasProperty("os") ? OperatingSystem.forName(os) : OperatingSystem.current()
+final def architecture = hasProperty("arch") ? arch : System.getProperty("os.arch")
+final def isArm = architecture.startsWith("arm") || architecture.startsWith("aarch64")
+final def isSteamDeck = hasProperty("steamdeck") && "true" == steamdeck
+
+switch(operatingSystem) {
+  case OperatingSystem.LINUX:
+    project.ext.lwjglNatives = "natives-linux"
+    project.ext.ffmpegOs = "linux"
+    break
+
+  case OperatingSystem.MAC_OS:
+    project.ext.lwjglNatives = "natives-macos"
+    project.ext.ffmpegOs = "macosx"
+    break
+
+  case OperatingSystem.WINDOWS:
+    project.ext.lwjglNatives = "natives-windows"
+    project.ext.ffmpegOs = "windows"
+    break
+}
+
+if(isArm) {
+  project.ext.lwjglNatives += "-arm64"
+  project.ext.ffmpegArch = "arm64"
+} else {
+  project.ext.ffmpegArch = "x86_64"
+}
+
+println "Building for " + operatingSystem.familyName + " " + architecture
+
+repositories {
+  mavenCentral()
+  mavenLocal()
+  maven { url = "https://central.sonatype.com/repository/maven-snapshots/" }
+  maven { url = "https://jitpack.io" }
+}
+
+dependencies {
+  api 'org.legendofdragoon:mod-loader:4.3.5'
+  api 'org.legendofdragoon:script-recompiler:0.7.11'
+  api 'org.legendofdragoon:mogul-dabas:0.0.1'
+
+  api 'org.apache.logging.log4j:log4j-api:2.26.1'
+  api 'org.apache.logging.log4j:log4j-core:2.26.1'
+  api 'org.fusesource.jansi:jansi:2.4.3'
+
+  api platform("org.lwjgl:lwjgl-bom:$lwjglVersion")
+
+  api "org.lwjgl:lwjgl"
+  api "org.lwjgl:lwjgl-mimalloc" // high performance memory allocator
+  api "org.lwjgl:lwjgl-sdl"
+  api "org.lwjgl:lwjgl-opengl"
+  api "org.lwjgl:lwjgl-opengles"
+  api "org.lwjgl:lwjgl-openal"
+  api "org.lwjgl:lwjgl-opus"
+  api "org.lwjgl:lwjgl-stb"
+  api "org.lwjgl:lwjgl-assimp"
+  api "org.lwjgl:lwjgl-shaderc"
+  api "org.lwjgl:lwjgl-spvc"
+  runtimeOnly "org.lwjgl:lwjgl::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-mimalloc::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-sdl::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-opengl::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-opengles::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-openal::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-opus::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-stb::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-assimp::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-shaderc::$lwjglNatives"
+  runtimeOnly "org.lwjgl:lwjgl-spvc::$lwjglNatives"
+  api "org.joml:joml:${jomlVersion}"
+
+  implementation 'org.json:json:20250107'
+  api "com.google.code.gson:gson:2.13.2"
+
+  implementation 'com.opencsv:opencsv:5.9'
+  implementation 'io.github.java-diff-utils:java-diff-utils:4.15'
+  implementation 'commons-io:commons-io:2.18.0'
+
+  api 'com.github.slugify:slugify:3.0.7'
+
+  api 'it.unimi.dsi:fastutil:8.5.15'
+
+  implementation 'com.google.code.findbugs:jsr305:3.0.2'
+
+  implementation 'net.java.dev.jna:jna:5.16.0'
+
+  implementation 'com.github.JnCrMx:discord-game-sdk4j:v1.0.0'
+
+  // Video decoding for the intro
+  implementation 'org.bytedeco:javacv:1.5.13'
+  implementation "org.bytedeco:ffmpeg:8.0-1.5.13:${ffmpegOs}-${ffmpegArch}"
+
+  testImplementation(platform("org.junit:junit-bom:6.0.0"))
+  testImplementation("org.junit.jupiter:junit-jupiter")
+  testImplementation("org.junit.platform:junit-platform-launcher")
+}
+
+javafx {
+  version = "21.0.1"
+  modules = ['javafx.controls', 'javafx.fxml']
+}
+
+if(hasProperty("os")) {
+  javafx.platform = os + (!operatingSystem.windows && isArm ? "-aarch64" : "")
+}
+
+jar {
+  manifest {
+    attributes(
+      'Main-Class': 'legend.game.Main'
+    )
+  }
+}
+
+tasks.register('updaterJar', Jar) {
+  archiveBaseName = 'updater'
+  archiveVersion = ''
+  archiveClassifier = ''
+
+  manifest {
+    attributes(
+      'Main-Class': 'legend.core.UpdaterMain'
+    )
+  }
+
+  from(sourceSets.main.output) {
+    include 'legend/core/Async.class'
+    include 'legend/core/UpdaterMain.class'
+    include 'legend/core/UpdaterMain$*.class'
+    include 'legend/core/UpdaterApplication.class'
+    include 'legend/core/UpdaterApplication$*.class'
+    include 'legend/core/UpdaterController.class'
+  }
+
+  from(sourceSets.main.output.resourcesDir) {
+    include 'legend/core/updater.fxml'
+  }
+
+  // bundle javafx
+  from {
+    configurations.runtimeClasspath.findAll { it.name.contains('javafx') || it.name.contains('log4j') }.collect {
+      it.isDirectory() ? it : zipTree(it)
+    }
+  }
+
+  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+  finalizedBy tasks.named('copyUpdaterConfig')
+}
+
+tasks.register('copyUpdaterConfig', Copy) {
+  dependsOn tasks.named('updaterJar')
+
+  from('log4j2-updater.xml')
+
+  into tasks.named('updaterJar').get().destinationDirectory
+}
+
+tasks.register('sourceJar', Jar) {
+  from sourceSets.main.allJava
+  archiveClassifier = "sources"
+}
+
+tasks.register('clearOutput', Delete) {
+  delete layout.buildDirectory.dir("libs/libs")
+  delete layout.buildDirectory.file("libs/**")
+}
+
+tasks.register('copyLibs', Copy) {
+  from configurations.compileClasspath + configurations.runtimeClasspath
+  into layout.buildDirectory.dir("libs/libs")
+}
+
+tasks.register('copySupportFiles', Copy) {
+  into layout.buildDirectory.dir("libs")
+
+  into("gfx") {
+    from 'gfx'
+  }
+
+  into("patches") {
+    from 'patches'
+  }
+
+  into("lang") {
+    from 'lang'
+  }
+
+  into(".") {
+    switch(operatingSystem) {
+      case OperatingSystem.LINUX:
+        final var archives = configurations.compileClasspath + configurations.runtimeClasspath
+        final var libs = "libs/" + archives*.name.join(":libs/")
+
+        from(isSteamDeck ? 'launch-steamdeck' : 'launch-linux') {
+          filter(ReplaceTokens, tokens: [version: project.ext.hash])
+          filter(ReplaceTokens, tokens: [false: "true"])
+          filter(ReplaceTokens, tokens: [libs: libs])
+          rename("-\\w+", "")
+        }
+        from('download-java') {
+          filter(ReplaceTokens, tokens: [os: 'linux', arch: isArm ? "aarch64" : "x64"])
+        }
+        from 'launch.conf'
+        break
+
+      case OperatingSystem.MAC_OS:
+        final var archives = configurations.compileClasspath + configurations.runtimeClasspath
+        final var libs = "libs/" + archives*.name.join(":libs/")
+
+        from('launch-macos') {
+          filter(ReplaceTokens, tokens: [version: project.ext.hash])
+          filter(ReplaceTokens, tokens: [false: "true"])
+          filter(ReplaceTokens, tokens: [libs: libs])
+          rename("-macos", "")
+        }
+        from('download-java') {
+          filter(ReplaceTokens, tokens: [os: 'macosx', arch: isArm ? "aarch64" : "x64"])
+        }
+        from 'launch.conf'
+        break
+
+      case OperatingSystem.WINDOWS:
+        final var archives = configurations.compileClasspath + configurations.runtimeClasspath
+        final var libs = "libs/" + archives*.name.join(";libs/")
+
+        from('launch.bat') {
+          filter(ReplaceTokens, tokens: [version: project.ext.hash])
+          filter(ReplaceTokens, tokens: [false: "true"])
+          filter(ReplaceTokens, tokens: [libs: libs])
+        }
+        from 'gpu-optional-setup.bat'
+        break
+    }
+
+    from 'log4j2.xml'
+    from 'gamecontrollerdb.txt'
+    from 'README.md'
+    from 'LICENSE'
+    from 'credits.txt'
+  }
+}
+
+jar.dependsOn(clearOutput, copyLibs, copySupportFiles, updaterJar, copyUpdaterConfig)
+
+publishing {
+  publications {
+    mavenJava(MavenPublication) {
+      artifactId = 'lod'
+      from components.java
+      pom {
+        name = 'LoD Engine'
+      }
+
+      artifact sourceJar
+    }
+  }
+}
+
+test {
+  useJUnitPlatform()
+  // Don't automatically run tests in build process
+  exclude '**/*'
+}
+
+sourceSets {
+  main {
+    java {
+      srcDirs = ["src/main/java"]
+      exclude ".gradle", "build", "files"
+    }
+  }
+}
+
+// Dedicated opt-in tests: upstream's ordinary test task excludes all tests.
+tasks.register('roseAssetTest', Test) {
+  inputs.files('../../AI_Models/Rose/Source/Rose Smart Mesh.glb', 'rose-assets/mesh.trls', 'rose-assets/basecolor.png')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/RoseAssetTest.class'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'rose.nativeFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+}
+
+tasks.register('roseDiscoveryTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir('rose-assets')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/RoseDiscoveryTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('roseUnitTest', Test) {
+  inputs.dir(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v1'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/RoseSkinTest.class'
+  systemProperty 'rose.assetDir', file(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v1')).absolutePath
+  systemProperty 'rose.auditDir', file(providers.gradleProperty('roseAudit').getOrElse('trellis-evidence/skinned/rose/bind-v1')).absolutePath
+  systemProperty 'rose.nativeFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+}
+
+tasks.register('roseBattleTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v1'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/RoseBattleTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'rose.assetDir', file(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v1')).absolutePath
+  systemProperty 'rose.evidenceDir', providers.gradleProperty('roseEvidence').getOrElse('trellis-evidence/skinned/rose/bind-v1')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('roseLifecycleTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v1'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/RoseLifecycleTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'rose.assetDir', file(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v1')).absolutePath
+  systemProperty 'rose.evidenceDir', providers.gradleProperty('roseEvidence').getOrElse('trellis-evidence/skinned/rose/bind-v1')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('roseActionCoverageTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v3'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/RoseAdditionTest.class', '**/RoseActionTest.class', '**/RoseItemTest.class'
+  // Each harness owns an engine process; no class may reuse another boot.
+  forkEvery = 1
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'rose.assetDir', file(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v3')).absolutePath
+  systemProperty 'rose.evidenceDir', providers.gradleProperty('roseEvidence').getOrElse('trellis-evidence/skinned/rose/validation-v3')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+[
+  rosePartyTest: [testClass: 'RosePartyTest', party: true],
+  roseSoloPerformanceTest: [testClass: 'RosePerformanceTest', party: false],
+  rosePartyPerformanceTest: [testClass: 'RosePerformanceTest', party: true],
+].each { taskName, spec ->
+  tasks.register(taskName, Test) {
+    dependsOn 'trellisTestResources'
+    inputs.dir(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v3'))
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    include "**/${spec.testClass}.class"
+    maxHeapSize = '3g'
+    jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+    systemProperty 'rose.assetDir', file(providers.gradleProperty('roseAssets').getOrElse('rose-assets-bind-v3')).absolutePath
+    systemProperty 'rose.evidenceDir', providers.gradleProperty('roseEvidence').getOrElse('trellis-evidence/skinned/rose/validation-v3')
+    systemProperty 'rose.withParty', spec.party.toString()
+    systemProperty 'rose.profile', 'true'
+    systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+    if(spec.party) {
+      inputs.dir('trellis-assets')
+      inputs.dir('shana-assets-glb-socket-contact')
+      systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+      systemProperty 'dart.trellis.skin', 'true'
+      systemProperty 'dart.trellis.grip', 'true'
+      systemProperty 'dart.trellis.profile', 'true'
+      systemProperty 'shana.assetDir', file('shana-assets-glb-socket-contact').absolutePath
+      systemProperty 'shana.profile', 'true'
+    }
+    doFirst { file('files').mkdirs() }
+  }
+}
+
+tasks.register('roseTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.RoseInteractiveTrial'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'rose.assetDir', file('rose-assets-bind-v3').absolutePath
+  systemProperty 'rose.evidenceDir', file('trellis-evidence/skinned/rose/validation-v3').absolutePath
+  systemProperty 'rose.withParty', providers.gradleProperty('roseParty').getOrElse('false')
+  systemProperty 'rose.trialAddition', providers.gradleProperty('roseAddition').getOrElse('whip_smack')
+  systemProperty 'rose.trialSmoke', providers.gradleProperty('roseTrialSmoke').getOrElse('false')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  if(providers.gradleProperty('roseParty').getOrElse('false') == 'true') {
+    systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+    systemProperty 'dart.trellis.skin', 'true'
+    systemProperty 'dart.trellis.grip', 'true'
+    systemProperty 'shana.assetDir', file('shana-assets-glb-socket-contact').absolutePath
+  }
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('shanaAssetTest', Test) {
+  inputs.files('../../AI_Models/Shana/Extracted/Shana.fbx', '../../AI_Models/Shana/Extracted/Shana.fbm/Shana_basecolor.jpg')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/ShanaAssetTest.class'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'shana.nativeFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+}
+
+tasks.register('shanaUnitTest', Test) {
+  inputs.dir(providers.gradleProperty('shanaAssets').getOrElse('shana-assets'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/ShanaSkinTest.class'
+  systemProperty 'shana.assetDir', file(providers.gradleProperty('shanaAssets').getOrElse('shana-assets')).absolutePath
+  systemProperty 'shana.auditDir', file(providers.gradleProperty('shanaAudit').getOrElse('trellis-evidence/skinned/shana/discovery')).absolutePath
+  systemProperty 'shana.nativeFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+}
+
+tasks.register('shanaBattleTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('shanaAssets').getOrElse('shana-assets'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/ShanaBattleTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'shana.assetDir', file(providers.gradleProperty('shanaAssets').getOrElse('shana-assets')).absolutePath
+  systemProperty 'shana.evidenceDir', providers.gradleProperty('shanaEvidence').getOrElse('trellis-evidence/skinned/shana')
+  systemProperty 'shana.withDart', providers.gradleProperty('shanaWithDart').getOrElse('false')
+  if(providers.gradleProperty('shanaWithDart').getOrElse('false') == 'true') {
+    systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+    systemProperty 'dart.trellis.skin', 'true'
+    systemProperty 'dart.trellis.grip', 'true'
+  }
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('shanaActionTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('shanaAssets').getOrElse('shana-assets'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/ShanaActionTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'shana.assetDir', file(providers.gradleProperty('shanaAssets').getOrElse('shana-assets')).absolutePath
+  systemProperty 'shana.evidenceDir', providers.gradleProperty('shanaEvidence').getOrElse('trellis-evidence/skinned/shana')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('shanaPerformanceTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('shanaAssets').getOrElse('shana-assets'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/ShanaPerformanceTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'shana.assetDir', file(providers.gradleProperty('shanaAssets').getOrElse('shana-assets')).absolutePath
+  systemProperty 'shana.evidenceDir', providers.gradleProperty('shanaEvidence').getOrElse('trellis-evidence/skinned/shana')
+  systemProperty 'shana.profile', 'true'
+  systemProperty 'shana.withDart', providers.gradleProperty('shanaWithDart').getOrElse('false')
+  if(providers.gradleProperty('shanaWithDart').getOrElse('false') == 'true') {
+    systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+    systemProperty 'dart.trellis.skin', 'true'
+    systemProperty 'dart.trellis.grip', 'true'
+    systemProperty 'dart.trellis.profile', 'true'
+  }
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('shanaItemTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('shanaAssets').getOrElse('shana-assets'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/ShanaItemTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'shana.assetDir', file(providers.gradleProperty('shanaAssets').getOrElse('shana-assets')).absolutePath
+  systemProperty 'shana.evidenceDir', providers.gradleProperty('shanaEvidence').getOrElse('trellis-evidence/skinned/shana')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('shanaLifecycleTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('shanaAssets').getOrElse('shana-assets'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/ShanaLifecycleTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'shana.assetDir', file(providers.gradleProperty('shanaAssets').getOrElse('shana-assets')).absolutePath
+  systemProperty 'shana.evidenceDir', providers.gradleProperty('shanaEvidence').getOrElse('trellis-evidence/skinned/shana')
+  systemProperty 'shana.withDart', providers.gradleProperty('shanaWithDart').getOrElse('false')
+  if(providers.gradleProperty('shanaWithDart').getOrElse('false') == 'true') {
+    systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+    systemProperty 'dart.trellis.skin', 'true'
+    systemProperty 'dart.trellis.grip', 'true'
+    systemProperty 'dart.trellis.profile', 'true'
+  }
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('trellisUnitTest', Test) {
+  inputs.dir('trellis-assets').withPropertyName('trellisPreparedAssets')
+  inputs.file('../../AI_Models/Dart_TRELLIS_Master.glb').withPropertyName('trellisMaster')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisMeshDataTest.class'
+  include '**/AssimpCapabilityTest.class'
+  include '**/TrellisSkinTest.class'
+  systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+}
+
+tasks.register('trellisTestResources', Copy) {
+    dependsOn processResources
+    from sourceSets.main.output.resourcesDir
+    into layout.buildDirectory.dir('classes/java/resources')
+}
+tasks.register('trellisBattleTest', Test) {
+  def battleAssets = file(providers.gradleProperty('trellisAssets').getOrElse('trellis-assets'))
+  inputs.dir(battleAssets).withPropertyName('trellisPreparedAssets')
+  inputs.file('../../AI_Models/Dart_TRELLIS_Master.glb').withPropertyName('trellisMaster')
+  systemProperty 'dart.trellis.skin', providers.gradleProperty('trellisSkin').getOrElse('false')
+    systemProperty 'dart.trellis.grip', providers.gradleProperty('trellisGrip').getOrElse('false')
+  dependsOn 'trellisTestResources'
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisBattleTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.trellis.assetDir', battleAssets.absolutePath
+  if(providers.gradleProperty('trellisEvidence').isPresent()) {
+    systemProperty 'dart.trellis.evidenceDir', file(providers.gradleProperty('trellisEvidence').get()).absolutePath
+  }
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() } // Harness prerequisite; no game assets copied.
+}
+
+// Manual workspace trial: no timed test or automatic attacks/window closure.
+tasks.register('trellisPerformanceTest', Test) {
+  dependsOn 'trellisTestResources'
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisPerformanceTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  def mode = providers.gradleProperty('trellisPerformanceMode').getOrElse('trellis')
+  if(!(mode in ['original', 'trellis'])) throw new GradleException('Performance mode must be original or trellis')
+  systemProperty 'dart.trellis.performanceMode', mode
+  systemProperty 'dart.trellis.profile', 'true'
+  systemProperty 'dart.trellis.skin', 'true'
+  systemProperty 'dart.trellis.grip', 'true'
+  if(mode == 'trellis') systemProperty 'dart.trellis.assetDir', file(providers.gradleProperty('trellisAssets').getOrElse('trellis-assets')).absolutePath
+  systemProperty 'dart.trellis.evidenceDir', file(providers.gradleProperty('trellisEvidence').getOrElse('trellis-evidence/skinned/performance/' + mode)).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  outputs.upToDateWhen { false }
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('trellisAdditionTest', Test) {
+  def additionAssets = file(providers.gradleProperty('trellisAssets').getOrElse('trellis-assets'))
+  systemProperty 'dart.trellis.inspectionView', providers.gradleProperty('trellisView').getOrElse('battle')
+  dependsOn 'trellisTestResources'
+  inputs.dir(additionAssets)
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisAdditionTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.trellis.assetDir', additionAssets.absolutePath
+  systemProperty 'dart.trellis.skin', 'true'
+  systemProperty 'dart.trellis.grip', 'true'
+  systemProperty 'dart.trellis.evidenceDir', file(providers.gradleProperty('trellisEvidence').getOrElse('trellis-evidence/skinned/additions')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  outputs.upToDateWhen { false }
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('trellisDerivativeTest', Test) {
+  inputs.dir('trellis-assets')
+  inputs.dir('trellis-assets-75000')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisDerivativeTest.class'
+  maxHeapSize = '3g'
+}
+
+tasks.register('trellisLifecycleTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir('trellis-assets')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisLifecycleTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+  systemProperty 'dart.trellis.skin', 'true'
+  systemProperty 'dart.trellis.grip', 'true'
+  systemProperty 'dart.trellis.profile', 'true'
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  outputs.upToDateWhen { false }
+  doFirst { file('files').mkdirs() }
+}
+
+// KO coverage for skinned Dart: observation-only, native enemy scripts KO a 1 HP Dart.
+tasks.register('trellisKoTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir('trellis-assets')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisKoTest.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+  systemProperty 'dart.trellis.skin', 'true'
+  systemProperty 'dart.trellis.grip', 'true'
+  systemProperty 'dart.trellis.profile', 'true'
+  systemProperty 'dart.trellis.evidenceDir', file(providers.gradleProperty('trellisEvidence').getOrElse('trellis-evidence/skinned/ko-v1')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  outputs.upToDateWhen { false }
+  doFirst { file('files').mkdirs() }
+}
+
+// Battle Dart/Shana from the accepted field models + HD sword/bow (opt-in payloads from tools/fieldintake/prepare_{dart,shana}_battle_*.py).
+// -PhdBattleCharacters=dart|shana|both|comma list of dart,lavitz,shana,haschel,albert,kongol,miranda,meru, -PhdBattleNative=true (payload paths deliberately wrong: the native models must stay), -PhdBattleWeapons=no (bodies only).
+tasks.register('hdBattleTest', Test) {
+  dependsOn 'trellisTestResources'
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/' + providers.gradleProperty('hdBattleClass').getOrElse('HdBattleTest') + '.class' // HdBattleTest | HdBattleAnglesTest
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  def nativeOnly = providers.gradleProperty('hdBattleNative').getOrElse('false') == 'true'
+  def weapons = providers.gradleProperty('hdBattleWeapons').getOrElse('yes') != 'no'
+  def models = '../../AI_Models'
+  def who = providers.gradleProperty('hdBattleCharacters').getOrElse('both')
+  def has = { String n -> who == 'both' ? (n == 'dart' || n == 'shana') : who.split(',').toList().contains(n) }
+  def bodies = [dart: 'Dart/Battle/Derivatives/battle-bind-v1', shana: 'Shana/Battle/Derivatives/battle-rig-v1', lavitz: 'Lavitz/Battle/Derivatives/battle-rig-v1', albert: 'Albert/Battle/Derivatives/battle-rig-td86-cape-v1', haschel: 'Haschel/Battle/Derivatives/battle-rig-v1', kongol: 'Kongol/Battle/Derivatives/battle-rig-v1', miranda: 'Miranda/Battle/Derivatives/battle-rig-v1', meru: 'Meru/Battle/Derivatives/battle-rig-v1']
+  def props = [dart: ['hdSword', 'Dart/Battle/Derivatives/sword-battle-v1'], shana: ['hdBow', 'Shana/Battle/Derivatives/bow-battle-v1'], lavitz: ['hdSpear', 'Lavitz/Battle/Derivatives/spear-battle-v1'], albert: ['hdSpear', 'Albert/Battle/Derivatives/spear-battle-v1'], kongol: ['hdAxe', 'Kongol/Battle/Derivatives/axe-battle-v1'], miranda: ['hdBow', 'Miranda/Battle/Derivatives/bow-battle-v1'], meru: ['hdHammer', 'Meru/Battle/Derivatives/hammer-battle-v1']] // Haschel has no prop
+  systemProperty 'hdbattle.characters', who
+  systemProperty 'hdbattle.telemetry', 'true' // spear carry and HD mesh stretch telemetry (cheap; tests only)
+  ['hdbattle.only', 'hdbattle.calibrateOnly', 'hdbattle.trace'].each { k -> def v = providers.gradleProperty(k.replace('.', '_')).orNull; if(v != null) systemProperty k, v } // diagnostics: -Phdbattle_only=harpoon -Phdbattle_calibrateOnly=true -Phdbattle_trace=true
+  systemProperty 'hdbattle.expectNative', nativeOnly.toString()
+  bodies.each { name, dir ->
+    if(has(name)) {
+      def payload = models + '/' + (nativeOnly ? dir.replaceAll('/Derivatives/.*', '/Derivatives/MISSING') : dir)
+      if(name == 'albert' && !nativeOnly && providers.gradleProperty('albertBattleRig').isPresent()) {
+        payload = file(providers.gradleProperty('albertBattleRig').get()).absolutePath
+      }
+      systemProperty name + '.battle.hdAssets', payload
+      if(weapons && props[name] != null) systemProperty name + '.battle.' + props[name][0], models + '/' + props[name][1]
+    }
+  }
+  systemProperty 'hdbattle.evidenceDir', file(providers.gradleProperty('hdBattleEvidence').getOrElse('trellis-evidence/skinned/hd-battle-v1')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  outputs.upToDateWhen { false }
+  doFirst { file('files').mkdirs() }
+}
+
+// Pose Lab (test only): field models and their native field poses in an isolated spot of the battle scene, six-angle review, corrections through the live PoseCorrections file.
+// -PposeLabCorrection=<json> applies a correction for the "after" sheet; -PposeLabSlot=<native animation slot>; -PposeLabEvidence=<dir>.
+tasks.register('poseLabTest', Test) {
+  dependsOn 'trellisTestResources'
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/' + providers.gradleProperty('poseLabClass').getOrElse('PoseLabAlbertTest') + '.class'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  def evidence = file(providers.gradleProperty('poseLabEvidence').getOrElse('trellis-evidence/skinned/pose-lab-v1')).absolutePath
+  systemProperty 'poselab.evidenceDir', evidence
+  systemProperty 'poselab.slot', providers.gradleProperty('poseLabSlot').getOrElse('0')
+  if(providers.gradleProperty('poseLabCorrection').isPresent()) systemProperty 'poselab.correction', file(providers.gradleProperty('poseLabCorrection').get()).absolutePath
+  if(providers.gradleProperty('poseLabProp').isPresent()) systemProperty 'poselab.propDir', file(providers.gradleProperty('poseLabProp').get()).absolutePath
+  systemProperty 'fieldparty.correctSpecs', 'albert689'
+  systemProperty 'fieldparty.poseCorrections', evidence + '/working-corrections.json'
+  systemProperty 'fieldparty.correctDiag', 'true'
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  outputs.upToDateWhen { false }
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('plosBindTest', Test) {
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/PlosNativeBindTest.class'
+  include '**/PlosRuntimeSkinTest.class'
+  maxHeapSize = '2g'
+  systemProperty 'plos.assets', file(providers.gradleProperty('plosAssets').getOrElse('plos-assets-full-v1')).absolutePath
+  systemProperty 'plos.assets2', file(providers.gradleProperty('plosRuntimeAssets').getOrElse('plos-assets-full-v2')).absolutePath
+  systemProperty 'plos.runtimeEvidence', file(providers.gradleProperty('plosRuntimeEvidence').getOrElse('trellis-evidence/skinned/plos/refinement-v2')).absolutePath
+  systemProperty 'plos.master', providers.gradleProperty('plosMaster').getOrElse('MISSING_PLOS_MASTER')
+  systemProperty 'plos.evidence', file(providers.gradleProperty('plosEvidence').getOrElse('trellis-evidence/skinned/plos/native-bind-v1')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  outputs.upToDateWhen { false }
+}
+
+tasks.register('plosPainterlyTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.PlosPainterlyTrial'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  systemProperty 'plos.root', providers.gradleProperty('plosRoot').getOrElse('MISSING_PLOS_ROOT')
+  systemProperty 'plos.evidence', file('plos-evidence/painterly-native-uv-v1').absolutePath
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('plosFieldTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.PlosFieldTrial'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  systemProperty 'plos.assetDir', file(providers.gradleProperty('plosRuntimeAssets').getOrElse('plos-assets-full-v2')).absolutePath
+  systemProperty 'plos.master', providers.gradleProperty('plosMaster').getOrElse('MISSING_MASTER')
+  systemProperty 'plos.evidence', file(providers.gradleProperty('plosFieldEvidence').getOrElse('trellis-evidence/skinned/plos/field-v2')).absolutePath
+  systemProperty 'plos.storyTrial', providers.gradleProperty('plosStoryTrial').getOrElse('false')
+  systemProperty 'plos.boundaryTrial', providers.gradleProperty('plosBoundaryTrial').getOrElse('false')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('plosValidationJar', Jar) {
+  dependsOn testClasses
+  archiveBaseName = 'plos-validation'
+  archiveVersion = ''
+  from(sourceSets.test.output) {
+    include 'legend/game/PlosFieldTrial*.class'
+    include 'legend/game/TrellisFrameCapture*.class'
+    include 'legend/game/Harness*.class'
+    include 'legend/game/Input*.class'
+    include 'legend/game/Wait*.class'
+  }
+}
+
+tasks.register('plosTextureTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.PlosTextureTrial'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  systemProperty 'plos.candidate', providers.gradleProperty('plosCandidate').getOrElse('MISSING_CANDIDATE')
+  systemProperty 'plos.baseline', providers.gradleProperty('plosBaseline').getOrElse('MISSING_BASELINE')
+  systemProperty 'plos.evidence', file('plos-evidence/texture-v2').absolutePath
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('trellisTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.TrellisInteractiveTrial'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+  systemProperty 'dart.trellis.skin', 'true'
+  systemProperty 'dart.trellis.grip', providers.gradleProperty('trellisGrip').getOrElse('true')
+  if(providers.gradleProperty('shanaAssets').isPresent()) {
+    systemProperty 'shana.assetDir', file(providers.gradleProperty('shanaAssets').get()).absolutePath
+  }
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+// Manual trial: Shana + Dart from the accepted field models with HD sword and bow (tools/hdbattle/Start-Trial.ps1).
+tasks.register('hdBattleTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.HdBattleInteractiveTrial'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.battle.hdAssets', file('../../AI_Models/Dart/Battle/Derivatives/battle-bind-v1').absolutePath
+  systemProperty 'dart.battle.hdSword', file('../../AI_Models/Dart/Battle/Derivatives/sword-battle-v1').absolutePath
+  systemProperty 'shana.battle.hdAssets', file('../../AI_Models/Shana/Battle/Derivatives/battle-rig-v1').absolutePath
+  systemProperty 'shana.battle.hdBow', file('../../AI_Models/Shana/Battle/Derivatives/bow-battle-v1').absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('dartFieldTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.DartFieldTrial'
+  maxHeapSize = '3g'
+  workingDir = file(providers.gradleProperty('dartFieldWorkdir').getOrElse('dartfield-trial'))
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  systemProperty 'dartfield.assetDir', providers.gradleProperty('dartFieldAssets').getOrElse('MISSING_ASSETS')
+  systemProperty 'dartfield.master', providers.gradleProperty('dartFieldMaster').getOrElse('MISSING_MASTER')
+  systemProperty 'dartfield.evidence', providers.gradleProperty('dartFieldEvidence').getOrElse('MISSING_EVIDENCE')
+  systemProperty 'dartfield.smoke', providers.gradleProperty('dartFieldSmoke').getOrElse('false')
+  systemProperty 'dartfield.smokeScenarios', providers.gradleProperty('dartFieldSmokeScenarios').getOrElse('5:0,6:17')
+  systemProperty 'dartfield.smokeResolution', providers.gradleProperty('dartFieldSmokeResolution').getOrElse('NATIVE')
+  systemProperty 'dartfield.smokeLegacyCapture', providers.gradleProperty('dartFieldSmokeLegacyCapture').getOrElse('false')
+  systemProperty 'dartfield.nativeSword', providers.gradleProperty('dartFieldNativeSword').getOrElse('false')
+  if(providers.gradleProperty('dartFieldCut12Assets').isPresent()) systemProperty 'dartfield.cut12AssetDir', providers.gradleProperty('dartFieldCut12Assets').get()
+  systemProperty 'dartfield.storyTrial', providers.gradleProperty('dartFieldStory').getOrElse('false')
+  systemProperty 'dartfield.menuTrial', providers.gradleProperty('dartFieldMenu').getOrElse('false')
+  systemProperty 'dartfield.naturalMenuTrial', providers.gradleProperty('dartFieldNaturalMenu').getOrElse('false')
+  systemProperty 'dartfield.menuCut', providers.gradleProperty('dartFieldMenuCut').getOrElse('16')
+  systemProperty 'dartfield.bale', providers.gradleProperty('dartFieldBale').getOrElse('false')
+  systemProperty 'dartfield.baleTrial', providers.gradleProperty('dartFieldBaleTrial').getOrElse('false')
+  systemProperty 'dartfield.baleFallbackTrial', providers.gradleProperty('dartFieldBaleFallback').getOrElse('false')
+  systemProperty 'dartfield.baleMenuTrial', providers.gradleProperty('dartFieldBaleMenu').getOrElse('false')
+  systemProperty 'dartfield.cut227', providers.gradleProperty('dartFieldCut227').getOrElse('false')
+  systemProperty 'dartfield.cut227Trial', providers.gradleProperty('dartFieldCut227Trial').getOrElse('false')
+  systemProperty 'dartfield.cut227FallbackTrial', providers.gradleProperty('dartFieldCut227Fallback').getOrElse('false')
+  if(providers.gradleProperty('dartFieldCut227Assets').isPresent()) systemProperty 'dartfield.cut227AssetDir', providers.gradleProperty('dartFieldCut227Assets').get()
+  systemProperty 'dartfield.detailed', providers.gradleProperty('dartFieldDetailed').getOrElse('false')
+  systemProperty 'dartfield.detailedTrial', providers.gradleProperty('dartFieldDetailedTrial').getOrElse('false')
+  systemProperty 'dartfield.detailedFallbackTrial', providers.gradleProperty('dartFieldDetailedFallback').getOrElse('false')
+  systemProperty 'dartfield.forestRoutes', providers.gradleProperty('dartFieldForestRoutes').getOrElse('false')
+  systemProperty 'dartfield.forestTrial', providers.gradleProperty('dartFieldForestTrial').getOrElse('false')
+  systemProperty 'dartfield.forestStoryTrial', providers.gradleProperty('dartFieldForestStory').getOrElse('false')
+  systemProperty 'dartfield.forestFallbackTrial', providers.gradleProperty('dartFieldForestFallback').getOrElse('false')
+  systemProperty 'dartfield.keyboardOnlyTrial', providers.gradleProperty('dartFieldKeyboardOnly').getOrElse('false')
+  if(providers.gradleProperty('dartFieldDetailedAssets').isPresent()) systemProperty 'dartfield.detailedAssetDir', providers.gradleProperty('dartFieldDetailedAssets').get()
+  systemProperty 'dartfield.performanceTrial', providers.gradleProperty('dartFieldPerformance').getOrElse('false')
+  systemProperty 'dartfield.performanceCut', providers.gradleProperty('dartFieldPerformanceCut').getOrElse('16')
+  systemProperty 'dartfield.movingPerformanceTrial', providers.gradleProperty('dartFieldMovingPerformance').getOrElse('false')
+  if(providers.gradleProperty('dartFieldLowDetailAssets').isPresent()) systemProperty 'dartfield.lowDetailAssetDir', providers.gradleProperty('dartFieldLowDetailAssets').get()
+  systemProperty 'dartfield.transitionTrial', providers.gradleProperty('dartFieldTransitions').getOrElse('false')
+  systemProperty 'dartfield.laterMaps', providers.gradleProperty('dartFieldLaterMaps').getOrElse('false')
+  systemProperty 'dartfield.escapeTrial', providers.gradleProperty('dartFieldEscape').getOrElse('false')
+  systemProperty 'dartfield.escapeRetryTrial', providers.gradleProperty('dartFieldEscapeRetry').getOrElse('false')
+  systemProperty 'dartfield.defeatTrial', providers.gradleProperty('dartFieldDefeat').getOrElse('false')
+  systemProperty 'dartfield.battleTrial', providers.gradleProperty('dartFieldBattle').getOrElse('false')
+  if(providers.gradleProperty('dartFieldBattle').getOrElse('false') == 'true' || providers.gradleProperty('dartFieldCombatAsset').getOrElse('false') == 'true') {
+    systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+    systemProperty 'dart.trellis.master', file('../../AI_Models/Dart_TRELLIS_Master.glb').absolutePath
+    systemProperty 'dart.trellis.skin', 'true'
+    systemProperty 'dart.trellis.grip', 'true'
+    systemProperty 'dart.trellis.profile', 'true'
+  }
+  doFirst { workingDir.mkdirs() }
+}
+
+// Feyrbrand field-only opt-in integration. No change to existing character tasks.
+tasks.register('feyrbrandFieldTest', Test) {
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/FeyrbrandFieldTest.class'
+  maxHeapSize = '2g'
+  systemProperty 'feyrbrand.assetDir', file(providers.gradleProperty('feyrbrandAssets').getOrElse('feyrbrand-assets-v1')).absolutePath
+  systemProperty 'feyrbrand.master', file('../../AI_Models/Feyrbrand/Source/Feyrbrand_Field_Master.glb').absolutePath
+  systemProperty 'feyrbrand.evidence', file('trellis-evidence/skinned/feyrbrand-field/bind-v1').absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  outputs.upToDateWhen { false }
+}
+tasks.register('feyrbrandTrialResources', Copy) {
+  into 'feyrbrand-trial'
+  from 'log4j2.xml'
+  into('gfx') { from 'gfx' }
+  into('lang') { from 'lang' }
+  into('patches') { from 'patches' }
+}
+
+tasks.register('feyrbrandFieldTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources, feyrbrandTrialResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.FeyrbrandFieldTrial'
+  workingDir = file('feyrbrand-trial')
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  if(providers.gradleProperty('feyrbrandNativeOnly').getOrElse('false')!='true') {
+    systemProperty 'feyrbrand.assetDir', file(providers.gradleProperty('feyrbrandAssets').getOrElse('feyrbrand-assets-v1')).absolutePath
+  }
+  systemProperty 'feyrbrand.expectNative', providers.gradleProperty('feyrbrandExpectNative').getOrElse(providers.gradleProperty('feyrbrandNativeOnly').getOrElse('false'))
+  systemProperty 'feyrbrand.master', file('../../AI_Models/Feyrbrand/Source/Feyrbrand_Field_Master.glb').absolutePath
+  systemProperty 'feyrbrand.evidence', file(providers.gradleProperty('feyrbrandEvidence').getOrElse('trellis-evidence/skinned/feyrbrand-field/trial-v1')).absolutePath
+  systemProperty 'feyrbrand.story', providers.gradleProperty('feyrbrandStory').getOrElse('false')
+  systemProperty 'feyrbrand.performance', providers.gradleProperty('feyrbrandPerformance').getOrElse('false')
+  systemProperty 'feyrbrand.review', providers.gradleProperty('feyrbrandReview').getOrElse('false')
+  systemProperty 'feyrbrand.cut', providers.gradleProperty('feyrbrandCut').getOrElse('703')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { workingDir.mkdirs(); new File(workingDir, 'files').mkdirs() }
+}
+
+// Compile once, export the exact existing test runtime classpath for repeat smoke launches.
+tasks.register('dartFieldSmokePrepare') {
+  dependsOn testClasses, trellisTestResources
+  doLast {
+    def inputs = (sourceSets.main.allSource.files + sourceSets.test.allSource.files + [file('build.gradle')]).findAll { it.isFile() }.sort { it.absolutePath }
+    def digest = { f -> java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString() }
+    def payload = [classpath: sourceSets.test.runtimeClasspath.asPath, inputs: inputs.collect { [path: it.absolutePath, sha256: digest(it)] }]
+    file('build/dart-field-smoke-runtime.json').text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(payload))
+  }
+}
+
+tasks.register('fieldPartyCpuCheck', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.FieldPartyCpuCheck'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'fieldparty.models', file('../../AI_Models').absolutePath
+  systemProperty 'fieldparty.lavitzAssets', file('../../AI_Models/Lavitz/Field/Derivatives/runtime-rig-v3').absolutePath
+  systemProperty 'fieldparty.shanaAssets', file('../../AI_Models/Shana/Field/Derivatives/' + providers.gradleProperty('shanaVariant').getOrElse('runtime-v2')).absolutePath
+  systemProperty 'fieldparty.offlineRoot', file('trellis-evidence/skinned/field-intake-20261118/binding-v2').absolutePath
+  systemProperty 'fieldparty.cpuEvidence', file(providers.gradleProperty('fieldPartyEvidence').getOrElse('trellis-evidence/skinned/field-party-runtime-v1/cpu-rig-v3')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+}
+
+tasks.register('dartFieldCaptureTest', Test) {
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/TrellisFrameCaptureTest.class'
+  outputs.upToDateWhen { false }
+}
+
+tasks.register('meruAssetTest', Test) {
+  inputs.files('../../AI_Models/Meru/Source/Meru.glb', 'meru-assets/mesh.trls', 'meru-assets/basecolor.png')
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/MeruAssetTest.class'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'meru.nativeFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+}
+
+tasks.register('meruUnitTest', Test) {
+  inputs.dir(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v4'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/MeruSkinTest.class'
+  systemProperty 'meru.assetDir', file(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v4')).absolutePath
+  systemProperty 'meru.auditDir', file(providers.gradleProperty('meruEvidence').getOrElse('trellis-evidence/skinned/meru/bind-v4')).absolutePath
+  systemProperty 'meru.nativeFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+}
+
+tasks.register('meruBattleTest', Test) {
+  dependsOn 'trellisTestResources'
+  inputs.dir(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v4'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/MeruBattleTest.class'
+  systemProperty 'meru.focus', providers.gradleProperty('meruFocus').getOrElse('false')
+  systemProperty 'meru.fingerReview', providers.gradleProperty('meruFingerReview').getOrElse('false')
+  systemProperty 'meru.secondary', providers.gradleProperty('meruSecondary').getOrElse('false')
+  systemProperty 'meru.hideDiagnosticEnemies', providers.gradleProperty('meruHideDiagnosticEnemies').getOrElse('false')
+  systemProperty 'meru.fullViewDistance', providers.gradleProperty('meruFullViewDistance').getOrElse('2600')
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'meru.assetDir', file(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v4')).absolutePath
+  systemProperty 'meru.evidenceDir', file(providers.gradleProperty('meruEvidence').getOrElse('trellis-evidence/skinned/meru/bind-v4')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { file('files').mkdirs() }
+}
+
+
+
+[
+  meruActionCoverageTest: [classes: ['MeruAdditionTest', 'MeruActionTest', 'MeruItemTest'], party: false],
+  meruLifecycleTest: [classes: ['MeruLifecycleTest'], party: false],
+  meruPartyTest: [classes: ['MeruPartyTest'], party: true],
+  meruSoloPerformanceTest: [classes: ['MeruPerformanceTest'], party: false],
+  meruPartyPerformanceTest: [classes: ['MeruPerformanceTest'], party: true],
+].each { taskName, spec ->
+  tasks.register(taskName, Test) {
+    dependsOn 'trellisTestResources'
+    inputs.dir(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v4'))
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    spec.classes.each { include "**/${it}.class" }
+    forkEvery = 1
+    maxParallelForks = 1
+    maxHeapSize = '3g'
+    jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+    systemProperty 'meru.assetDir', file(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v4')).absolutePath
+    systemProperty 'meru.evidenceDir', file(providers.gradleProperty('meruEvidence').getOrElse('trellis-evidence/skinned/meru/bind-v4')).absolutePath
+    systemProperty 'meru.withParty', spec.party.toString()
+    systemProperty 'meru.profile', 'true'
+    systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+    if(spec.party) {
+      systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+      systemProperty 'dart.trellis.skin', 'true'
+      systemProperty 'dart.trellis.grip', 'true'
+      systemProperty 'dart.trellis.profile', 'true'
+      systemProperty 'shana.assetDir', file('shana-assets-glb-socket-contact').absolutePath
+      systemProperty 'shana.profile', 'true'
+    }
+    doFirst { file('files').mkdirs() }
+  }
+}
+
+tasks.register('meruTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.MeruInteractiveTrial'
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'meru.assetDir', file(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v4')).absolutePath
+  systemProperty 'meru.evidenceDir', file(providers.gradleProperty('meruEvidence').getOrElse('trellis-evidence/skinned/meru/bind-v4')).absolutePath
+  systemProperty 'meru.withParty', providers.gradleProperty('meruParty').getOrElse('false')
+  systemProperty 'meru.trialAddition', providers.gradleProperty('meruAddition').getOrElse('double_smack')
+  systemProperty 'meru.trialSmoke', providers.gradleProperty('meruTrialSmoke').getOrElse('false')
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  if(providers.gradleProperty('meruParty').getOrElse('false') == 'true') {
+    systemProperty 'dart.trellis.assetDir', file('trellis-assets').absolutePath
+    systemProperty 'dart.trellis.skin', 'true'
+    systemProperty 'dart.trellis.grip', 'true'
+    systemProperty 'shana.assetDir', file('shana-assets-glb-socket-contact').absolutePath
+  }
+  doFirst { file('files').mkdirs() }
+}
+
+tasks.register('meruRefinementTest', Test) {
+  inputs.dir(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v5-primary'))
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform()
+  include '**/MeruRefinementTest.class'
+  systemProperty 'meru.assetDir', file(providers.gradleProperty('meruAssets').getOrElse('meru-assets-bind-v5-primary')).absolutePath
+  systemProperty 'meru.auditDir', file(providers.gradleProperty('meruEvidence').getOrElse('trellis-evidence/skinned/meru/refinement-v5/primary')).absolutePath
+}
+
+tasks.register('roseFieldTrialResources', Copy) {
+  into 'rose-field-trial'
+  from 'log4j2.xml'
+  into('gfx') { from 'gfx' }
+  into('lang') { from 'lang' }
+  into('patches') { from 'patches' }
+}
+
+tasks.register('roseFieldTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources, roseFieldTrialResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.RoseFieldTrial'
+  workingDir = file('rose-field-trial')
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  if(providers.gradleProperty('roseFieldHd').getOrElse('false') == 'true') {
+    def model6 = providers.gradleProperty('roseFieldModel6').getOrElse('false') == 'true'
+    def model5 = model6 || providers.gradleProperty('roseFieldModel5').getOrElse('false') == 'true'
+    def multiStage = model5 || providers.gradleProperty('roseFieldMultiStage').getOrElse('false') == 'true'
+    def crouch = multiStage || providers.gradleProperty('roseFieldCrouch').getOrElse('false') == 'true'
+    systemProperty 'roseField.multiStage', multiStage
+    systemProperty 'roseField.model5', model5
+    systemProperty 'roseField.model6', model6
+    systemProperty 'roseField.crouch', crouch
+    systemProperty 'roseField.assets', file(model6 ? 'rose-field-assets-model6' : model5 ? 'rose-field-assets-model5' : multiStage ? 'rose-field-assets-multi-stage' : crouch ? 'rose-field-assets-crouch' : 'rose-field-assets').absolutePath
+    systemProperty 'roseField.source', file('../../AI_Models/Rose/Source/Rose Field Model Rigged and Animated.glb').absolutePath
+  }
+  systemProperty 'roseField.review', providers.gradleProperty('roseFieldReview').getOrElse('false')
+  systemProperty 'roseField.4k', providers.gradleProperty('roseField4k').getOrElse('false')
+  if(providers.gradleProperty('roseFieldTrio').getOrElse('false') == 'true') {
+    def dart = file(providers.gradleProperty('dartFieldAssetRoot').getOrElse('../AI_Models/Dart/Field'))
+    systemProperty 'dartfield.rescue704', 'true'
+    systemProperty 'dartfield.master', new File(dart, 'source/Dart_Overworld_Master.glb').absolutePath
+    systemProperty 'dartfield.assetDir', new File(dart, 'derivatives/native-bind-v2').absolutePath
+    systemProperty 'dartfield.detailedAssetDir', new File(dart, 'derivatives/detailed-bind-v1').absolutePath
+    systemProperty 'feyrbrand.assetDir', file('feyrbrand-assets-v1').absolutePath
+    systemProperty 'feyrbrand.master', file('../../AI_Models/Feyrbrand/Source/Feyrbrand_Field_Master.glb').absolutePath
+  }
+  systemProperty 'roseField.evidence', file(providers.gradleProperty('roseFieldEvidence').getOrElse('trellis-evidence/skinned/rose-field/native')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { workingDir.mkdirs(); new File(workingDir, 'files').mkdirs() }
+}
+
+tasks.register('albertFieldTrialResources', Copy) {
+  into 'albert-field-trial'
+  from 'log4j2.xml'
+  into('gfx') { from 'gfx' }
+  into('lang') { from 'lang' }
+  into('patches') { from 'patches' }
+}
+
+// HD Albert (cut 93 throne room). -PalbertFieldMode: enabled (default), default-off, missing-assets, wrong-identity
+tasks.register('albertFieldTrial', JavaExec) {
+  dependsOn testClasses, trellisTestResources, albertFieldTrialResources
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.AlbertFieldTrial'
+  workingDir = file('albert-field-trial')
+  maxHeapSize = '3g'
+  jvmArgs '--add-opens=java.base/java.util=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '--enable-native-access=ALL-UNNAMED'
+  def mode = providers.gradleProperty('albertFieldMode').getOrElse('enabled')
+  systemProperty 'albertField.mode', mode
+  if(mode != 'native') {
+    systemProperty 'albertField.assets', file(mode == 'missing-assets' ? 'albert-field-assets-missing' : 'albert-field-assets').absolutePath
+    systemProperty 'albertField.source', file('../../AI_Models/Albert/Field/Source/Albert - rigged.glb').absolutePath
+    if(mode == 'default-off') systemProperty 'albertField.enabled', 'false'
+    if(mode == 'wrong-identity') systemProperty 'albertField.nativeSha', '0000000000000000000000000000000000000000000000000000000000000000'
+  }
+  systemProperty 'albertField.review', providers.gradleProperty('albertFieldReview').getOrElse('false')
+  systemProperty 'albertField.seconds', providers.gradleProperty('albertFieldSeconds').getOrElse('300')
+  systemProperty 'albertField.evidence', file(providers.gradleProperty('albertFieldEvidence').getOrElse('trellis-evidence/skinned/albert-field/native')).absolutePath
+  systemProperty 'dart.dev.readOnlyFiles', providers.gradleProperty('readOnlyFiles').getOrElse('MISSING_FILES_PATH')
+  doFirst { workingDir.mkdirs(); new File(workingDir, 'files').mkdirs() }
+}
+
+// HD Pose Studio (tools/posestudio): full-skeleton pose editor with a 3D viewport and rotation gizmo. Standalone JavaFX, no game process.
+tasks.withType(Test).configureEach {
+  systemProperty 'joml.nounsafe', 'true'
+}
+
+tasks.withType(JavaExec).configureEach {
+  systemProperty 'joml.nounsafe', 'true'
+}
+
+def configureJavaFxModulePath = { task, org.gradle.api.file.FileCollection moduleSource ->
+  task.jvmArgumentProviders.add(new org.gradle.process.CommandLineArgumentProvider() {
+    @Override
+    Iterable<String> asArguments() {
+      def fxJars = moduleSource.files
+        .findAll { File f -> f.name.startsWith('javafx-') && f.name.endsWith('.jar') && f.length() > 4096L }
+        .sort { it.name }
+      if(fxJars.isEmpty()) {
+        return []
+      }
+      def modules = ['javafx.controls']
+      if(fxJars.any { it.name.startsWith('javafx-fxml-') }) {
+        modules.add('javafx.fxml')
+      }
+      return [
+        '--module-path', fxJars.collect { it.absolutePath }.join(File.pathSeparator),
+        '--add-modules', modules.join(','),
+        '--enable-native-access=javafx.graphics,ALL-UNNAMED'
+      ]
+    }
+  })
+  task.doFirst {
+    task.classpath = task.classpath.filter { File f -> !(f.name.startsWith('javafx-') && f.name.endsWith('.jar')) }
+  }
+}
+
+def configureStudioTest = { Test t ->
+  t.testClassesDirs = sourceSets.test.output.classesDirs
+  t.classpath = sourceSets.test.runtimeClasspath
+  t.useJUnitPlatform()
+  t.maxHeapSize = '6g'
+  t.jvmArgs '--enable-native-access=ALL-UNNAMED'
+  t.systemProperty 'joml.nounsafe', 'true'
+  configureJavaFxModulePath(t, sourceSets.test.runtimeClasspath)
+  t.systemProperty 'posestudio.rig', providers.gradleProperty('poseStudioRig').getOrElse(file('../AI_Models/Kongol/Field/Derivatives/runtime-rig-v3').absolutePath)
+  def studioTmp = file(System.getProperty('posestudio.tmpdir', System.getProperty('java.io.tmpdir'))).canonicalFile
+  if(studioTmp.toPath().startsWith(projectDir.parentFile.canonicalFile.toPath())) {
+    throw new GradleException('Studio test temporary files must be outside the workspace. Set -Dposestudio.tmpdir.')
+  }
+  t.systemProperty 'posestudio.experiencePrefs', new File(studioTmp, 'experience-prefs-{pid}.json').absolutePath
+  t.systemProperty 'java.io.tmpdir', studioTmp.absolutePath
+  ['posestudio.gameFilesB64', 'm5e2.studioEvidence'].each { k ->
+    def v = System.getProperty(k)
+    if(v != null) t.systemProperty k, v
+  }
+  t.testLogging {
+    events 'skipped', 'failed'
+    showStandardStreams = true
+  }
+}
+
+def usePackagedStudio = { Test t ->
+  t.dependsOn 'poseStudioJar', 'poseStudioLibs', 'poseStudioClosureCheck'
+  t.inputs.files(tasks.named('poseStudioJar'), tasks.named('poseStudioLibs'))
+  t.systemProperty 'posestudio.packagedDir', layout.buildDirectory.dir('posestudio-input').get().asFile.absolutePath
+}
+
+def requireStudioResults = { Test t ->
+  // Qualification must actually execute, even after an earlier run on a capable desktop.
+  t.outputs.upToDateWhen { false }
+  t.outputs.doNotCacheIf('Studio qualification requires actual execution') { true }
+  long testCount = 0
+  long skipped = 0
+  t.afterSuite { descriptor, result ->
+    if(descriptor.parent == null) {
+      testCount = result.testCount
+      skipped = result.skippedTestCount
+      logger.lifecycle("${t.name}: ${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped")
+    }
+  }
+  t.doLast {
+    if(testCount == 0 || skipped != 0) {
+      throw new GradleException("${t.name} requires a nonempty suite with zero skips. See its test log for missing inputs or host capabilities.")
+    }
+  }
+}
+
+// Tier 1: self-contained checks with no external model, game-data, or GUI requirements.
+def studioUnitClasses = ['QualityGateFailureInjectionTest', 'StudioDualQuaternionSkinTest',
+                         'WeaponImporterSecurityTest', 'TdB2CacheTest', 'TdB2IntakeSecurityTest',
+                         'SharedContractsParityTest'].collect { "**/posestudio/${it}.class" }
+def studioPackagedClasses = ['PackagedClosureGateTest', 'StudioPackagedAppGuiTest', 'M5F1PackagedStudioTest',
+                            'WeightOptimizerV2PackagedTest', 'WeightOptimizerV3PackagedTest', 'TdB2PackagedUiTest'].collect { "**/posestudio/${it}.class" }
+
+tasks.register('verifySharedContracts') {
+  group = 'verification'
+  description = 'Verifies all ten shared Engine-Studio contract files match the pinned manifest and optional peer checkout.'
+  doLast {
+    def manifestFile = file('tools/contracts/shared-contracts-v1.json')
+    if(!manifestFile.isFile()) {
+      throw new GradleException("Missing shared contracts manifest: ${manifestFile}")
+    }
+    def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
+    if(manifest.version != 1 || !manifest.files || manifest.files.size() != 10) {
+      throw new GradleException('Invalid shared contracts manifest: expected version 1 with 10 files.')
+    }
+    def lfSha256 = { File f ->
+      if(!f.isFile()) {
+        throw new GradleException("Missing shared contract file: ${f}")
+      }
+      byte[] raw = java.nio.file.Files.readAllBytes(f.toPath())
+      def digest = java.security.MessageDigest.getInstance('SHA-256')
+      def buf = new ByteArrayOutputStream(raw.length)
+      for(byte b : raw) {
+        if(b != 13) buf.write(b)
+      }
+      return java.util.HexFormat.of().formatHex(digest.digest(buf.toByteArray()))
+    }
+    def peerDirProp = providers.gradleProperty('contractPeerDir').orNull
+    def peerRoot = peerDirProp ? file(peerDirProp) : null
+    if(peerRoot != null && !peerRoot.isDirectory()) {
+      throw new GradleException("contractPeerDir does not exist: ${peerRoot}")
+    }
+    manifest.files.each { entry ->
+      def localFile = projectDir.toPath().resolve(entry.path).normalize().toFile()
+      def actual = lfSha256(localFile)
+      if(actual != entry.sha256) {
+        throw new GradleException("Shared contract drift in ${projectDir} for ${entry.path}: expected ${entry.sha256}, actual ${actual}")
+      }
+      if(peerRoot != null) {
+        def peerFile = peerRoot.toPath().resolve(entry.path).normalize().toFile()
+        def peerActual = lfSha256(peerFile)
+        if(peerActual != entry.sha256) {
+          throw new GradleException("Peer contract mismatch in ${peerRoot} for ${entry.path}: expected ${entry.sha256}, actual ${peerActual}")
+        }
+      }
+    }
+    logger.lifecycle("SHARED_CONTRACTS_VERIFIED=${manifest.files.size()}/10")
+  }
+}
+
+tasks.register('generateDependencyInventory') {
+  group = 'verification'
+  description = 'Generates deterministic CycloneDX 1.5 dependency inventories for Studio runtime and packaged jars.'
+  dependsOn 'poseStudioJar', 'poseStudioLibs'
+  doLast {
+    def platformTag = "${operatingSystem.familyName}-${architecture}"
+    def sha256Hex = { File f ->
+      def md = java.security.MessageDigest.getInstance('SHA-256')
+      f.withInputStream { stream ->
+        new java.security.DigestInputStream(stream, md).transferTo(OutputStream.nullOutputStream())
+      }
+      java.util.HexFormat.of().formatHex(md.digest())
+    }
+    def resolved = configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts
+      .findAll { it.file != null && it.file.isFile() }
+      .sort { a, b ->
+        def ka = "${a.moduleVersion.id.group}:${a.moduleVersion.id.name}:${a.moduleVersion.id.version}:${a.classifier ?: ''}:${a.file.name}"
+        def kb = "${b.moduleVersion.id.group}:${b.moduleVersion.id.name}:${b.moduleVersion.id.version}:${b.classifier ?: ''}:${b.file.name}"
+        ka <=> kb
+      }
+    def byFileName = [:]
+    resolved.each { art -> byFileName[art.file.name] = art }
+    def toLibComponent = { art ->
+      def id = art.moduleVersion.id
+      def clf = art.classifier ?: ''
+      def purl = "pkg:maven/${id.group}/${id.name}@${id.version}" + (clf ? "?classifier=${clf}" : '')
+      def ref = clf ? "${id.group}:${id.name}:${id.version}:${clf}" : "${id.group}:${id.name}:${id.version}"
+      [
+        'bom-ref': ref,
+        group: id.group,
+        hashes: [[alg: 'SHA-256', content: sha256Hex(art.file)]],
+        name: id.name,
+        properties: [
+          [name: 'artifactFile', value: art.file.name],
+          [name: 'bytes', value: String.valueOf(art.file.length())],
+          [name: 'targetPlatform', value: platformTag]
+        ],
+        purl: purl,
+        type: 'library',
+        version: id.version
+      ]
+    }
+    def writeBom = { File outFile, String appName, List components ->
+      def bom = [
+        bomFormat: 'CycloneDX',
+        components: components,
+        metadata: [
+          component: [
+            group: project.group.toString(),
+            name: appName,
+            properties: [[name: 'targetPlatform', value: platformTag]],
+            type: 'application',
+            version: project.version.toString()
+          ]
+        ],
+        specVersion: '1.5',
+        version: 1
+      ]
+      outFile.parentFile.mkdirs()
+      outFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(bom)).replace('\r\n', '\n') + '\n', 'UTF-8')
+    }
+
+    def runtimeComponents = resolved.collect(toLibComponent)
+    def runtimeOut = file('tools/dependencies/studio-runtime-sbom-v1.cdx.json')
+    writeBom(runtimeOut, 'hd-pose-studio-runtime', runtimeComponents)
+
+    def packagedDir = layout.buildDirectory.dir('posestudio-input').get().asFile
+    def packagedJars = (packagedDir.listFiles()?.findAll { it.isFile() && it.name.endsWith('.jar') } ?: [])
+      .sort { it.name }
+    def packagedComponents = packagedJars.collect { File f ->
+      if(f.name == 'posestudio.jar') {
+        return [
+          'bom-ref': "${project.group}:posestudio:${project.version}",
+          group: project.group.toString(),
+          hashes: [[alg: 'SHA-256', content: sha256Hex(f)]],
+          name: 'posestudio',
+          properties: [
+            [name: 'artifactFile', value: f.name],
+            [name: 'bytes', value: String.valueOf(f.length())],
+            [name: 'targetPlatform', value: platformTag]
+          ],
+          type: 'application',
+          version: project.version.toString()
+        ]
+      }
+      def art = byFileName[f.name]
+      if(art == null) {
+        throw new GradleException("Unmapped packaged jar in posestudio-input: ${f.name}")
+      }
+      return toLibComponent(art)
+    }.sort { a, b -> (a['bom-ref'] as String) <=> (b['bom-ref'] as String) }
+    def packagedOut = file('tools/dependencies/studio-packaged-sbom-v1.cdx.json')
+    writeBom(packagedOut, 'hd-pose-studio-packaged-distribution', packagedComponents)
+
+    logger.lifecycle("STUDIO_SBOMS_GENERATED runtime=${runtimeComponents.size()} packaged=${packagedComponents.size()}")
+  }
+}
+
+tasks.register('studioUnitTest', Test) {
+  configureStudioTest(delegate)
+  requireStudioResults(delegate)
+  maxHeapSize = '2g'
+  maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
+  include studioUnitClasses
+  useJUnitPlatform { excludeTags 'filesystem-junction', 'filesystem-privilege' }
+}
+
+// Tier 2: production rigs, extracted game data, and historical input fixtures.
+tasks.register('studioAssetTest', Test) {
+  configureStudioTest(delegate)
+  requireStudioResults(delegate)
+  maxHeapSize = '4g'
+  def defaultAssetForks = Math.min(4, Math.max(1, Runtime.runtime.availableProcessors().intdiv(4)))
+  def requestedAssetForks = providers.gradleProperty('studioAssetForks').orNull
+  maxParallelForks = requestedAssetForks ? Math.max(1, Integer.parseInt(requestedAssetForks.trim())) : defaultAssetForks
+  systemProperty 'junit.jupiter.execution.parallel.enabled', 'true'
+  systemProperty 'junit.jupiter.execution.parallel.mode.default', 'same_thread'
+  systemProperty 'junit.jupiter.execution.parallel.mode.classes.default', 'same_thread'
+  systemProperty 'junit.jupiter.execution.parallel.config.strategy', 'fixed'
+  systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', '4'
+  def studioTmpDir = file(System.getProperty('posestudio.tmpdir', System.getProperty('java.io.tmpdir'))).canonicalFile
+  def runCacheDir = new File(studioTmpDir, "studio-run-cache-${java.util.UUID.randomUUID()}")
+  systemProperty 'posestudio.runCacheDir', runCacheDir.absolutePath
+  include '**/posestudio/*Test.class'
+  exclude studioPackagedClasses + studioUnitClasses
+  useJUnitPlatform { excludeTags 'filesystem-junction', 'filesystem-privilege', 'interactive-robot', 'studio-diagnostic' }
+  doFirst {
+    runCacheDir.mkdirs()
+    def manifest = new groovy.json.JsonSlurper().parse(file('tools/posestudio/asset-fixtures-v1.json'))
+    if(manifest.version != 1 || !manifest.files) {
+      throw new GradleException('Expected a nonempty Studio asset fixture manifest.')
+    }
+    def root = projectDir.toPath().resolve('outputs')
+    manifest.files.each { expected ->
+      def fixture = root.resolve(expected.path).normalize()
+      if(!fixture.startsWith(root) || !java.nio.file.Files.isRegularFile(fixture) || fixture.toRealPath() != fixture
+        || java.nio.file.Files.size(fixture) != expected.bytes) {
+        throw new GradleException("Missing or invalid Studio asset fixture: ${expected.path}. Run prepare_asset_fixtures.py in a fresh clone.")
+      }
+      def digest = java.security.MessageDigest.getInstance('SHA-256')
+      fixture.toFile().withInputStream { stream ->
+        new java.security.DigestInputStream(stream, digest).transferTo(OutputStream.nullOutputStream())
+      }
+      if(java.util.HexFormat.of().formatHex(digest.digest()) != expected.sha256) {
+        throw new GradleException("Studio asset fixture hash mismatch: ${expected.path}. Restore the frozen input.")
+      }
+    }
+  }
+  doLast {
+    runCacheDir.deleteDir()
+  }
+}
+
+// Tier 3: packaged closure failure-injection & isolated packaged JVM GUI qualification.
+tasks.register('studioPackagedGuiTest', Test) {
+  configureStudioTest(delegate)
+  requireStudioResults(delegate)
+  usePackagedStudio(delegate)
+  include studioPackagedClasses
+}
+
+tasks.register('studioInteractiveTest', Test) {
+  configureStudioTest(delegate)
+  requireStudioResults(delegate)
+  include '**/posestudio/*Test.class'
+  useJUnitPlatform { includeTags 'interactive-robot' }
+}
+
+tasks.register('studioFilesystemPrivilegeTest', Test) {
+  configureStudioTest(delegate)
+  requireStudioResults(delegate)
+  include '**/posestudio/*Test.class'
+  useJUnitPlatform { includeTags 'filesystem-privilege' }
+}
+
+tasks.register('studioFilesystemJunctionTest', Test) {
+  configureStudioTest(delegate)
+  requireStudioResults(delegate)
+  include '**/posestudio/*Test.class'
+  useJUnitPlatform { includeTags 'filesystem-junction' }
+}
+
+tasks.register('studioDiagnosticTest', Test) {
+  configureStudioTest(delegate)
+  include '**/posestudio/*Test.class'
+  useJUnitPlatform { includeTags 'studio-diagnostic' }
+}
+
+tasks.register('poseStudioTest') {
+  dependsOn 'studioUnitTest', 'studioAssetTest', 'studioPackagedGuiTest'
+}
+
+tasks.register('poseStudio', JavaExec) {
+  dependsOn classes
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'legend.game.posestudio.PoseStudioMain'
+  maxHeapSize = '2g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.main.runtimeClasspath)
+  systemProperty 'posestudio.rig', providers.gradleProperty('poseStudioRig').getOrElse(file('../AI_Models/Kongol/Field/Derivatives/runtime-rig-v3').absolutePath)
+  systemProperty 'posestudio.character', providers.gradleProperty('poseStudioCharacter').getOrElse('kongol')
+  systemProperty 'posestudio.saveDir', providers.gradleProperty('poseStudioSaveDir').getOrElse(file('../AI_Models/Kongol/Field/Derivatives/pose-studio-v1').absolutePath)
+  systemProperty 'posestudio.weapon', providers.gradleProperty('poseStudioWeapon').getOrElse('')
+  systemProperty 'posestudio.anim', providers.gradleProperty('poseStudioAnim').getOrElse('')
+  if(providers.gradleProperty('poseStudioSelftest').isPresent()) {
+    systemProperty 'posestudio.selftest', providers.gradleProperty('poseStudioSelftest').get()
+  }
+  if(providers.gradleProperty('poseStudioMode').isPresent()) {
+    systemProperty 'posestudio.mode', providers.gradleProperty('poseStudioMode').get()
+  }
+  if(providers.gradleProperty('poseStudioTask').isPresent()) {
+    systemProperty 'posestudio.selftestTask', providers.gradleProperty('poseStudioTask').get()
+  }
+  if(providers.gradleProperty('poseStudioLiveSession').isPresent()) {
+    systemProperty 'posestudio.liveSession', providers.gradleProperty('poseStudioLiveSession').get()   // Phase 11A: default session file of the Live Game tab
+  }
+  // Phase 13: extra folders the Scene Explorer lists besides the default ones (imported characters and packages kept elsewhere)
+  if(providers.gradleProperty('poseStudioExplorerImported').isPresent()) {
+    systemProperty 'posestudio.explorer.importedRoots', providers.gradleProperty('poseStudioExplorerImported').get()
+  }
+  if(providers.gradleProperty('poseStudioExplorerPackages').isPresent()) {
+    systemProperty 'posestudio.explorer.packageRoots', providers.gradleProperty('poseStudioExplorerPackages').get()
+  }
+  if(providers.gradleProperty('poseStudioLive').isPresent()) {
+    systemProperty 'posestudio.selftestLive', providers.gradleProperty('poseStudioLive').get()   // Phase 11A screenshots only: a labelled fixture snapshot, no connection
+  }
+  // Phase 10 screenshots only (with poseStudioSelftest): plant these limbs, then move the pelvis, optionally show the reference plane
+  if(providers.gradleProperty('poseStudioContacts').isPresent()) {
+    systemProperty 'posestudio.selftestContacts', providers.gradleProperty('poseStudioContacts').get()
+    systemProperty 'posestudio.selftestRootDy', providers.gradleProperty('poseStudioRootDy').getOrElse('0')
+    systemProperty 'posestudio.selftestPlane', providers.gradleProperty('poseStudioPlane').getOrElse('false')
+  }
+}
+
+// Phase 11A evidence: the Studio's live client against a running development game (args via -PliveProbeArgs="session out seconds rigDir clip").
+tasks.register('liveProbe', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.LiveProbeMain'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  doFirst { args providers.gradleProperty('liveProbeArgs').get().split('[|]') }
+}
+
+// Phase 13 evidence: the Studio's live client plus the Scene Explorer's live comparison against a running development game (args via -PexplorerLiveArgs="session|out|seconds").
+tasks.register('explorerLiveProbe', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase13LiveProbeMain'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  doFirst { args providers.gradleProperty('explorerLiveArgs').get().split('[|]') }
+}
+
+// Phase 11B evidence: the live preview, restore, rejection, lease and capture checks against a running development game (args via -PlivePreviewProbeArgs="session|auto|outDir|rigDir|clip|production[|waitMinutes]").
+tasks.register('livePreviewProbe', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.LivePreviewProbeMain'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  doFirst { args providers.gradleProperty('livePreviewProbeArgs').get().split('[|]') }
+}
+
+tasks.register('poseStudioSnapshot', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.PoseStudioSnapshot'
+  maxHeapSize = '2g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.rig', providers.gradleProperty('poseStudioRig').getOrElse(file('../AI_Models/Kongol/Field/Derivatives/runtime-rig-v3').absolutePath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/posestudio').absolutePath)
+}
+
+// Authoring aid: apply a pose script and render a contact sheet (-PposeScript=<file> -PposeSheet=<png> [-PposeOut=<json>])
+tasks.register('poseStudioSheet', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.PoseStudioPoseSheet'
+  maxHeapSize = '2g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.rig', providers.gradleProperty('poseStudioRig').getOrElse(file('../AI_Models/Kongol/Field/Derivatives/runtime-rig-v3').absolutePath)
+  systemProperty 'posestudio.script', file(providers.gradleProperty('poseScript').getOrElse('MISSING')).absolutePath
+  systemProperty 'posestudio.out', file(providers.gradleProperty('poseSheet').getOrElse('outputs/posestudio/sheet.png')).absolutePath
+  if(providers.gradleProperty('poseOut').isPresent()) {
+    systemProperty 'posestudio.poseOut', file(providers.gradleProperty('poseOut').get()).absolutePath
+  }
+}
+
+// Authoring aid: numeric search for arm-fold angles (no window)
+tasks.register('poseStudioProbe', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.ArmProbe'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  systemProperty 'posestudio.rig', providers.gradleProperty('poseStudioRig').getOrElse(file('../AI_Models/Kongol/Field/Derivatives/runtime-rig-v3').absolutePath)
+}
+
+// HD Pose Studio packaging (tools/posestudio/Build-PoseStudioExe.ps1): a jar with only the studio classes plus the few libraries it needs.
+tasks.register('poseStudioJar', Jar) {
+  dependsOn classes
+  preserveFileTimestamps = false
+  reproducibleFileOrder = true
+  archiveFileName = 'posestudio.jar'
+  destinationDirectory = layout.buildDirectory.dir('posestudio-input')
+  from(sourceSets.main.output) {
+    include 'legend/game/posestudio/**'
+    include 'hdposestudio/**'
+    include 'legend/game/combat/trellis/TrellisMeshData*.class'
+    include 'legend/game/combat/hd/BattleCalibrationFingerprint*.class'
+    include 'legend/game/combat/hd/ImportedBattlePackageIntegrity*.class'
+    include 'legend/game/combat/hd/UserBattleReplacement*.class'
+    include 'legend/game/combat/hd/UserFieldReplacement*.class'
+    include 'legend/game/combat/hd/FieldFamilyCatalog*.class', 'legend/game/combat/hd/field-families-v1.json'
+    include 'legend/game/tmd/TmdHeader.class', 'legend/game/tmd/TmdPart*.class'
+    include 'legend/game/tmd/TmdCpuMesh*.class', 'legend/game/tmd/TmdPacketLayout.class'
+    include 'legend/game/tmd/TmdObjLoaderMesh*.class', 'legend/game/tmd/Polygon.class', 'legend/game/tmd/Vertex.class'
+    include 'legend/game/tim/Tim.class', 'legend/game/unpacker/FileData.class', 'legend/game/unpacker/BpeDecoder.class'
+    include 'legend/core/MathHelper.class', 'legend/core/gpu/Bpp.class', 'legend/core/gpu/Rect4i.class'
+    include 'legend/core/memory/types/IntRef.class'
+    include 'legend/core/gpu/VramTexture*.class', 'legend/core/renderer/Translucency.class'
+    include 'legend/game/types/Keyframe0c.class'   // M5-F.1: native clip fingerprinting needs it; the packaged Studio lacked it
+  }
+}
+
+tasks.register('poseStudioLibs', Copy) {
+  def inputDir = layout.buildDirectory.dir('posestudio-input')
+  doFirst {
+    def dir = inputDir.get().asFile
+    if(dir.exists()) {
+      dir.listFiles()?.each { File f ->
+        if(f.name.endsWith('.jar') && f.name != 'posestudio.jar') {
+          f.delete()
+        }
+      }
+    }
+  }
+  from {
+    def lwjglVer = project.ext.lwjglVersion
+    configurations.runtimeClasspath.filter { f ->
+      ['gson', 'joml', 'javafx-base', 'javafx-graphics', 'javafx-controls', 'lwjgl-assimp-', 'lwjgl-stb-'].any { f.name.startsWith(it) } ||
+        f.name == "lwjgl-${lwjglVer}.jar" ||
+        f.name.startsWith("lwjgl-${lwjglVer}-")
+    }
+  }
+  into inputDir
+}
+
+tasks.register('poseStudioClosureCheck', JavaExec) {
+  dependsOn 'poseStudioJar', 'poseStudioLibs', 'testClasses'
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.PackagedClosureVerifier'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  args layout.buildDirectory.dir('posestudio-input').get().asFile.absolutePath
+}
+
+tasks.register('nativeActorPreviewProbe', JavaExec) {
+  dependsOn poseStudioJar, poseStudioLibs, testClasses
+  def packagedJars = fileTree(layout.buildDirectory.dir('posestudio-input')) { include '*.jar' }
+  classpath = files(sourceSets.test.output.classesDirs, packagedJars)
+  mainClass = 'legend.game.posestudio.NativeActorPreviewProbe'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, packagedJars)
+  args providers.gradleProperty('nativeActorRetail').getOrElse('files'),
+    providers.gradleProperty('nativeActorEvidence').getOrElse(layout.buildDirectory.dir('native-actor-preview').get().asFile.absolutePath)
+}
+
+// Phase 12A: evidence and manual screenshots of the custom weapon importer (isolated copies of weapon GLBs, writes only to the output folder)
+tasks.register('poseStudioWeaponImportShots', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase12AScreenshots'
+  maxHeapSize = '3g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/phase12a-evidence').absolutePath)
+}
+
+// Phase 12B: evidence and manual screenshots of the character import window (reads the original GLBs, writes only to the output folder and a temporary intake folder)
+tasks.register('poseStudioCharacterImportShots', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase12BScreenshots'
+  maxHeapSize = '3g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/phase12b-evidence/screenshots').absolutePath)
+}
+
+// Phase 12B.1: screenshots of the guided calibration steps and of calibrated imported characters in the viewport (reads the original GLBs and game files, writes only to the output folder and a temporary folder)
+tasks.register('poseStudioCalibrationShots', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase12B1Screenshots'
+  maxHeapSize = '4g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/phase12b1-evidence/screenshots').absolutePath)
+}
+
+// Phase 12B.2: screenshots of the Diagnostics tab and the profile section (reads the original GLBs and game files, writes only to the output folder and a temporary folder)
+tasks.register('poseStudioDiagnosticsShots', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase12B2Screenshots'
+  maxHeapSize = '4g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/phase12b2-evidence/screenshots').absolutePath)
+}
+
+// Phase 12C: screenshots of the Package tab (reads the original GLBs and game files, writes only to the output folder and a temporary folder)
+tasks.register('poseStudioPackageShots', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase12CScreenshots'
+  maxHeapSize = '4g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/phase12c-evidence/screenshots').absolutePath)
+}
+
+// Phase 13: screenshots of the Scene Explorer (reads the workspace data and a recorded live snapshot, writes only to the output folder)
+tasks.register('poseStudioExplorerShots', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase13Screenshots'
+  maxHeapSize = '4g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/phase13-evidence/screenshots').absolutePath)
+}
+
+// Phase 13.1: actual coverage UI screenshots and representative project exports.
+tasks.register('poseStudioCoverageShots', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase131Screenshots'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'posestudio.out', providers.gradleProperty('poseStudioOut').getOrElse(file('outputs/phase13-1-evidence').absolutePath)
+}
+
+// Phase 12B.1 developer probe: renders every key of the original clips on a calibrated imported character in an off-screen window
+tasks.register('poseStudioPlaybackProbe', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase12B1PlaybackProbe'
+  maxHeapSize = '4g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'probe.intake', providers.gradleProperty('probeIntake').getOrElse('')
+  systemProperty 'probe.clip', providers.gradleProperty('probeClip').getOrElse('')
+  systemProperty 'probe.shots', providers.gradleProperty('probeShots').getOrElse('')
+  systemProperty 'probe.weights', providers.gradleProperty('probeWeights').getOrElse('')
+  systemProperty 'probe.passes', providers.gradleProperty('probePasses').getOrElse('2')
+  systemProperty 'probe.tail', providers.gradleProperty('probeTail').getOrElse('false')
+  systemProperty 'probe.trace', providers.gradleProperty('probeTrace').getOrElse('false')
+}
+
+// Phase 12B.1 developer probe: renders one skinned key of an imported character as a plain JavaFX MeshView (to separate JavaFX behaviour from Studio code)
+tasks.register('poseStudioMeshCrashProbe', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'legend.game.posestudio.Phase12B1MeshCrashProbe'
+  maxHeapSize = '4g'
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  configureJavaFxModulePath(delegate, sourceSets.test.runtimeClasspath)
+  systemProperty 'probe.intake', providers.gradleProperty('probeIntake').getOrElse('')
+  systemProperty 'probe.variant', providers.gradleProperty('probeVariant').getOrElse('as-view')
+  systemProperty 'probe.maxEdge', providers.gradleProperty('probeMaxEdge').getOrElse('5')
+  systemProperty 'probe.key', providers.gradleProperty('probeKey').getOrElse('15')
+  systemProperty 'probe.sequence', providers.gradleProperty('probeSequence').getOrElse('15')
+  systemProperty 'probe.rounds', providers.gradleProperty('probeRounds').getOrElse('3')
+  systemProperty 'probe.clip', providers.gradleProperty('probeClip').getOrElse('Double Smack (Addition clip 17)')
+}
