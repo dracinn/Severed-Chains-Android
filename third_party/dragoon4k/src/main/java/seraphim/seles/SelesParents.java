@@ -65,7 +65,7 @@ public final class SelesParents {
                 bytes.put(compressed).flip();
                 // The standard submap shader discards exactly 0,0,0,0. Keep nearest sampling.
                 Texture texture = Art.png("Seles Parents " + name, bytes);
-                if (texture.width != 3840 || texture.height != 1928) {
+                if (!Art.sameAspect(texture.width, texture.height, 3840, 1928)) {
                     texture.delete();
                     throw new IOException("Unexpected dimensions for " + name);
                 }

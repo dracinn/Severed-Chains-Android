@@ -65,7 +65,7 @@ public final class SelesOverlook {
                 bytes.put(compressed).flip();
                 // The standard submap shader discards exactly 0,0,0,0. Keep nearest sampling.
                 Texture texture = Art.png("Seles Overlook " + name, bytes);
-                if (texture.width != 5120 || texture.height != 3560) {
+                if (!Art.sameAspect(texture.width, texture.height, 5120, 3560)) {
                     texture.delete();
                     throw new IOException("Unexpected dimensions for " + name);
                 }

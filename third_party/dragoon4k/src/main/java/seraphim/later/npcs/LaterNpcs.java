@@ -82,16 +82,21 @@ public final class LaterNpcs {
     }
 
     private static boolean matches(Route r, RetailSubmap map, List<Tim> originals) {
-        if (r.slot >= map.objects.size() || r.slot >= originals.size()) return false;
+        if (r.slot >= map.objects.size() || r.slot >= originals.size()) { LOG.warn("route slot {} bounds objects={} originals={}", r.slot, map.objects.size(), originals.size()); return false; }
         var model = map.objects.get(r.slot).model;
         var tim = originals.get(r.slot);
-        if (model == null || tim == null || tim.getImageRect().h != r.height ||
-                tim.getImageRect().w * tim.getBpp().widthDivisor != r.width) return false;
+        if (model == null || tim == null) { LOG.warn("route slot {} null model={} tim={}", r.slot, model, tim); return false; }
+        if (tim.getImageRect().h != r.height || tim.getImageRect().w * tim.getBpp().widthDivisor != r.width) {
+            LOG.warn("route slot {} tim dims {}x{} expected {}x{}", r.slot, tim.getImageRect().w*tim.getBpp().widthDivisor, tim.getImageRect().h, r.width, r.height); return false; }
         var parts = model.tmdPtr_00.tmd.objTable;
-        if (parts.length != r.parts || uv(parts) != r.uv) return false;
+        if (parts.length != r.parts) { LOG.warn("route slot {} parts actual {} expected {}", r.slot, parts.length, r.parts); return false; }
+        long uvActual = uv(parts);
+        if (uvActual != r.uv) { LOG.warn("route slot {} uv expected {} actual {}", r.slot, r.uv, uvActual); return false; }
         var crc = new CRC32();
         crc.update(tim.getData().getBytes());
-        return crc.getValue() == r.tim;
+        long actual = crc.getValue();
+        if (actual != r.tim) LOG.warn("TIM CRC slot {} atlas {} expected {} actual {}", r.slot, r.atlas, r.tim, actual);
+        return actual == r.tim;
     }
 
     private static byte[] load(Route r) throws IOException {
@@ -100,7 +105,7 @@ public final class LaterNpcs {
             byte[] bytes = in.readAllBytes();
             ByteBuffer header = ByteBuffer.wrap(bytes);
             if (bytes.length < 26 || header.getLong() != 0x89504e470d0a1a0aL ||
-                    header.getInt(16) != r.scaled(r.width) || header.getInt(20) != r.scaled(r.height) ||
+                    !Art.sameAspect(header.getInt(16), header.getInt(20), r.width, r.height) ||
                     header.get(24) != 8 || header.get(25) != 6) {
                 throw new IOException("Incorrect dimensions or format for atlas " + r.atlas);
             }
@@ -132,7 +137,8 @@ public final class LaterNpcs {
         // Retail texture aliases share one VRAM adjustment. Bind the complete group or none.
         Set<Long> skip = new HashSet<>();
         for (var r : entries) {
-            if (event.textures.containsKey(r.slot) || !matches(r, map, originals)) skip.add(r.tim);
+            if (event.textures.containsKey(r.slot)) { LOG.warn("route slot {} already overridden", r.slot); skip.add(r.tim); }
+            else if (!matches(r, map, originals)) skip.add(r.tim);
         }
         // Only the current cut retains encoded PNG bytes. Decode one upload at a time.
         Map<String, byte[]> images = new HashMap<>();

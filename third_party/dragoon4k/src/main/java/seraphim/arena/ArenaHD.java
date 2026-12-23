@@ -74,7 +74,7 @@ public final class ArenaHD {
             b.wrapS(kind.equals("Sky"));
             b.wrapT(false);
         });
-        if(texture.width != width || texture.height != height) {
+        if(!Art.sameAspect(texture.width, texture.height, width, height)) {
             LOG.warn("Arena HD invalid dimensions {}x{} for {}, using retail",texture.width,texture.height,path);
             texture.delete();
             return null;

@@ -104,7 +104,7 @@ public final class Residents {
         if(in==null)throw new IOException("Missing "+entry.name);
         byte[] bytes=in.readAllBytes();ByteBuffer header=ByteBuffer.wrap(bytes);
         boolean wide=entry.width==128;
-        if(bytes.length<24||header.getLong()!=0x89504e470d0a1a0aL||header.getInt(16)!=(wide?2048:1170)||header.getInt(20)!=(wide?1792:2048))throw new IOException("Bad texture "+entry.name);
+        if(bytes.length<24||header.getLong()!=0x89504e470d0a1a0aL||!Art.sameAspect(header.getInt(16),header.getInt(20),wide?2048:1170,wide?1792:2048))throw new IOException("Bad texture "+entry.name);
         images.put(entry.name,bytes);
       }catch(IOException e){skip.add(entry.name);LOG.error("Fletz texture fallback",e);}
     }

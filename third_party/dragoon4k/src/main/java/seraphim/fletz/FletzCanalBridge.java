@@ -65,7 +65,7 @@ public final class FletzCanalBridge {
                 bytes.put(compressed).flip();
                 // The standard submap shader discards exactly 0,0,0,0. Keep nearest sampling.
                 Texture texture = Art.png("Fletz Canal Bridge " + name, bytes);
-                if (texture.width != 2880 || texture.height != 3840) {
+                if (!Art.sameAspect(texture.width, texture.height, 2880, 3840)) {
                     texture.delete();
                     throw new IOException("Unexpected dimensions for " + name);
                 }

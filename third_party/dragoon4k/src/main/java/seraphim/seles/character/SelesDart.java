@@ -38,7 +38,7 @@ public final class SelesDart {
       if(in==null) throw new IOException("No packed texture");
       byte[] image=in.readAllBytes();
       ByteBuffer header=ByteBuffer.wrap(image);
-      if(image.length<24 || header.getLong()!=0x89504e470d0a1a0aL || header.getInt(16)!=1170 || header.getInt(20)!=2048)
+      if(image.length<24 || header.getLong()!=0x89504e470d0a1a0aL || !Art.sameAspect(header.getInt(16),header.getInt(20),1170,2048))
         throw new IOException("Unexpected texture format");
       event.textures.put(DART, builder -> {
         ByteBuffer data=java.nio.ByteBuffer.allocate(image.length);

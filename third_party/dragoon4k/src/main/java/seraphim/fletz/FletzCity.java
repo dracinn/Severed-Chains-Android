@@ -31,7 +31,7 @@ public final class FletzCity {
                     var bytes=java.nio.ByteBuffer.allocate(png.length);
                     try {stack[j]=Art.png(path,bytes.put(png).flip());}
                     finally {}
-                    if(stack[j].width!=a.w || stack[j].height!=a.h) throw new IOException(path);
+                    if(!Art.sameAspect(stack[j].width,stack[j].height,a.w,a.h)) throw new IOException(path);
                 }
             }
         } catch(IOException|RuntimeException ex) {

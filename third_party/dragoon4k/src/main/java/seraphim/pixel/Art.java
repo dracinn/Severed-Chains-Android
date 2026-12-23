@@ -55,6 +55,12 @@ public final class Art {
     public static Texture png(String name, ByteBuffer src){
         return Texture.create(name,b->pixels(b,src));
     }
+    // Pack variants may ship the same art at 720p/1080p/4K. Validate the
+    // aspect ratio the scene expects instead of exact pixels.
+    public static boolean sameAspect(int gotW,int gotH,int wantW,int wantH){
+        if(gotW<1||gotH<1)return false;
+        return Math.abs((double)gotW/gotH-(double)wantW/wantH)<0.01;
+    }
     public static final class Access {
         private final Field f;
         public Access(Class<?> c,String n,Class<?> t)throws ReflectiveOperationException{

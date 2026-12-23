@@ -110,16 +110,21 @@ public final class FieldProps {
     }
 
     private static boolean matches(Route r, RetailSubmap map, List<Tim> originals) {
-        if (r.slot >= map.objects.size() || r.slot >= originals.size()) return false;
+        if (r.slot >= map.objects.size() || r.slot >= originals.size()) { LOG.warn("route slot {} bounds objects={} originals={}", r.slot, map.objects.size(), originals.size()); return false; }
         var model = map.objects.get(r.slot).model;
         var tim = originals.get(r.slot);
-        if (model == null || tim == null || tim.getImageRect().h != r.height ||
-                tim.getImageRect().w * tim.getBpp().widthDivisor != r.width) return false;
+        if (model == null || tim == null) { LOG.warn("route slot {} null model={} tim={}", r.slot, model, tim); return false; }
+        if (tim.getImageRect().h != r.height || tim.getImageRect().w * tim.getBpp().widthDivisor != r.width) {
+            LOG.warn("route slot {} tim dims {}x{} expected {}x{}", r.slot, tim.getImageRect().w*tim.getBpp().widthDivisor, tim.getImageRect().h, r.width, r.height); return false; }
         var parts = model.tmdPtr_00.tmd.objTable;
-        if (parts.length != r.parts || uv(parts) != r.uv) return false;
+        if (parts.length != r.parts) { LOG.warn("route slot {} parts actual {} expected {}", r.slot, parts.length, r.parts); return false; }
+        long uvActual = uv(parts);
+        if (uvActual != r.uv) { LOG.warn("route slot {} uv expected {} actual {}", r.slot, r.uv, uvActual); return false; }
         var crc = new CRC32();
         crc.update(tim.getData().getBytes());
-        return crc.getValue() == r.tim;
+        long actual = crc.getValue();
+        if (actual != r.tim) LOG.warn("TIM CRC slot {} atlas {} expected {} actual {}", r.slot, r.atlas, r.tim, actual);
+        return actual == r.tim;
     }
 
     private static byte[] load(Route r) throws IOException {
@@ -128,7 +133,7 @@ public final class FieldProps {
             byte[] bytes = in.readAllBytes();
             ByteBuffer header = ByteBuffer.wrap(bytes);
             if (bytes.length < 26 || header.getLong() != 0x89504e470d0a1a0aL ||
-                    header.getInt(16) != r.scaled(r.width) || header.getInt(20) != r.scaled(r.height) ||
+                    !Art.sameAspect(header.getInt(16), header.getInt(20), r.width, r.height) ||
                     header.get(24) != 8 || header.get(25) != 6) {
                 throw new IOException("Incorrect dimensions or format for atlas " + r.atlas);
             }
@@ -265,8 +270,9 @@ public final class FieldProps {
         var skip = new HashSet<Long>();
         var images = new HashMap<String, byte[]>();
         for (var r : entries) {
-            if (bindings.containsKey(r.slot) || !matches(r, map, originals)
-                    || r.slot >= map.uvAdjustments.size()) skip.add(r.tim);
+            if (bindings.containsKey(r.slot)) { LOG.warn("route slot {} already overridden", r.slot); skip.add(r.tim); }
+            else if (r.slot >= map.uvAdjustments.size()) { LOG.warn("route slot {} no uvAdjustments ({})", r.slot, map.uvAdjustments.size()); skip.add(r.tim); }
+            else if (!matches(r, map, originals)) skip.add(r.tim);
         }
         for (var r : entries) {
             if (skip.contains(r.tim) || images.containsKey(r.atlas)) continue;
@@ -408,7 +414,7 @@ public final class FieldProps {
         if (mesh.get(first) == null) {
             TmdObjLoader.fromModel("Field prop " + actor.sobjIndex_12e, actor.model_00, r.width, r.height);
         }
-        if (page.regions.isEmpty() || actor.texture.width != r.scaled(r.width) || actor.texture.height != r.scaled(r.height)) return;
+        if (page.regions.isEmpty() || !Art.sameAspect(actor.texture.width, actor.texture.height, r.width, r.height)) return;
         for (var area : page.regions.values()) update(page, area, actor.texture);
     }
 }

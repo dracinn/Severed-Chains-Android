@@ -57,7 +57,7 @@ public final class LaterScenery {
                         
                     }
                 }
-                if (stack[i].width != area.width || stack[i].height != area.height) {
+                if (!Art.sameAspect(stack[i].width, stack[i].height, area.width, area.height)) {
                     throw new IOException("Unexpected canvas for " + file);
                 }
             }

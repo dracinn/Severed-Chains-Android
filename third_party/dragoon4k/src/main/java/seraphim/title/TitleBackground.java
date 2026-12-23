@@ -60,7 +60,7 @@ public final class TitleBackground {
             }
             Texture restored = readTexture();
             try {
-                if (restored.width != 3840 || restored.height != 4240) {
+                if (!Art.sameAspect(restored.width, restored.height, 3840, 4240)) {
                     throw new IOException("Incorrect title texture dimensions");
                 }
                 slot.set(title, restored);
