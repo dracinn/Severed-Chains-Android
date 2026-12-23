@@ -625,14 +625,19 @@ public final class AndroidEnv {
         return true;
       }
       Log.w("SC-Env", "files/ tree is incomplete (missing " + sentinel + ") — flagging for re-unpack");
-      try {
-        Files.deleteIfExists(files.resolve("version"));
-      } catch(final IOException | RuntimeException e) {
-        Log.w("SC-Env", "Failed to clear unpack version marker", e);
-      }
+      clearUnpackVersion();
       return false;
     }
     return true;
+  }
+
+  /** Drops the files/ version marker so the next Unpacker.unpack() rewrites the whole tree. */
+  private static void clearUnpackVersion() {
+    try {
+      Files.deleteIfExists(gameFilesDir().resolve("version"));
+    } catch(final IOException | RuntimeException e) {
+      Log.w("SC-Env", "Failed to clear unpack version marker", e);
+    }
   }
 
   /**
@@ -653,6 +658,26 @@ public final class AndroidEnv {
       throw new legend.game.unpacker.UnpackerException(
         "Game data is incomplete — the extracted files are missing content. Re-run disc setup to rebuild them.");
     }
+  }
+
+  /**
+   * ScriptPatcher.apply() staged via the GameEngine transform. A DIFF patch
+   * whose source file is missing means the tree lost files the sentinels
+   * don't cover (issue #69: SECT/DRGN0.BIN/4220/1 gone on an SD tree →
+   * backupFile's Files.copy threw NoSuchFileException at boot). Clear the
+   * version marker, re-unpack and retry once — a still-broken tree then
+   * fails on the same error rather than dying on a bare no-such-file crash.
+   */
+  public static void patchScripts(final Path patchesDir, final Path filesDir, final Path cacheDir, final Path backupsDir) throws IOException, legend.game.unpacker.UnpackerException, com.github.difflib.patch.PatchFailedException {
+    try {
+      new legend.game.unpacker.scripts.ScriptPatcher(patchesDir, filesDir, cacheDir, backupsDir).apply();
+      return;
+    } catch(final java.nio.file.NoSuchFileException e) {
+      Log.w("SC-Env", "files/ tree is incomplete (patch source missing: " + e.getMessage() + ") — re-running unpack and retrying patch");
+    }
+    clearUnpackVersion();
+    unpackOrRepair();
+    new legend.game.unpacker.scripts.ScriptPatcher(patchesDir, filesDir, cacheDir, backupsDir).apply();
   }
 
   /** Location the files/ tree should be moved from on this boot, or null. */

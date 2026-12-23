@@ -187,6 +187,11 @@ hardcoded into the game.
 - Script patches that don't match the disc's script bytes (fan-modified
   or non-US ISOs) are skipped with a log line instead of crashing at
   boot — the game runs on the disc's own script content.
+- Script patching runs through a repair wrapper: a patch source file
+  missing from the tree (files the sentinels don't cover — e.g. an SD
+  card ejected mid-write losing SECT/DRGN0.BIN/4220/1) clears the unpack
+  version marker, re-runs the unpacker and retries the patch once
+  instead of crashing at boot on a bare NoSuchFileException.
 - Registry resets retry on the modloader's weak-map
   ConcurrentModificationException, a world-map heading index is masked
   like upstream's own neighbouring code, and the goods menu tolerates a

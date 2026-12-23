@@ -811,8 +811,13 @@ import java.awt.image.BufferedImage;
     'Files.createDirectories(legend.game.android.AndroidEnv.savesPath());',
     // patchDir stays internal (shipped scripts); filesDir/cache/backups
     // live inside files/ and follow the selected game-data root.
-    'new ScriptPatcher(Path.of("./patches"), Path.of("./files"), Path.of("./files/patches/cache"), Path.of("./files/patches/backups"))':
-    'new ScriptPatcher(legend.game.android.JdkCompat.absolute(Path.of("./patches")), legend.game.android.AndroidEnv.gameFilesDir(), legend.game.android.AndroidEnv.gameFilesDir().resolve("patches/cache"), legend.game.android.AndroidEnv.gameFilesDir().resolve("patches/backups"))',
+    // Issue #69: a files/ tree that lost non-sentinel files (SD ejected
+    // mid-write, partial tree) passes verifyGameFiles then crashes in
+    // ScriptPatcher.backupFile on the missing source. Route patching
+    // through AndroidEnv.patchScripts — a NoSuchFileException clears the
+    // version marker, re-unpacks the tree and retries the patch once.
+    'new ScriptPatcher(Path.of("./patches"), Path.of("./files"), Path.of("./files/patches/cache"), Path.of("./files/patches/backups")).apply()':
+    'legend.game.android.AndroidEnv.patchScripts(legend.game.android.JdkCompat.absolute(Path.of("./patches")), legend.game.android.AndroidEnv.gameFilesDir(), legend.game.android.AndroidEnv.gameFilesDir().resolve("patches/cache"), legend.game.android.AndroidEnv.gameFilesDir().resolve("patches/backups"))',
     // ScriptManager (script-recompiler jar) absolutizes include paths
     // internally, so relative ./patches roots resolve under /.
     'new ScriptManager(List.of(Path.of("./patches/libs"), Path.of("./patches/scripts")), Path.of("./patches"))':
