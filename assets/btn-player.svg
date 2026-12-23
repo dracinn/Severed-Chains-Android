@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="40" viewBox="0 0 164 40" role="img" aria-label="LOD HD Player">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#21262D"/>
+      <stop offset="100%" stop-color="#161B22"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="162.5" height="38.5" rx="8" fill="url(#g)" stroke="#3B434D" stroke-width="1.2"/>
+  <text x="82" y="25" text-anchor="middle" fill="#E6EDF3" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.2">▶  LOD HD Player</text>
+</svg>

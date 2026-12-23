@@ -1,0 +1,30 @@
+{
+  "checkpoint": "ac3ab5fb22c719fcee8fba3fb53c33297a88d7fd",
+  "files": [
+    {
+      "path": "tools/legacy-preparation/engine/Severed-Chains/tools/fieldintake/prepare_runtime.py",
+      "sha256": "6a7a050c71085db616b3f67445a247a621a35473ab624e4521d68f7304286cf0",
+      "bytes": 1628
+    },
+    {
+      "path": "tools/legacy-preparation/engine/Severed-Chains/tools/fieldintake/prepare_lavitz_rig.py",
+      "sha256": "66aa37f16b926855a3e955f43a2d06cec818a95a0de876b162b6544ffcc864ac",
+      "bytes": 10868
+    },
+    {
+      "path": "tools/legacy-preparation/engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py",
+      "sha256": "05d75d7755819b031c11248900aae578ed1863e87631082fbce33c3d81a40c13",
+      "bytes": 12899
+    },
+    {
+      "path": "tools/legacy-preparation/engine/Severed-Chains/tools/plos/inspect_authored_rig.py",
+      "sha256": "b3a8f6d717ec4b5c8b1f3d9a7d88da05aedc31f23171101ab03cff6f7279a017",
+      "bytes": 8676
+    },
+    {
+      "path": "tools/legacy-preparation/engine/Severed-Chains/tools/plos/audit_native.py",
+      "sha256": "cee609dbde96042657708dd40313a7cc442007d3f4b728424b6a286b27eee599",
+      "bytes": 14063
+    }
+  ]
+}
