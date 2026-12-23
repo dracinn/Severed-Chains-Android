@@ -1,0 +1,625 @@
+{
+    "format":  "hd-pose-studio-native-battle-profiles",
+    "version":  1,
+    "scope":  "normal-form native battle characters; read-only reference data without imported-model calibration, weights or corrections",
+    "roles":  [
+                  "LeftForeArm",
+                  "RightForeArm",
+                  "Spine1",
+                  "LeftFoot",
+                  "RightFoot",
+                  "LeftHand",
+                  "RightHand",
+                  "Neck",
+                  "Hips",
+                  "LeftLeg",
+                  "RightLeg",
+                  "LeftArm",
+                  "RightArm",
+                  "LeftUpLeg",
+                  "RightUpLeg"
+              ],
+    "profiles":  [
+                     {
+                         "id": "dart",
+                         "display_name": "Dart",
+                         "char_id": 0,
+                         "native_file": "characters/dart/models/combat/32",
+                         "native_sha256": "c8b7ebc75104ccc9fe00f38f51a044b90bdf45fff33d41980f520a41754e30be",
+                         "native_fingerprint": "e7d3a079f1398a89081bfdd4f25949638ca379772aa1bd5747ab89d74451b63a",
+                         "native_parts": 17,
+                         "role_parts": {
+                             "LeftForeArm": 0,
+                             "RightForeArm": 1,
+                             "Spine1": 2,
+                             "LeftFoot": 3,
+                             "RightFoot": 4,
+                             "LeftHand": 5,
+                             "RightHand": 6,
+                             "Neck": 7,
+                             "Hips": 8,
+                             "LeftLeg": 10,
+                             "RightLeg": 11,
+                             "LeftArm": 12,
+                             "RightArm": 13,
+                             "LeftUpLeg": 15,
+                             "RightUpLeg": 16
+                         },
+                         "hips_part": 8,
+                         "hand_parts": {
+                             "left": 5,
+                             "right": 6
+                         },
+                         "left_right": {
+                             "convention": "first part of each left/right pair is the character left",
+                             "confirmed_by": "native battle clip chains and rigid sword on right hand; retained Dart V2 role names"
+                         },
+                         "non_driver_parts": [
+                             {
+                                 "kind": "left pauldron",
+                                 "part": 9
+                             },
+                             {
+                                 "kind": "weapon (sword)",
+                                 "part": 14
+                             }
+                         ],
+                         "weapon": {
+                             "family": "sword",
+                             "parts": [
+                                 14
+                             ],
+                             "primary_hand": "right",
+                             "capabilities": [
+                                 "native_prop_part"
+                             ]
+                         },
+                         "sources": [
+                             "qualified retail characters/dart/models/combat/32",
+                             "AI_Models/Dart/Battle/Derivatives/battle-bind-v1/bind.json"
+                         ]
+                     },
+                     {
+                         "id":  "albert",
+                         "display_name":  "Albert",
+                         "char_id":  5,
+                         "native_file":  "characters/albert/models/combat/32",
+                         "native_sha256":  "4bd848d0cb1aba98371129c07297ee93cdc49ae8790d48420b96acd69844b0ab",
+                         "native_fingerprint":  "e4e973bce895a5587234ff8c85c2083f5ab7ebb86673685afb8e14a291ec24e7",
+                         "native_parts":  21,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  2,
+                                            "LeftFoot":  4,
+                                            "RightFoot":  5,
+                                            "LeftHand":  6,
+                                            "RightHand":  7,
+                                            "Neck":  8,
+                                            "Hips":  9,
+                                            "LeftLeg":  15,
+                                            "RightLeg":  16,
+                                            "LeftArm":  17,
+                                            "RightArm":  18,
+                                            "LeftUpLeg":  19,
+                                            "RightUpLeg":  20
+                                        },
+                         "hips_part":  9,
+                         "hand_parts":  {
+                                            "left":  6,
+                                            "right":  7
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "chain consistency and the spear hand (discover_battle_layout.py, prepare_rig_battle_bind.py)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "weapon (spear)",
+                                                      "part":  3
+                                                  },
+                                                  {
+                                                      "kind":  "cape piece",
+                                                      "part":  10
+                                                  },
+                                                  {
+                                                      "kind":  "cape piece",
+                                                      "part":  11
+                                                  },
+                                                  {
+                                                      "kind":  "cape piece",
+                                                      "part":  12
+                                                  },
+                                                  {
+                                                      "kind":  "cape piece",
+                                                      "part":  13
+                                                  },
+                                                  {
+                                                      "kind":  "cape piece",
+                                                      "part":  14
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "spear",
+                                        "parts":  [
+                                                      3
+                                                  ],
+                                        "primary_hand":  "right",
+                                        "capabilities":  [
+                                                             "rigid_prop_part",
+                                                             "holder_hand_per_clip"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Albert/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     },
+                     {
+                         "id":  "lavitz",
+                         "display_name":  "Lavitz",
+                         "char_id":  1,
+                         "native_file":  "characters/lavitz/models/combat/32",
+                         "native_sha256":  "c8e63b90f6746fe853d50dcab787b8672643371ca6692d1f2a735d226e8d532e",
+                         "native_fingerprint":  "d34a9526b547adb54ec2e81b44f668f350d5a7d770a1eb0c716e4eaa719abfac",
+                         "native_parts":  16,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  2,
+                                            "LeftFoot":  4,
+                                            "RightFoot":  5,
+                                            "LeftHand":  6,
+                                            "RightHand":  7,
+                                            "Neck":  8,
+                                            "Hips":  9,
+                                            "LeftLeg":  10,
+                                            "RightLeg":  11,
+                                            "LeftArm":  12,
+                                            "RightArm":  13,
+                                            "LeftUpLeg":  14,
+                                            "RightUpLeg":  15
+                                        },
+                         "hips_part":  9,
+                         "hand_parts":  {
+                                            "left":  6,
+                                            "right":  7
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "chest frame rule (discover_battle_layout.py, prepare_rig_battle_bind.py)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "weapon (spear)",
+                                                      "part":  3
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "spear",
+                                        "parts":  [
+                                                      3
+                                                  ],
+                                        "primary_hand":  "right",
+                                        "capabilities":  [
+                                                             "rigid_prop_part",
+                                                             "holder_hand_per_clip"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Lavitz/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     },
+                     {
+                         "id":  "haschel",
+                         "display_name":  "Haschel",
+                         "char_id":  4,
+                         "native_file":  "characters/haschel/models/combat/32",
+                         "native_sha256":  "285ec5c257b9a94b6fc27d902be5135f3b377f19c020a085771049b61576e885",
+                         "native_fingerprint":  "e1df09be55c360960a1749fad83dcd5fd625bb8b78790c1a7109325fb996acb8",
+                         "native_parts":  17,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  2,
+                                            "LeftFoot":  3,
+                                            "RightFoot":  4,
+                                            "LeftHand":  5,
+                                            "RightHand":  6,
+                                            "Neck":  7,
+                                            "Hips":  10,
+                                            "LeftLeg":  11,
+                                            "RightLeg":  12,
+                                            "LeftArm":  13,
+                                            "RightArm":  14,
+                                            "LeftUpLeg":  15,
+                                            "RightUpLeg":  16
+                                        },
+                         "hips_part":  10,
+                         "hand_parts":  {
+                                            "left":  5,
+                                            "right":  6
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "chain check PASS (discover_battle_layout.py)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "head accessory (4 vertices)",
+                                                      "part":  8
+                                                  },
+                                                  {
+                                                      "kind":  "head accessory (4 vertices)",
+                                                      "part":  9
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "fists",
+                                        "parts":  [
+
+                                                  ],
+                                        "primary_hand":  "both",
+                                        "capabilities":  [
+                                                             "bare_hands_fists"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Haschel/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     },
+                     {
+                         "id":  "kongol",
+                         "display_name":  "Kongol",
+                         "char_id":  7,
+                         "native_file":  "characters/kongol/models/combat/32",
+                         "native_sha256":  "91a721a87b9d2b025932e23303067c25dc65519f59333ca001164a9822e631f5",
+                         "native_fingerprint":  "120fc28f2858e4584c90286a0a9014c87b541a54afa4384420da0d2fe67ba5d8",
+                         "native_parts":  18,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  2,
+                                            "LeftFoot":  3,
+                                            "RightFoot":  4,
+                                            "LeftHand":  5,
+                                            "RightHand":  6,
+                                            "Neck":  7,
+                                            "Hips":  8,
+                                            "LeftLeg":  12,
+                                            "RightLeg":  13,
+                                            "LeftArm":  14,
+                                            "RightArm":  15,
+                                            "LeftUpLeg":  16,
+                                            "RightUpLeg":  17
+                                        },
+                         "hips_part":  8,
+                         "hand_parts":  {
+                                            "left":  5,
+                                            "right":  6
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "chain check PASS (discover_battle_layout.py)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "weapon (axe)",
+                                                      "part":  9
+                                                  },
+                                                  {
+                                                      "kind":  "static shoulder pauldron",
+                                                      "part":  10
+                                                  },
+                                                  {
+                                                      "kind":  "static shoulder pauldron",
+                                                      "part":  11
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "axe",
+                                        "parts":  [
+                                                      9
+                                                  ],
+                                        "primary_hand":  "right",
+                                        "capabilities":  [
+                                                             "rigid_prop_part"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Kongol/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     },
+                     {
+                         "id":  "meru",
+                         "display_name":  "Meru",
+                         "char_id":  6,
+                         "native_file":  "characters/meru/models/combat/32",
+                         "native_sha256":  "84341ec030afdb03d69cb08114acf34edcb3438f386cb580bf6503a331ab4691",
+                         "native_fingerprint":  "dfe348fb348145f8ac8e6e808655f73707551d045d7ff6575423eb5859947ca7",
+                         "native_parts":  22,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  2,
+                                            "LeftFoot":  3,
+                                            "RightFoot":  4,
+                                            "LeftHand":  6,
+                                            "RightHand":  7,
+                                            "Neck":  8,
+                                            "Hips":  12,
+                                            "LeftLeg":  15,
+                                            "RightLeg":  16,
+                                            "LeftArm":  17,
+                                            "RightArm":  18,
+                                            "LeftUpLeg":  19,
+                                            "RightUpLeg":  20
+                                        },
+                         "hips_part":  12,
+                         "hand_parts":  {
+                                            "left":  6,
+                                            "right":  7
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "numerically: HD hand centroids versus native hand parts (Meru report)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "flat cloth panel (hidden)",
+                                                      "part":  5
+                                                  },
+                                                  {
+                                                      "kind":  "head accessory (hidden)",
+                                                      "part":  9
+                                                  },
+                                                  {
+                                                      "kind":  "head accessory (hidden)",
+                                                      "part":  10
+                                                  },
+                                                  {
+                                                      "kind":  "head accessory (hidden)",
+                                                      "part":  11
+                                                  },
+                                                  {
+                                                      "kind":  "hanging cloth (hidden)",
+                                                      "part":  13
+                                                  },
+                                                  {
+                                                      "kind":  "hanging cloth (hidden)",
+                                                      "part":  14
+                                                  },
+                                                  {
+                                                      "kind":  "weapon (hammer)",
+                                                      "part":  21
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "hammer",
+                                        "parts":  [
+                                                      21
+                                                  ],
+                                        "primary_hand":  "right",
+                                        "capabilities":  [
+                                                             "rigid_prop_part"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Meru/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     },
+                     {
+                         "id":  "rose",
+                         "display_name":  "Rose",
+                         "char_id":  3,
+                         "native_file":  "characters/rose/models/combat/32",
+                         "native_sha256":  "dc75a4fa821271a139bf520ff2bbb296e482a880b7a81b25b6f3f3d98e70325a",
+                         "native_fingerprint":  "1f4e987a1112032756c6f115d7826f37c49369e60f26698a63960ca7690146ef",
+                         "native_parts":  19,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  2,
+                                            "LeftFoot":  5,
+                                            "RightFoot":  6,
+                                            "LeftHand":  8,
+                                            "RightHand":  9,
+                                            "Neck":  10,
+                                            "Hips":  11,
+                                            "LeftLeg":  12,
+                                            "RightLeg":  13,
+                                            "LeftArm":  14,
+                                            "RightArm":  15,
+                                            "LeftUpLeg":  16,
+                                            "RightUpLeg":  17
+                                        },
+                         "hips_part":  11,
+                         "hand_parts":  {
+                                            "left":  8,
+                                            "right":  9
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "numerically: HD hand centroids versus native hand parts (Rose report)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "hair/neck accessory (hidden)",
+                                                      "part":  3
+                                                  },
+                                                  {
+                                                      "kind":  "hair/neck accessory (hidden)",
+                                                      "part":  4
+                                                  },
+                                                  {
+                                                      "kind":  "flat head accessory (hidden)",
+                                                      "part":  7
+                                                  },
+                                                  {
+                                                      "kind":  "weapon (rapier)",
+                                                      "part":  18
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "rapier",
+                                        "parts":  [
+                                                      18
+                                                  ],
+                                        "primary_hand":  "right",
+                                        "capabilities":  [
+                                                             "rigid_prop_part"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Rose/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     },
+                     {
+                         "id":  "shana",
+                         "display_name":  "Shana",
+                         "char_id":  2,
+                         "native_file":  "characters/shana/models/combat/32",
+                         "native_sha256":  "d0d6548673cf0d393dbdb7778529e83903cf722f338147a7bf47a2b7f7419b46",
+                         "native_fingerprint":  "673f1045f09177c250a6c525cc8d636e834d49f6b22c1ed74b9810333bf05ef0",
+                         "native_parts":  20,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  6,
+                                            "LeftFoot":  7,
+                                            "RightFoot":  8,
+                                            "LeftHand":  10,
+                                            "RightHand":  11,
+                                            "Neck":  12,
+                                            "Hips":  13,
+                                            "LeftLeg":  14,
+                                            "RightLeg":  15,
+                                            "LeftArm":  16,
+                                            "RightArm":  17,
+                                            "LeftUpLeg":  18,
+                                            "RightUpLeg":  19
+                                        },
+                         "hips_part":  13,
+                         "hand_parts":  {
+                                            "left":  10,
+                                            "right":  11
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "positive side = character left, as for the battle Dart (prepare_shana_battle_bind.py)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "bow limb A",
+                                                      "part":  2
+                                                  },
+                                                  {
+                                                      "kind":  "bow grip",
+                                                      "part":  3
+                                                  },
+                                                  {
+                                                      "kind":  "bow limb B",
+                                                      "part":  4
+                                                  },
+                                                  {
+                                                      "kind":  "hair",
+                                                      "part":  5
+                                                  },
+                                                  {
+                                                      "kind":  "head overlay",
+                                                      "part":  9
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "bow",
+                                        "parts":  [
+                                                      2,
+                                                      3,
+                                                      4
+                                                  ],
+                                        "primary_hand":  "left",
+                                        "capabilities":  [
+                                                             "bow_with_drawn_string"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Shana/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     },
+                     {
+                         "id":  "miranda",
+                         "display_name":  "Miranda",
+                         "char_id":  8,
+                         "native_file":  "characters/miranda/models/combat/32",
+                         "native_sha256":  "7e7a46251b49ea39f2608695ae742957f58fc586e8e5def3181e8c42aeff5bfa",
+                         "native_fingerprint":  "6cca34746e9dac2464090df0d24474476f08fb62ad80ecd709f72796b8f44059",
+                         "native_parts":  19,
+                         "role_parts":  {
+                                            "LeftForeArm":  0,
+                                            "RightForeArm":  1,
+                                            "Spine1":  6,
+                                            "LeftFoot":  7,
+                                            "RightFoot":  8,
+                                            "LeftHand":  9,
+                                            "RightHand":  10,
+                                            "Neck":  11,
+                                            "Hips":  12,
+                                            "LeftLeg":  13,
+                                            "RightLeg":  14,
+                                            "LeftArm":  15,
+                                            "RightArm":  16,
+                                            "LeftUpLeg":  17,
+                                            "RightUpLeg":  18
+                                        },
+                         "hips_part":  12,
+                         "hand_parts":  {
+                                            "left":  9,
+                                            "right":  10
+                                        },
+                         "left_right":  {
+                                            "convention":  "first part of each left/right pair is the character left",
+                                            "confirmed_by":  "confirmed by the bow hand (part 9) and by the render (prepare_rig_battle_bind.py)"
+                                        },
+                         "non_driver_parts":  [
+                                                  {
+                                                      "kind":  "bow limb A",
+                                                      "part":  2
+                                                  },
+                                                  {
+                                                      "kind":  "bow grip",
+                                                      "part":  3
+                                                  },
+                                                  {
+                                                      "kind":  "bow limb B",
+                                                      "part":  4
+                                                  },
+                                                  {
+                                                      "kind":  "hair accessory",
+                                                      "part":  5
+                                                  }
+                                              ],
+                         "weapon":  {
+                                        "family":  "bow",
+                                        "parts":  [
+                                                      2,
+                                                      3,
+                                                      4
+                                                  ],
+                                        "primary_hand":  "left",
+                                        "capabilities":  [
+                                                             "bow_with_drawn_string"
+                                                         ]
+                                    },
+                         "sources":  [
+                                         "AI_Models/Miranda/Battle/Derivatives/battle-rig-v1/bind.json",
+                                         "engine/Severed-Chains/tools/fieldintake/prepare_rig_battle_bind.py"
+                                     ]
+                     }
+                 ]
+}

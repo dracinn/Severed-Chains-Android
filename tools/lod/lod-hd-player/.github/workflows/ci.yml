@@ -1,0 +1,44 @@
+name: Contributor CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  studio-unit:
+    name: Studio unit tests (Windows, JDK 25)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: corretto
+          java-version: '25'
+      - name: Build and run the hermetic Studio tier
+        shell: pwsh
+        run: .\gradlew.bat "-Dposestudio.tmpdir=$env:RUNNER_TEMP" --no-daemon jar studioUnitTest
+      - name: Check packaged JARs and Player API compatibility
+        shell: pwsh
+        run: .\gradlew.bat --no-daemon packagedArtifactCheck apiCompatibilityCheck
+
+  studio-junction:
+    name: Studio junction tests (Windows, JDK 25)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: corretto
+          java-version: '25'
+      - name: Run the hermetic Studio Junction tier
+        shell: pwsh
+        run: .\gradlew.bat "-Dposestudio.tmpdir=$env:RUNNER_TEMP" --no-daemon studioFilesystemJunctionTest

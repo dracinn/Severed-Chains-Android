@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "normalization": "lf-no-cr",
+  "files": [
+    {
+      "path": "src/main/java/legend/game/combat/hd/BattleCharacters.java",
+      "sha256": "66a594519edbbc3f9a375ad0ddce8b3ece6789b84fce8c0a31eb49394aee427a"
+    },
+    {
+      "path": "src/main/java/legend/game/combat/hd/ImportedBattlePackageIntegrity.java",
+      "sha256": "623e5664184fc7cf0d8bccd325c5db9756804fba0db501009a84a708a13ecbb1"
+    },
+    {
+      "path": "src/main/java/legend/game/combat/hd/UserBattleReplacement.java",
+      "sha256": "d5c923d08d044d18fb3ab81ac5e0d10dbb07084d5b9fe17852d3895811a9ec70"
+    },
+    {
+      "path": "src/main/java/legend/game/combat/hd/UserFieldReplacement.java",
+      "sha256": "dc36b81e8123653ec254f9d8ab88ec8c8dbd5875a198c9eac24baed1f966f614"
+    },
+    {
+      "path": "src/main/java/legend/game/combat/hd/BattleCalibrationFingerprint.java",
+      "sha256": "b0659374d98501d009610988a476fabc9a88aa0bf6119d54d3617859ce850e9e"
+    },
+    {
+      "path": "src/main/java/legend/game/combat/trellis/TrellisMeshData.java",
+      "sha256": "b6ba66aadd3ed68c20531db731bdcd8d15a72b556a4d283f686f50486c19ee08"
+    },
+    {
+      "path": "src/main/java/legend/game/types/Keyframe0c.java",
+      "sha256": "4c3805b1ca562ec31518cd49332e03d88a2fb1aee74b9940d13b59beefc78720"
+    },
+    {
+      "path": "src/main/java/legend/game/tim/Tim.java",
+      "sha256": "c379f40839af67fb32ac020e8e3965015357c07851de8e5d6ca9777047fc0112"
+    },
+    {
+      "path": "src/main/java/legend/game/unpacker/FileData.java",
+      "sha256": "9d5bba3f01a3c1f1e379cac741ef0e54fcb065f0a76b413b15f6d62c5dae810e"
+    },
+    {
+      "path": "src/main/java/legend/game/combat/hd/FieldFamilyCatalog.java",
+      "sha256": "68b9a40260c79a3f1108de16f712e6bd029c46d612226edb5133f3c495f3a7a2"
+    },
+    {
+      "path": "src/main/resources/legend/game/combat/hd/field-families-v1.json",
+      "sha256": "fc9d942d62d4e7ce929a1bd97b8498457288e237f05a4391704a096dc398cf02"
+    },
+    {
+      "path": "src/main/java/legend/game/combat/hd/FieldMotionFixes.java",
+      "sha256": "dd348b9dc60bed26b81d3c9fcbae1d8714724e3d7b72679c8a17d27ccf7c05eb"
+    }
+  ]
+}

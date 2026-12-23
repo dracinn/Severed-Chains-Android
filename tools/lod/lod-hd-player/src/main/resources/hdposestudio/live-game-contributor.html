@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Game contributor lesson</title>
+<style>
+  body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem 3rem; font: 1rem/1.6 system-ui, sans-serif; color: #192331; }
+  nav a { display: inline-block; margin-right: 1rem; color: #174f82; }
+  figure { margin: 1rem 0; padding: .6rem 1.1rem; background: #eef3f8; border-inline-start: .25rem solid #35628e; }
+  dt { font-weight: bold; margin-top: .7rem; }
+  dd { margin-left: 0; }
+</style>
+<main>
+<h1 id="live-game">Live Game contributor lesson</h1>
+<p>A companion to HD Pose Studio Academy v25 for the M3-4B.2 contributor workflow.</p>
+<nav aria-label="Lesson sections">
+  <a href="#observe">Observe</a><a href="#references">References</a><a href="#files">Files</a><a href="#practice">Practice</a><a href="#troubleshoot">Troubleshoot</a>
+</nav>
+<h2 id="observe">Observe and choose an animation</h2>
+<ol>
+  <li>Start the contributor game with <strong>Launch Live Game</strong>. In Studio, open <strong>Live Game</strong> and select <strong>Connect</strong>.</li>
+  <li>Choose the deployed character. If Studio already has an animation open, select <strong>Return to Live Observation</strong>. Studio follows the selected character through prepared animations and labels unavailable playback.</li>
+  <li>Select <strong>Edit This Animation</strong> for the current motion. To work on an earlier animation, choose it under <strong>Recently observed animations</strong> and select <strong>Open Selected Animation for Editing</strong>.</li>
+  <li>For an Addition, use <strong>Choose an Addition phase</strong> and <strong>Open Selected Animation for Editing</strong>. Each phase has its own native timeline and keys. A later Harpoon phase may require a successful input to play in the game. It can be opened in Studio beforehand.</li>
+  <li>In <strong>Animation Editing</strong>, <strong>Follow selected animation's playhead</strong> moves only the loaded timeline. It waits when the game moves to a different phase. <strong>Return to Live Observation</strong> keeps the current editing document available under <strong>Resume Editing</strong>.</li>
+</ol>
+<h2 id="references">Choose the right reference</h2>
+<dl>
+  <dt>Native reference</dt><dd>The decoded motion and its original timing. Studio reconstructs body and prop placement from the prepared data.</dd>
+  <dt>Production capture</dt><dd>A verified reference from the HD game's evaluated pose and supported prop. Clean captures exclude installed corrections. Prepared playback can interpolate between captured keys.</dd>
+  <dt>Active game correction</dt><dd>The runtime reports the correction for the matching live animation. Studio can edit the matching exported bytes when they are accessible.</dd>
+  <dt>Temporary preview</dt><dd>Studio sends your editable correction to the current game session. Restore removes the preview and resumes the game's active baseline, including an installed correction if present.</dd>
+</dl>
+<p>Use a production capture when it is available for the exact rig and animation. A Native reference may show a different weapon orientation. For Shana and Miranda, the compatible game supports body joints and retains native bow and bowstring behavior. Bow position and whole-character movement are unavailable for replay.</p>
+<p>Prepared observation shows the reference pose. Check installed corrections and temporary previews in the game window.</p>
+<h2 id="files">From a draft to a correction in Play HD</h2>
+<figure aria-label="Authoring and activation flow">
+  <p><strong>Frame draft</strong> → Add correction → <strong>Committed key</strong> → Save / Save As → <strong>Editable project</strong> <code>.animproj.json</code></p>
+  <p>Save the editable project again → <strong>Previous project recovery backup</strong></p>
+  <p>Export for the Game → <strong>Runtime correction</strong> <code>.animcorr.json</code> → Place in <code>state/corrections</code> → Start <strong>Play HD</strong> → Persistent replay on the matching animation</p>
+</figure>
+<p><strong>Commit and Preview</strong> asks before it makes a key from the current frame adjustment. Preview is temporary. <strong>Open Project</strong> restores editable work and <strong>Import Game Correction</strong> opens a compatible runtime correction for refinement. Keep the project file when you export. Play HD consumes the runtime correction file.</p>
+<p>The installed Player uses <code>state/corrections</code>. The isolated qualification launcher uses <code>player-state/corrections</code>. Use <strong>File → Set Game Corrections Folder</strong> if Studio needs to point to your Player's folder.</p>
+<h2 id="practice">Practice with a battle animation</h2>
+<ol>
+  <li>Open a battle animation you observed. Use a supported body joint or a rigid sword or spear. For a bow character choose a joint.</li>
+  <li>Make a small, visible change on a matching frame. Select <strong>Commit and Preview</strong> and accept the confirmation. Check the result when the matching animation plays.</li>
+  <li>Select <strong>Restore Game Baseline</strong> in Studio. Save the editable project, then reopen it with <strong>Open Project</strong>.</li>
+  <li>Select <strong>Export for the Game</strong> and check the output location. A shared-animation warning lists Additions that can receive the same correction.</li>
+  <li>Close the contributor game. Start <strong>Play HD</strong> and reach the animation in your campaign. The runtime checks the correction before applying it.</li>
+  <li>Close Play HD. Rename the corrections folder to <code>corrections.disabled</code> and restart. Repeat the animation to see production behavior. Rename the folder back after exiting the game to enable corrections again.</li>
+</ol>
+<h2 id="troubleshoot">Troubleshoot</h2>
+<dl>
+  <dt>Wrong character or phase</dt><dd>Select the intended deployed character. If follow is waiting, play the same animation phase or open the correct prepared timeline.</dd>
+  <dt>Unsaved draft</dt><dd>Return to its frame, then add the correction, commit and preview, or discard the draft.</dd>
+  <dt>Missing rig, weapon or animation</dt><dd>Use the compatible Character Library identified by Studio. Keep the current project open until the dependency is available.</dd>
+  <dt>Compatibility rejection or conflict</dt><dd>Use an export made for the correct body, weapon and animation. Move overlapping files outside the corrections folder so one version remains for the affected animation, then restart.</dd>
+  <dt>Resource check or session lock</dt><dd>Allow the original-game verification to finish. If the launcher reports another contributor session, close that game and its launcher, then retry.</dd>
+  <dt>Exported correction is not yet active</dt><dd>Check that the file is in the active user corrections folder and that corrections are enabled. Restart Play HD and reach the matching animation. Discovery and validation messages describe earlier stages than actual replay.</dd>
+</dl>
+</main>
+</html>

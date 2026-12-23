@@ -1,0 +1,1291 @@
+{
+  "format": "hd-pose-studio-coverage",
+  "version": 1,
+  "facts": [
+    {
+      "id": "dart-cut112-integration",
+      "target": {
+        "id": "project:cut112-bind-v1",
+        "entryId": "fmodel:3a5fb7e527c0223149b2c3dfff1cd523654776acb85f2570f8f22e60959753cf",
+        "title": "Dart opening event model",
+        "character": "dart",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "3a5fb7e527c0223149b2c3dfff1cd523654776acb85f2570f8f22e60959753cf",
+        "animation": "",
+        "asset": "cut112-bind-v1",
+        "scope": "ASSET",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "HD_ASSET",
+        "INTEGRATED"
+      ],
+      "source": "engine/Severed-Chains/tools/dartfield/CUT112_VALIDATION.md",
+      "checkpoint": "338af1567",
+      "date": "2026-10-27",
+      "notes": "Dedicated opt-in replacement for DRGN21 bank 341 model 0. Exact event trial with native fallback."
+    },
+    {
+      "id": "dart-cut112-frames",
+      "target": {
+        "id": "appearance:dart:d1:112:0",
+        "entryId": "actor:d1:112:341:0",
+        "title": "Dart opening event",
+        "character": "dart",
+        "domain": "field",
+        "disc": 1,
+        "cut": 112,
+        "scene": "",
+        "actor": "0",
+        "model": "3a5fb7e527c0223149b2c3dfff1cd523654776acb85f2570f8f22e60959753cf",
+        "animation": "clip counter 2",
+        "asset": "cut112-bind-v1",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/dart-field/cut112-v1/hd-frames/validated-summary.json",
+      "checkpoint": "",
+      "date": "",
+      "notes": "Matched native/HD captures for model 0, clip counter 2, with 130 recorded frames. Scene selector and human approval unspecified."
+    },
+    {
+      "id": "kongol96-integration",
+      "target": {
+        "id": "project:kongol96",
+        "entryId": "fmodel:1e9989774482e28f37d6ea6d0fdaea733070d736c7f55150e5e9bbc68a485d1b",
+        "title": "Kongol96 field variant",
+        "character": "kongol",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "1e9989774482e28f37d6ea6d0fdaea733070d736c7f55150e5e9bbc68a485d1b",
+        "animation": "",
+        "asset": "kongol96",
+        "scope": "ASSET",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "HD_ASSET",
+        "INTEGRATED"
+      ],
+      "source": "engine/Severed-Chains/tools/dartfield/COVERAGE_LEDGER.md",
+      "checkpoint": "40b54482f",
+      "date": "",
+      "notes": "Opt-in field model and hand-relative axe. Comprehensive playthrough pending."
+    },
+    {
+      "id": "kongol107-integration",
+      "target": {
+        "id": "project:kongol107",
+        "entryId": "fmodel:aae927f44d72ffe40a506584af20b2153a8948bd34e31f9de80ab0d3eab1d5a2",
+        "title": "Kongol107 field variant",
+        "character": "kongol",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "aae927f44d72ffe40a506584af20b2153a8948bd34e31f9de80ab0d3eab1d5a2",
+        "animation": "",
+        "asset": "kongol107",
+        "scope": "ASSET",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "HD_ASSET",
+        "INTEGRATED"
+      ],
+      "source": "engine/Severed-Chains/tools/dartfield/COVERAGE_LEDGER.md",
+      "checkpoint": "a143459a0",
+      "date": "",
+      "notes": "Folded-arms correction wired in the field integration."
+    },
+    {
+      "id": "kongol581-render",
+      "target": {
+        "id": "appearance:kongol96:d4:581:actor-unknown",
+        "entryId": "",
+        "title": "Kongol96 axe sequence",
+        "character": "kongol",
+        "domain": "field",
+        "disc": 4,
+        "cut": 581,
+        "scene": "",
+        "actor": "",
+        "model": "1e9989774482e28f37d6ea6d0fdaea733070d736c7f55150e5e9bbc68a485d1b",
+        "animation": "",
+        "asset": "kongol96 + hand-relative axe",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "handoff_to_claude.md",
+      "checkpoint": "ae6da03f9",
+      "date": "",
+      "notes": "Cut 581 body and axe draw counts are reported for the variant. The report does not identify which of the two static Kongol96 model references drew."
+    },
+    {
+      "id": "kongol581-approval",
+      "target": {
+        "id": "appearance:kongol96:d4:581:actor-unknown",
+        "entryId": "",
+        "title": "Kongol96 axe sequence",
+        "character": "kongol",
+        "domain": "field",
+        "disc": 4,
+        "cut": 581,
+        "scene": "",
+        "actor": "",
+        "model": "1e9989774482e28f37d6ea6d0fdaea733070d736c7f55150e5e9bbc68a485d1b",
+        "animation": "",
+        "asset": "kongol96 + hand-relative axe",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "APPROVED"
+      ],
+      "source": "docs/history/modelproject-trimmed-20261129.md",
+      "checkpoint": "40b54482f",
+      "date": "2026-11-27",
+      "notes": "User accepted the cut 581 presentation covering slots 0, 3 and 8 with the hand-relative axe. No actor index was established for the approval."
+    },
+    {
+      "id": "kongol327-review",
+      "target": {
+        "id": "appearance:kongol107:d3:327",
+        "entryId": "",
+        "title": "Kongol107 folded arms",
+        "character": "kongol",
+        "domain": "field",
+        "disc": 3,
+        "cut": 327,
+        "scene": "",
+        "actor": "",
+        "model": "aae927f44d72ffe40a506584af20b2153a8948bd34e31f9de80ab0d3eab1d5a2",
+        "animation": "slot 4",
+        "asset": "folded-arms correction",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW",
+        "CORRECTION",
+        "APPROVED"
+      ],
+      "source": "handoff_to_codex.md",
+      "checkpoint": "a143459a0",
+      "date": "2026-11-24",
+      "notes": "Recorded 1,922 slot 4 still draws. User visually accepted the folded-arms pose in this cut."
+    },
+    {
+      "id": "kongol-inventory-discrepancy",
+      "target": {
+        "id": "unresolved:kongol-inventory",
+        "entryId": "",
+        "title": "Kongol historical cut inventory",
+        "character": "kongol",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "",
+        "scope": "INVENTORY",
+        "context": "UNRESOLVED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "docs/history/modelproject-trimmed-20261129.md",
+      "checkpoint": "",
+      "date": "",
+      "notes": "Historical summaries report 93 vs 87 references, 20 drawn and 67 hidden-only. These visit/cut totals lack a resolved per-cut join and are excluded from record counts."
+    },
+    {
+      "id": "kongol-twin",
+      "target": {
+        "id": "unresolved:kongol-ba8defab",
+        "entryId": "",
+        "title": "Kongol twin model",
+        "character": "kongol",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "ba8defab",
+        "animation": "",
+        "asset": "",
+        "scope": "ASSET",
+        "context": "UNRESOLVED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/tools/dartfield/COVERAGE_LEDGER.md",
+      "checkpoint": "",
+      "date": "",
+      "notes": "Runtime verification remains outstanding. Historical comparison to Kongol #148 does not establish a runtime appearance."
+    },
+    {
+      "id": "miranda423w-integration",
+      "target": {
+        "id": "project:miranda423w",
+        "entryId": "fmodel:bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "title": "Miranda423W armed variant",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "animation": "",
+        "asset": "miranda423w",
+        "scope": "ASSET",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "HD_ASSET",
+        "INTEGRATED"
+      ],
+      "source": "engine/Severed-Chains/tools/dartfield/COVERAGE_LEDGER.md",
+      "checkpoint": "bc3c7daa",
+      "date": "",
+      "notes": "Registered HD body and bow with an identity-checked pose blend. Visibility remains scene-dependent."
+    },
+    {
+      "id": "miranda848-integration",
+      "target": {
+        "id": "project:miranda848",
+        "entryId": "fmodel:5a1448091b7aec6194f05b5796b5dc5e097c0f316aac22d5c20d6485a3a3768d",
+        "title": "Miranda848 field variant",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "5a1448091b7aec6194f05b5796b5dc5e097c0f316aac22d5c20d6485a3a3768d",
+        "animation": "",
+        "asset": "miranda848",
+        "scope": "ASSET",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "HD_ASSET",
+        "INTEGRATED"
+      ],
+      "source": "docs/history/modelproject-trimmed-20261129.md",
+      "checkpoint": "",
+      "date": "",
+      "notes": "Rig and clips built and registered offline. Both recorded attempts to reach this variant are blocked."
+    },
+    {
+      "id": "miranda423-render",
+      "target": {
+        "id": "appearance:miranda:d3:423:26",
+        "entryId": "",
+        "title": "Miranda armed swap",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 423,
+        "scene": "26",
+        "actor": "",
+        "model": "bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "animation": "",
+        "asset": "miranda423w + bow-runtime-v1",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-pose423-20261127-125338/status.txt",
+      "checkpoint": "",
+      "date": "",
+      "notes": "Controlled scene: 793 armed body and 793 bow draws after the swap. A static model-bank index does not identify the runtime script object."
+    },
+    {
+      "id": "miranda423-approval",
+      "target": {
+        "id": "appearance:miranda:d3:423:26",
+        "entryId": "",
+        "title": "Miranda armed swap",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 423,
+        "scene": "26",
+        "actor": "",
+        "model": "bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "animation": "",
+        "asset": "miranda423w + bow-runtime-v1",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "APPROVED",
+        "CORRECTION"
+      ],
+      "source": "docs/history/modelproject-trimmed-20261129.md",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "User accepted the armed swap and its pose/weapon blend in cut 423 scene 26."
+    },
+    {
+      "id": "miranda-batch-371",
+      "target": {
+        "id": "appearance:miranda:d3:371:0",
+        "entryId": "actor:d3:371:128:7",
+        "title": "Miranda regression cut 371",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 371,
+        "scene": "0",
+        "actor": "7",
+        "model": "de6029331b24c3bd37d4de7a567a1f67cf0db51d68b5cb37c34516adabb9c39e",
+        "animation": "",
+        "asset": "miranda180",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut371-reg/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "554 draws at FieldPartyModel.ALL index 6 (Miranda180). The engine spec identifies the bank 128 model 7 reference. This is a model-bank index."
+    },
+    {
+      "id": "miranda-batch-373",
+      "target": {
+        "id": "appearance:miranda:d3:373:0",
+        "entryId": "actor:d3:373:134:1",
+        "title": "Miranda regression cut 373",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 373,
+        "scene": "0",
+        "actor": "1",
+        "model": "9f54a084e209f41625b3fe373f6a759a659858396c90bcd8db773a510ccaa460",
+        "animation": "",
+        "asset": "miranda174",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut373-reg/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "553 draws at FieldPartyModel.ALL index 5 (Miranda174). The engine spec identifies the bank 134 model 1 reference. This is a model-bank index."
+    },
+    {
+      "id": "miranda-batch-405-hidden",
+      "target": {
+        "id": "appearance:miranda:d3:405:0:armed",
+        "entryId": "",
+        "title": "Armed Miranda at cut 405 entry",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 405,
+        "scene": "0",
+        "actor": "",
+        "model": "bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "animation": "",
+        "asset": "miranda423w",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "HIDDEN",
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut405-s0/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "Closure records this entry scene as hidden or without a reachable armed spawn. The probe passed capture setup with zero HD draws. Static reference and runtime actor are not joined."
+    },
+    {
+      "id": "miranda-batch-437-hidden",
+      "target": {
+        "id": "appearance:miranda:d3:437:0:armed",
+        "entryId": "",
+        "title": "Armed Miranda at cut 437 entry",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 437,
+        "scene": "0",
+        "actor": "",
+        "model": "bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "animation": "",
+        "asset": "miranda423w",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "HIDDEN",
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut437-s0/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "Closure records this entry scene as hidden or without a reachable armed spawn. The probe passed capture setup with zero HD draws. Static reference and runtime actor are not joined."
+    },
+    {
+      "id": "miranda-batch-546-hidden",
+      "target": {
+        "id": "appearance:miranda:d4:546:0:armed",
+        "entryId": "",
+        "title": "Armed Miranda at cut 546 entry",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 4,
+        "cut": 546,
+        "scene": "0",
+        "actor": "",
+        "model": "bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "animation": "",
+        "asset": "miranda423w",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "HIDDEN",
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut546-s0/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "Closure records this entry scene as hidden or without a reachable armed spawn. The probe passed capture setup with zero HD draws. Static reference and runtime actor are not joined."
+    },
+    {
+      "id": "miranda-batch-737-hidden",
+      "target": {
+        "id": "appearance:miranda:d4:737:0:armed",
+        "entryId": "",
+        "title": "Armed Miranda at cut 737 entry",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 4,
+        "cut": 737,
+        "scene": "0",
+        "actor": "",
+        "model": "bc3c7daa2685e881595faa9e0bcdd741094e132229cf443cac37abfab3fee03a",
+        "animation": "",
+        "asset": "miranda423w",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "HIDDEN",
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut737-s0/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "Closure records this entry scene as hidden or without a reachable armed spawn. The probe passed capture setup with zero HD draws. Static reference and runtime actor are not joined."
+    },
+    {
+      "id": "miranda-batch-682-blocked",
+      "target": {
+        "id": "appearance:miranda:d4:682:blocked",
+        "entryId": "actor:d4:682:848:0",
+        "title": "Miranda848 blocked at cut 682",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 4,
+        "cut": 682,
+        "scene": "1",
+        "actor": "",
+        "model": "5a1448091b7aec6194f05b5796b5dc5e097c0f316aac22d5c20d6485a3a3768d",
+        "animation": "",
+        "asset": "miranda848",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "BLOCKED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-682-683-20261127-121819/cut682-s1/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "Ready timeout on the scene 1 retry. Closure reports RetailSubmap.loadEnv expected a directory at DRGN24/847. Both the original start and retry remain failed; no runtime actor or HD draw established."
+    },
+    {
+      "id": "miranda-batch-683-blocked",
+      "target": {
+        "id": "appearance:miranda:d4:683:blocked",
+        "entryId": "actor:d4:683:851:0",
+        "title": "Miranda848 blocked at cut 683",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 4,
+        "cut": 683,
+        "scene": "1",
+        "actor": "",
+        "model": "5a1448091b7aec6194f05b5796b5dc5e097c0f316aac22d5c20d6485a3a3768d",
+        "animation": "",
+        "asset": "miranda848",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "BLOCKED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-682-683-20261127-121819/cut683-s1/status.txt",
+      "checkpoint": "",
+      "date": "2026-11-27",
+      "notes": "Ready timeout on the scene 1 retry. Closure reports RetailSubmap.loadEnv expected a directory at DRGN24/850. Both the original start and retry remain failed; no runtime actor or HD draw established."
+    },
+    {
+      "id": "miranda-inventory-unresolved",
+      "target": {
+        "id": "unresolved:miranda-inventory",
+        "entryId": "",
+        "title": "Miranda historical closure totals",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "",
+        "scope": "INVENTORY",
+        "context": "UNRESOLVED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/tools/dartfield/COVERAGE_LEDGER.md",
+      "checkpoint": "",
+      "date": "",
+      "notes": "28+ drawn/verified cuts and 60 hidden-only cuts are retained as historical aggregates. Their per-cut identities and denominator are not reconstructed from the aggregate."
+    },
+    {
+      "id": "rose-v3-integration",
+      "target": {
+        "id": "project:rose-v3-704",
+        "entryId": "fmodel:70a79c1ec042f7f735f05e375bc10c89251596ebd364ebcaabb8fd4ec4880818",
+        "title": "Rose V3 opening model",
+        "character": "rose",
+        "domain": "field",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "70a79c1ec042f7f735f05e375bc10c89251596ebd364ebcaabb8fd4ec4880818",
+        "animation": "",
+        "asset": "rose-v3-704",
+        "scope": "ASSET",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "HD_ASSET",
+        "INTEGRATED"
+      ],
+      "source": "docs/rose-field-intake.md",
+      "checkpoint": "cda4e50ba",
+      "date": "2026-11-27",
+      "notes": "Opening rock-lean, release and movement reuse native poses and the accepted V3 derivative."
+    },
+    {
+      "id": "rose-v3-runtime",
+      "target": {
+        "id": "appearance:rose:d1:704:719:1",
+        "entryId": "actor:d1:704:719:1",
+        "title": "Rose V3 opening scene",
+        "character": "rose",
+        "domain": "field",
+        "disc": 1,
+        "cut": 704,
+        "scene": "",
+        "actor": "1",
+        "model": "70a79c1ec042f7f735f05e375bc10c89251596ebd364ebcaabb8fd4ec4880818",
+        "animation": "slots 1, 10, 11",
+        "asset": "rose-v3-704",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "docs/rose-field-intake.md",
+      "checkpoint": "cda4e50ba",
+      "date": "2026-11-27",
+      "notes": "V3 trio validation recorded turn, lean and release draws with paired captures and the natural exit to cut 9."
+    },
+    {
+      "id": "rose-v3-approved",
+      "target": {
+        "id": "appearance:rose:d1:704:719:1",
+        "entryId": "actor:d1:704:719:1",
+        "title": "Rose V3 opening scene",
+        "character": "rose",
+        "domain": "field",
+        "disc": 1,
+        "cut": 704,
+        "scene": "",
+        "actor": "1",
+        "model": "70a79c1ec042f7f735f05e375bc10c89251596ebd364ebcaabb8fd4ec4880818",
+        "animation": "slots 1, 10, 11",
+        "asset": "rose-v3-704",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "APPROVED",
+        "CORRECTION"
+      ],
+      "source": "docs/rose-field-intake.md",
+      "checkpoint": "cda4e50ba",
+      "date": "2026-11-27",
+      "notes": "User approved the full Cut 704 V3 presentation including walk repair and the blended rock-lean/release."
+    },
+    {
+      "id": "rose121w-581",
+      "target": {
+        "id": "appearance:rose121w:d4:581",
+        "entryId": "",
+        "title": "Rose121W with rapier",
+        "character": "rose",
+        "domain": "field",
+        "disc": 4,
+        "cut": 581,
+        "scene": "",
+        "actor": "",
+        "model": "9aab6827afbdd515f5eec1615401149b28cf9fb583b267d2116f974436ed358a",
+        "animation": "",
+        "asset": "rose121w + rapier",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "handoff_to_claude.md",
+      "checkpoint": "ae6da03f9",
+      "date": "",
+      "notes": "The Cut 581 Milestone A run recorded Rose121W as a distinct drawn variant. Other Rose variants in the same bank have separate static references."
+    },
+    {
+      "id": "meru381-correction",
+      "target": {
+        "id": "animation:meru190:d3:381:0-9",
+        "entryId": "",
+        "title": "Meru190 hammer hold",
+        "character": "meru",
+        "domain": "field",
+        "disc": 3,
+        "cut": 381,
+        "scene": "",
+        "actor": "",
+        "model": "be27ad1d1981de358963c4141c6ed79783af9a0c89ba6623c483276f9005f73c",
+        "animation": "slots 0 and 9",
+        "asset": "meru190.pose.json",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION",
+        "APPROVED"
+      ],
+      "source": "AI_Models/Meru190/Field/Derivatives/pose-studio-v1/meru190.pose.json",
+      "checkpoint": "c9cd93fa4",
+      "date": "2026-11-25",
+      "notes": "User reviewed the Cut 381 one-handed shoulder rest and two-hand hold. Approval follows the scope in the Meru integration history."
+    },
+    {
+      "id": "meru381-runtime",
+      "target": {
+        "id": "appearance:meru190:d3:381",
+        "entryId": "",
+        "title": "Meru190 hammer appearance",
+        "character": "meru",
+        "domain": "field",
+        "disc": 3,
+        "cut": 381,
+        "scene": "",
+        "actor": "",
+        "model": "be27ad1d1981de358963c4141c6ed79783af9a0c89ba6623c483276f9005f73c",
+        "animation": "",
+        "asset": "meru190 + hammer-runtime-v1",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW",
+        "APPROVED"
+      ],
+      "source": "docs/history/modelproject-trimmed-20261129.md",
+      "checkpoint": "c9cd93fa4",
+      "date": "2026-11-25",
+      "notes": "Cut 381 controlled gameplay showed 475 body and 475 prop draws. User approval covers that Cut 381 presentation."
+    },
+    {
+      "id": "lavitz-go-correction",
+      "target": {
+        "id": "animation:lavitz112:657:go",
+        "entryId": "",
+        "title": "Lavitz Cut 657 Go!! pose",
+        "character": "lavitz",
+        "domain": "field",
+        "disc": 0,
+        "cut": 657,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "Go!!",
+        "asset": "authored-go.pose.json",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION"
+      ],
+      "source": "docs/history/modelproject-trimmed-20261129.md",
+      "checkpoint": "b11c99910",
+      "date": "",
+      "notes": "The closure documents the compatible Go!! correction. Its visual approval is recorded at cut-appearance scope. The native clip fingerprint and disc for the approval are unspecified."
+    },
+    {
+      "id": "haschel-v9",
+      "target": {
+        "id": "animation:haschel:anatomy-v9",
+        "entryId": "",
+        "title": "Haschel v9 Addition corrections",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "Omni-Sweep 19; Ferry of Styx 18; Hex Hammer 20 and 22",
+        "asset": "anatomy-corrections-codex-v9",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION"
+      ],
+      "source": "docs/haschel-v7d-state-2026-11-24.md",
+      "checkpoint": "da127b925",
+      "date": "",
+      "notes": "The v9 payload was registered with an identity-checked body bind. Approved frames and observed replay are represented by separate claims."
+    },
+    {
+      "id": "haschel-v9-manifest",
+      "target": {
+        "id": "unresolved:haschel-v9-manifest",
+        "entryId": "",
+        "title": "Haschel v9 manifest status wording",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "anatomy-corrections-codex-v9",
+        "scope": "ANIMATION",
+        "context": "UNRESOLVED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "AI_Models/Haschel/Battle/Derivatives/anatomy-corrections-codex-v9/manifest.json",
+      "checkpoint": "",
+      "date": "",
+      "notes": "Manifest still says development candidate without visual acceptance. The later report records frame-specific acceptance on sheets, with versions and exceptions. Corrections hash e84eb1463653d817f9d17362a931ab33727a5bb7788879ada9f6ee32847c3da4."
+    },
+    {
+      "id": "haschel-ferry-v12",
+      "target": {
+        "id": "animation:haschel:ferry-v12",
+        "entryId": "",
+        "title": "Haschel Ferry of Styx v12",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "DRGN0 4064, slot 18",
+        "asset": "v12 development candidate",
+        "scope": "ANIMATION",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "handoff_to_codex.md",
+      "checkpoint": "",
+      "date": "",
+      "notes": "The v12 gather candidate is superseded. Accepted v12fx5 and v12fx9 frames are separate records."
+    },
+    {
+      "id": "lloyd-package-identity",
+      "target": {
+        "id": "project:lloyd-12c",
+        "entryId": "",
+        "title": "Lloyd replacing Albert (Phase 12C package)",
+        "character": "lloyd",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "imported-character-lloyd-it1-ee709426b4",
+        "scope": "ASSET",
+        "context": "TEMPORARY_PACKAGE"
+      },
+      "statuses": [
+        "SOURCE",
+        "HD_ASSET",
+        "INTEGRATED"
+      ],
+      "source": "pose-studio/outputs/phase12c-evidence/packages/imported-character-lloyd-it1-ee709426b4/package.json",
+      "checkpoint": "e4627e9e1",
+      "date": "",
+      "notes": "Development opt-in package. Profile imported-character-lloyd#1:f36c8d89e3a2:ee709426b46f. Runtime host is Albert (party char ID 5), retaining his native weapon."
+    },
+    {
+      "id": "lloyd-package-run",
+      "target": {
+        "id": "appearance:lloyd-12c:albert-harpoon",
+        "entryId": "",
+        "title": "Lloyd package in Albert’s Harpoon battle",
+        "character": "lloyd",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "Albert (party char ID 5)",
+        "model": "4bd848d0cb1aba98371129c07297ee93cdc49ae8790d48420b96acd69844b0ab",
+        "animation": "Albert Harpoon, DRGN0 4071",
+        "asset": "imported-character-lloyd-it1-ee709426b4",
+        "scope": "APPEARANCE",
+        "context": "TEMPORARY_PACKAGE"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW",
+        "DEFERRED"
+      ],
+      "source": "docs/phase12c-packaging-and-game-integration-2026-11-30.md",
+      "checkpoint": "e4627e9e1",
+      "date": "2026-11-30",
+      "notes": "Development package rendered in Albert’s battle role and maintained native Harpoon timing and damage. Lloyd enemy coverage receives no evidence. Visual acceptance is deferred."
+    },
+    {
+      "id": "lavitz-657-draw",
+      "target": {
+        "id": "appearance:lavitz:657:0",
+        "entryId": "",
+        "title": "Lavitz Cut 657 approved reuse",
+        "character": "lavitz",
+        "domain": "field",
+        "disc": 0,
+        "cut": 657,
+        "scene": "0",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "lavitz112 + spear",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/lavitz656-authored-20261125/cut657-approved-reuse/status.txt",
+      "notes": "Controlled reuse recorded 585 draws at FieldPartyModel.ALL index 16 (Lavitz112). Launcher supplies Lavitz112. Static actor and archive join remain unresolved.",
+      "checkpoint": "",
+      "date": "2026-11-25"
+    },
+    {
+      "id": "lavitz-657-approval",
+      "target": {
+        "id": "appearance:lavitz:657:0",
+        "entryId": "",
+        "title": "Lavitz Cut 657 approved reuse",
+        "character": "lavitz",
+        "domain": "field",
+        "disc": 0,
+        "cut": 657,
+        "scene": "0",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "lavitz112 + spear",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "APPROVED"
+      ],
+      "source": "docs/history/modelproject-trimmed-20261129.md",
+      "notes": "User approved the Cut 657 reuse. The approval is scoped to the presentation described in the closure.",
+      "checkpoint": "b11c99910",
+      "date": ""
+    },
+    {
+      "id": "haschel-approval-omni-19",
+      "target": {
+        "id": "animation:haschel:omni-19",
+        "entryId": "",
+        "title": "Haschel Omni-Sweep 19",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "Omni-Sweep slot 19",
+        "asset": "anatomy-corrections-codex-v7d",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION",
+        "APPROVED"
+      ],
+      "source": "docs/haschel-v7d-state-2026-11-24.md",
+      "notes": "User approved slot 19 with v7d.",
+      "checkpoint": "",
+      "date": ""
+    },
+    {
+      "id": "haschel-approval-hex-v9",
+      "target": {
+        "id": "animation:haschel:hex-v9",
+        "entryId": "",
+        "title": "Haschel Hex Hammer v9 reviewed frames",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "Hex Hammer draws 95, 125 and 131",
+        "asset": "anatomy-corrections-codex-v9",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION",
+        "APPROVED"
+      ],
+      "source": "docs/haschel-v7d-state-2026-11-24.md",
+      "notes": "User approved these frame exceptions with v9. Other sampled frames are recorded separately in the source.",
+      "checkpoint": "",
+      "date": ""
+    },
+    {
+      "id": "haschel-approval-ferry-v9",
+      "target": {
+        "id": "animation:haschel:ferry-v9",
+        "entryId": "",
+        "title": "Haschel Ferry of Styx v9 sampled frames",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "DRGN0 4064, slot 18 (24 sampled moments, subject to source exceptions)",
+        "asset": "anatomy-corrections-codex-v9",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION",
+        "APPROVED"
+      ],
+      "source": "docs/haschel-v7d-state-2026-11-24.md",
+      "notes": "The detailed report records passed v9 in-game sheets excluding the moments addressed by later revisions.",
+      "checkpoint": "",
+      "date": ""
+    },
+    {
+      "id": "haschel-approval-ferry-v12fx5",
+      "target": {
+        "id": "animation:haschel:ferry-v12fx5",
+        "entryId": "",
+        "title": "Haschel Ferry of Styx gather review",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "DRGN0 4064, slot 18, draws 92–104 / keys 24–36",
+        "asset": "anatomy-corrections-codex-v12fx5",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION",
+        "APPROVED"
+      ],
+      "source": "docs/haschel-v7d-state-2026-11-24.md",
+      "notes": "User approved this gather, effect and pose range with v12fx5.",
+      "checkpoint": "",
+      "date": ""
+    },
+    {
+      "id": "haschel-approval-ferry-v12fx9",
+      "target": {
+        "id": "animation:haschel:ferry-v12fx9",
+        "entryId": "",
+        "title": "Haschel Ferry of Styx crossing strike review",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "DRGN0 4064, slot 18, draws 108–114 / keys 40–46",
+        "asset": "anatomy-corrections-codex-v12fx9",
+        "scope": "ANIMATION",
+        "context": "PRODUCTION"
+      },
+      "statuses": [
+        "CORRECTION",
+        "APPROVED"
+      ],
+      "source": "docs/haschel-v7d-state-2026-11-24.md",
+      "notes": "User approved this crossing-strike and trail-alignment range with v12fx9.",
+      "checkpoint": "",
+      "date": ""
+    },
+    {
+      "id": "haschel-v12fx9-runtime",
+      "target": {
+        "id": "appearance:haschel:ferry-v12fx9",
+        "entryId": "",
+        "title": "Haschel Ferry of Styx v12fx9 game run",
+        "character": "haschel",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "DRGN0 4064, slot 18",
+        "asset": "anatomy-corrections-codex-v12fx9",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "OBSERVED",
+        "HD_DRAW"
+      ],
+      "source": "docs/haschel-v7d-state-2026-11-24.md",
+      "notes": "g12fx12-v12fx9 reported 158 HD frames and zero fallbacks. Frame-specific approvals are recorded at animation scope.",
+      "checkpoint": "",
+      "date": ""
+    },
+    {
+      "id": "miranda-initial-682",
+      "target": {
+        "id": "appearance:miranda:d4:682:initial",
+        "entryId": "",
+        "title": "Miranda848 initial probe failed",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 4,
+        "cut": 682,
+        "scene": "",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "miranda848",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "BLOCKED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-validation-20261127-120752/cut682/status.txt",
+      "notes": "Original run stopped at Seles readiness timeout. The scene 1 retry has its own source record.",
+      "checkpoint": "",
+      "date": "2026-11-27"
+    },
+    {
+      "id": "miranda-initial-683",
+      "target": {
+        "id": "appearance:miranda:d4:683:initial",
+        "entryId": "",
+        "title": "Miranda848 initial probe failed",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 4,
+        "cut": 683,
+        "scene": "0",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "miranda848",
+        "scope": "APPEARANCE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "BLOCKED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut683-s0/status.txt",
+      "notes": "Original run stopped at Seles readiness timeout. The scene 1 retry has its own source record.",
+      "checkpoint": "",
+      "date": "2026-11-27"
+    },
+    {
+      "id": "miranda-423-control-defaultoff",
+      "target": {
+        "id": "control:miranda:d3:423:26:defaultoff",
+        "entryId": "",
+        "title": "Miranda cut 423 control · defaultoff",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 423,
+        "scene": "26",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "",
+        "scope": "SCENE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut423-defaultoff/status.txt",
+      "notes": "Control completed and reports nonzero draws at indices 6 and 9. The named override and remaining enabled specs are not equated with an all-native capture.",
+      "checkpoint": "",
+      "date": "2026-11-27"
+    },
+    {
+      "id": "miranda-423-control-missing",
+      "target": {
+        "id": "control:miranda:d3:423:26:missing",
+        "entryId": "",
+        "title": "Miranda cut 423 control · missing",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 423,
+        "scene": "26",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "",
+        "scope": "SCENE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut423-missing/status.txt",
+      "notes": "Missing-assets control captured the scene and reported zero HD draws.",
+      "checkpoint": "",
+      "date": "2026-11-27"
+    },
+    {
+      "id": "miranda-423-control-wrongid",
+      "target": {
+        "id": "control:miranda:d3:423:26:wrongid",
+        "entryId": "",
+        "title": "Miranda cut 423 control · wrongid",
+        "character": "miranda",
+        "domain": "field",
+        "disc": 3,
+        "cut": 423,
+        "scene": "26",
+        "actor": "",
+        "model": "",
+        "animation": "",
+        "asset": "",
+        "scope": "SCENE",
+        "context": "CONTROLLED"
+      },
+      "statuses": [
+        "UNVERIFIED"
+      ],
+      "source": "engine/Severed-Chains/trellis-evidence/skinned/miranda-batch-20261127-121257/cut423-wrongid/status.txt",
+      "notes": "Wrong-identity control captured the scene and reported zero HD draws.",
+      "checkpoint": "",
+      "date": "2026-11-27"
+    },
+    {
+      "id": "live-phase13-albert",
+      "target": {
+        "id": "appearance:phase13:albert-live",
+        "entryId": "",
+        "title": "Albert live discovery sample",
+        "character": "albert",
+        "domain": "battle",
+        "disc": 0,
+        "cut": -1,
+        "scene": "battle stage 0",
+        "actor": "",
+        "model": "",
+        "animation": "engine slots 0, 6, 8 and 17 across samples",
+        "asset": "",
+        "scope": "APPEARANCE",
+        "context": "LIVE_UNKNOWN"
+      },
+      "statuses": [
+        "OBSERVED"
+      ],
+      "source": "pose-studio/outputs/phase13-evidence/live",
+      "checkpoint": "e4627e9e1",
+      "date": "2026-11-30",
+      "notes": "Phase 13 recorded a real read-only session with Albert callback ages of 8–47 ms. The callback occurs before renderer submission. Individual clips and render completion are unverified."
+    }
+  ],
+  "reviews": []
+}

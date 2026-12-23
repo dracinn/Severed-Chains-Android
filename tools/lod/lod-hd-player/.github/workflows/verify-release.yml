@@ -1,0 +1,94 @@
+name: Verify published release
+
+# Checks that a published release can be downloaded anonymously and that every
+# asset matches the release's *-SHA256SUMS.txt. For a Player release it also
+# checks latest.json (the file Update.cmd reads) against the ZIP it names.
+# Uses no third-party actions and no secrets; the job token is read-only.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to check, for example v0.1.6-beta"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-release-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/release-check"
+          mkdir -p "$work" && cd "$work"
+
+          # One authenticated, read-only API call for the asset list and flags
+          # (avoids the anonymous API rate limit shared by hosted runners).
+          gh release view "$TAG" -R "$REPO" --json isDraft,isPrerelease,assets > release.json
+          if [ "$(jq -r .isDraft release.json)" = "true" ]; then
+            echo "::error::$TAG is a draft; nothing public to check."; exit 1
+          fi
+          jq -r '.assets[].name' release.json > assets.txt
+          echo "Assets on $TAG:"; cat assets.txt
+
+          # Everything below is anonymous: no token is sent.
+          base="https://github.com/$REPO/releases"
+          curl -fsSIL "$base/tag/$TAG" -o /dev/null
+          while read -r name; do
+            echo "Downloading $name"
+            curl -fsSL --retry 3 -o "$name" "$base/download/$TAG/$name"
+          done < assets.txt
+
+          sums=$(grep -E -- '-SHA256SUMS\.txt$' assets.txt || true)
+          if [ "$(printf '%s\n' "$sums" | grep -c .)" -ne 1 ]; then
+            echo "::error::Expected exactly one *-SHA256SUMS.txt asset."; exit 1
+          fi
+          # Older checksum files were written with Windows line endings.
+          tr -d '\r' < "$sums" > sums.lf
+          sha256sum --strict -c sums.lf
+
+          # Every asset except the checksum file must be listed, and nothing extra.
+          awk '{print $2}' sums.lf | sed 's/^\*//' | sort > listed.txt
+          grep -vxF "$sums" assets.txt | sort > expected.txt
+          if ! diff -u expected.txt listed.txt; then
+            echo "::error::Assets and $sums do not list the same files."; exit 1
+          fi
+
+          if [ -f latest.json ]; then
+            name=$(jq -r .asset_name latest.json)
+            [ "$(jq -r .tag latest.json)" = "$TAG" ] || { echo "::error::latest.json tag is not $TAG"; exit 1; }
+            [ -f "$name" ] || { echo "::error::latest.json names $name, which is not an asset"; exit 1; }
+            [ "$(jq -r .download_url latest.json)" = "$base/download/$TAG/$name" ] || { echo "::error::latest.json download_url is wrong"; exit 1; }
+            [ "$(jq -r .bytes latest.json)" = "$(stat -c %s "$name")" ] || { echo "::error::latest.json bytes do not match $name"; exit 1; }
+            [ "$(jq -r .sha256 latest.json)" = "$(sha256sum "$name" | cut -d' ' -f1)" ] || { echo "::error::latest.json sha256 does not match $name"; exit 1; }
+            echo "latest.json matches $name"
+          fi
+
+          # A full (non-prerelease) release must be what /releases/latest points to.
+          if [ "$(jq -r .isPrerelease release.json)" = "false" ]; then
+            final=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$base/latest")
+            [ "$final" = "$base/tag/$TAG" ] || { echo "::error::/releases/latest goes to $final"; exit 1; }
+            if [ -f latest.json ]; then
+              curl -fsSL -o latest-live.json "$base/latest/download/latest.json"
+              cmp latest.json latest-live.json
+            fi
+            echo "/releases/latest points to $TAG"
+          else
+            echo "$TAG is a prerelease (superseded); skipping /releases/latest checks."
+          fi
+
+          echo "Release $TAG verified."

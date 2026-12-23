@@ -1,0 +1,110 @@
+LOD Character Studio v0.4.0-beta with Interactive Academy v27
+(formerly HD Pose Studio)
+
+INSTALL
+  1. Unzip into a new, writable folder with a plain (ASCII) path. Do not unzip
+     over an older Studio, into Program Files, or into a game folder.
+  2. Extract the Studio Starter Assets ZIP into the folder that contains
+     "LOD Character Studio.exe", so that the library folder sits beside it.
+  3. Run "Launch Studio.cmd" and enter your extracted game files folder (the one
+     that contains SCUS_944.91). Importing a character, original animations and
+     packaging need it. "LOD Character Studio.exe", or an empty answer, opens Studio
+     for offline editing only.
+
+If Studio opens a "setup" window instead, the Starter Assets are not in place yet:
+do step 2, then choose Check again.
+
+Java is bundled. The app is not signed, so Windows SmartScreen may warn you:
+choose "More info", then "Run anyway", only for a download whose SHA-256 matches
+the one on the release page.
+
+NO EXTRACTED GAME FILES YET?
+  Studio cannot extract discs. The companion's Setup can: choose "2 for four BIN
+  images" and give it your four original NTSC-U discs and a new folder. Then give
+  Studio the "files" folder inside that new folder.
+docs\RELEASE_NOTES.md lists what was and was not checked in this beta.
+
+CHARACTERS
+  All nine playable characters can be imported, calibrated, corrected, packaged
+  and activated for BATTLE. Each can also get your own model outside battle
+  (field); weapons and wings stay the game's own. Albert the prisoner, the King
+  and cloaked Lloyd are not covered. Field replacement of the characters other
+  than Dart is new and has had little testing in the game. The import window
+  lists what a model needs.
+
+BOW CHARACTERS (SHANA AND MIRANDA)
+  The model's skeleton must have joints named LeftForeArm, LeftHand and
+  RightHand. Studio tells you at the target step if one is missing, and will not
+  activate such a package.
+  Finger joints are optional. If a bow hand finger joint is missing, that hand
+  stays open. "Keep the bow hand open" in the Package tab changes this either
+  way; restart Play HD afterwards, and check the hands in game.
+  Models without every finger joint, and the open-hand setting, need a v0.3.3
+  or newer game runtime; older runtimes draw the built-in model.
+
+PLAYING YOUR CHANGES
+  The game that uses your packages and corrections is a separate download, the
+  v0.4.0 companion runtime. Its README explains setup. Older companions cannot
+  play everything this Studio builds.
+  Studio finds the v0.4.0 companion in its default folder, a running companion
+  game, or a "LOD HD Studio Companion" folder beside the default one. Otherwise
+  choose its folder, or its "state" folder, in the Package tab. Studio remembers
+  your choice.
+  File > Character Replacements lists every character twice, "In battle" and
+  "Outside battle". "Use this" picks your imported model, "Use built-in" goes
+  back to the game's own, and one button restores all built-in models.
+  If you installed the companion elsewhere, also choose File > Set Game
+  Corrections Folder and select the "corrections" folder inside that "state"
+  folder (create it if needed).
+
+HD USES THE CURRENT PLAYER, v0.1.6-beta
+  HD characters in the companion come from an installed LOD HD Player
+  v0.1.6-beta. If you have v0.1.5-beta, run its Update.cmd. Otherwise:
+    https://github.com/daemon2007/LOD-HD-Player/releases/tag/v0.1.6-beta
+  By default it installs to %LOCALAPPDATA%\LOD HD Player, and the
+  companion's Setup offers it. You do not need an older Player.
+
+LIVE GAME
+  Start "Live Game.cmd" in the companion, then open Studio's Live Game tab and
+  choose Connect. Studio finds one running game by itself. With several games
+  running it asks you to pick one. The "Session file (optional)" box (View:
+  Advanced, "Live Game diagnostics") still works as a manual fallback:
+    %LOCALAPPDATA%\LOD HD Studio Companion 0.4.0\state\.launch\live-session.json
+
+WHERE THINGS GO
+  academy\index.html     The manual. Works offline. F1 opens the matching lesson.
+  docs\                  Release notes and a short fallback page.
+  library\               Character rigs, weapons, clips and imported characters.
+  state\                 Poses, projects, preferences and logs.
+
+New saves go to state\poses\<character> and exports to
+HD Pose Studio\corrections\<character>. Work saved earlier stays where it is.
+
+Studio keeps its own data inside this folder. Files you save or export
+somewhere else, and packages you activate in a game's state folder, stay there.
+
+UPDATE FROM v0.3.3-beta OR OLDER
+  Studio does not update itself; there is no Update.cmd for Studio.
+  1. Close both Studio versions and the game.
+  2. Unzip v0.4.0 into a new folder and extract the Starter Assets into it.
+  3. From the old Studio folder, copy "state" and "library\pose-studio\outputs"
+     (if present) into the same places in the new folder. Copy, do not move.
+  4. Install the v0.4.0 companion. Its Setup copies your saves, packages and
+     corrections from the old companion.
+  5. Copied settings still point to the old folders: choose the new "state"
+     folder in the Package tab and in File > Set Game Corrections Folder.
+  Characters imported earlier keep the old calibration. Recalibrate or import
+  them again to get the fixes. Weight repairs made by hand are not carried over
+  to a new import of the same model.
+  If Studio says a calibration is out of date, read the warning before agreeing
+  to recalibrate. The old calibration is kept, but corrections made for it do
+  not apply to the new one.
+  Keep the old folders until the new ones open your projects.
+
+REMOVE
+  1. If you activated a replacement in a game, open the Package tab and choose
+     "Disable Replacement (Roll Back)" first.
+  2. Close Studio.
+  3. Copy out any projects or exports you want to keep.
+  4. Delete the Studio folder. No registry entries, services or shortcuts are
+     created by Studio.

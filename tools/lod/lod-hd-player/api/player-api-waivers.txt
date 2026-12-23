@@ -1,0 +1,3 @@
+# Intentional public API breaks of upstream Severed Chains classes in the Player JAR.
+# One line per removed or changed baseline entry: "<exact line from player-api-baseline.txt> # reason".
+# A waiver makes the break visible in review; it does not make old mods link. Prefer keeping the old member.

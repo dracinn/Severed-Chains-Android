@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "format": "hd-pose-studio",
+  "character": "lavitz112",
+  "source_sha256": "0cb486f3878d5bc9d2fb3e82912b5728d2a9ca97f2c70162afe49e38a5710044",
+  "convention": "Per joint [x, y, z] degrees in the joint\u0027s bone frame (Y along the bone), Q \u003d Rx*Ry*Rz; absolute rotation \u003d parent * B * Q * B^T about the joint pivot. Joints not listed are at rest.",
+  "joints": {
+    "Hips": [
+      5.56,
+      -39.42,
+      -2.0
+    ],
+    "LeftUpLeg": [
+      -35.86,
+      -0.81,
+      -7.06
+    ],
+    "LeftLeg": [
+      41.31,
+      6.58,
+      9.59
+    ],
+    "LeftFoot": [
+      -3.84,
+      -8.78,
+      -14.11
+    ],
+    "RightUpLeg": [
+      -5.62,
+      13.52,
+      10.64
+    ],
+    "RightLeg": [
+      23.77,
+      -3.76,
+      -8.07
+    ],
+    "RightFoot": [
+      -7.34,
+      13.02,
+      2.23
+    ],
+    "Spine": [
+      14.44,
+      25.26,
+      -1.32
+    ],
+    "LeftShoulder": [
+      -2.0,
+      0.0,
+      0.0
+    ],
+    "LeftArm": [
+      -57.28,
+      -31.68,
+      45.0
+    ],
+    "LeftForeArm": [
+      -18.6,
+      0.2,
+      8.0
+    ],
+    "LeftHand": [
+      14.24,
+      -54.72,
+      -30.0
+    ],
+    "LeftHandIndex1": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandIndex2": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandIndex3": [
+      0.0,
+      0.0,
+      27.0
+    ],
+    "LeftHandMiddle1": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandMiddle2": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandMiddle3": [
+      0.0,
+      0.0,
+      22.0
+    ],
+    "LeftHandPinky1": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandPinky2": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandRing1": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandRing2": [
+      0.0,
+      0.0,
+      30.0
+    ],
+    "LeftHandRing3": [
+      0.0,
+      0.0,
+      28.0
+    ],
+    "Neck": [
+      -4.22,
+      13.19,
+      -1.05
+    ],
+    "RightArm": [
+      4.78,
+      -6.4,
+      -2.5
+    ],
+    "RightForeArm": [
+      -91.04,
+      -51.0,
+      8.0
+    ],
+    "RightHand": [
+      32.5,
+      15.9,
+      30.0
+    ],
+    "RightHandIndex1": [
+      5.79,
+      -4.02,
+      -14.0
+    ],
+    "RightHandIndex2": [
+      2.61,
+      -20.01,
+      -28.0
+    ],
+    "RightHandIndex3": [
+      5.43,
+      -13.17,
+      -57.82
+    ],
+    "RightHandIndex4": [
+      -9.0,
+      -25.47,
+      -140.86
+    ],
+    "RightHandMiddle1": [
+      -3.88,
+      -12.03,
+      -4.0
+    ],
+    "RightHandMiddle2": [
+      -1.07,
+      -20.72,
+      -18.0
+    ],
+    "RightHandMiddle3": [
+      3.12,
+      -14.3,
+      -57.96
+    ],
+    "RightHandMiddle4": [
+      -1.4,
+      -6.0,
+      30.0
+    ],
+    "RightHandPinky1": [
+      -8.44,
+      -19.18,
+      -7.0
+    ],
+    "RightHandPinky2": [
+      1.07,
+      -25.81,
+      -30.0
+    ],
+    "RightHandPinky3": [
+      5.48,
+      -17.36,
+      -15.0
+    ],
+    "RightHandPinky4": [
+      -15.24,
+      -31.39,
+      -142.33
+    ],
+    "RightHandRing1": [
+      -10.84,
+      -17.97,
+      -68.91
+    ],
+    "RightHandRing2": [
+      3.83,
+      -21.81,
+      12.0
+    ],
+    "RightHandRing3": [
+      6.56,
+      -14.18,
+      -57.3
+    ],
+    "RightHandRing4": [
+      -8.83,
+      -28.31,
+      -140.8
+    ],
+    "RightHandThumb2": [
+      0.0,
+      0.0,
+      30.0
+    ]
+  },
+  "root_offset_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "ground": true,
+  "weapon": {
+    "euler": [
+      128.74,
+      43.77,
+      32.43
+    ],
+    "pos_m": [
+      -0.2036,
+      0.5787,
+      0.1667
+    ],
+    "visible": true
+  }
+}

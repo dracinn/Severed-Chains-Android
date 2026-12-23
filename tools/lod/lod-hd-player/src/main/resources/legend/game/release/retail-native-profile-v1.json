@@ -1,0 +1,211 @@
+{
+  "schema": "sc-hd-retail-native-profile-v1",
+  "engine_commit": "ac3ab5fb22c719fcee8fba3fb53c33297a88d7fd",
+  "extraction_version": "5",
+  "region": "NTSC-U",
+  "retail_volumes": [
+    "SCUS94491",
+    "SCUS94584",
+    "SCUS94585",
+    "SCUS94586"
+  ],
+  "required_tree": {
+    "sha256": "f6e96cca39fb97cea0ad7723a578b47a7cc0f392bb5ecf2b2aa7c5b493fb8489",
+    "files": 114307,
+    "bytes": 1491583198
+  },
+  "ogg_rule": "ogg-single-stream-mask-serial-crc-v1",
+  "ogg_paths": {
+    "XA/LODXA00.XA/1.opus": {
+      "sha256": "7871e10b8ca2dfb0a6916151122726b63d2a09fd37ab566106c097e5c0ecc152",
+      "pages": 19
+    },
+    "XA/LODXA00.XA/10.opus": {
+      "sha256": "649de7b6f8f32466c5b30e52b0e3d7a7d7a92b3f3eb6840d28c3c9fd3e653be9",
+      "pages": 16
+    },
+    "XA/LODXA00.XA/11.opus": {
+      "sha256": "764e41dce986ade5576795b0cc1749750aeee994927ffb5cce20c248524541c5",
+      "pages": 27
+    },
+    "XA/LODXA00.XA/12.opus": {
+      "sha256": "2b757ab80a065efa1b096a2e8b2547f17c64496fc55a94d5bb0e66e8eea1a1e0",
+      "pages": 27
+    },
+    "XA/LODXA00.XA/13.opus": {
+      "sha256": "deecf318382eeeb713ee12b1d38a3fc26d45f22b086a6524491d97c38343daf4",
+      "pages": 27
+    },
+    "XA/LODXA00.XA/14.opus": {
+      "sha256": "a46603805b414dc57d52c410ecfeb92274c531525658b956759014976eaac91b",
+      "pages": 30
+    },
+    "XA/LODXA00.XA/15.opus": {
+      "sha256": "579fbc17217312161c34e742e4c1a7bbdf6efa021a843c1f7c20ba7533408d42",
+      "pages": 24
+    },
+    "XA/LODXA00.XA/2.opus": {
+      "sha256": "5af7f8c59e16af92177ba4e42aa27715e95bd3b18bf69d7eab5fe8e7ff4845a9",
+      "pages": 14
+    },
+    "XA/LODXA00.XA/3.opus": {
+      "sha256": "eada2d4d0891a83df3267aeaace5378c31001d00b643725223a2252543274c26",
+      "pages": 24
+    },
+    "XA/LODXA00.XA/4.opus": {
+      "sha256": "c1e6a23cb7b66f9f48cf5de70ec1825cc87da05fe5ce657b3b5ecd759f1b361c",
+      "pages": 28
+    },
+    "XA/LODXA00.XA/5.opus": {
+      "sha256": "db88f5e4706d16b3aeeb360fa7cd841b3ad52433704378a24e3da875b3cc8478",
+      "pages": 25
+    },
+    "XA/LODXA00.XA/6.opus": {
+      "sha256": "c6e3652f7e24a981360ca5b9a79af338c21db926409ea0c557719286b902f5f8",
+      "pages": 28
+    },
+    "XA/LODXA00.XA/7.opus": {
+      "sha256": "4dfaeb55395dfea7719d5a12fb11e26a09032839e5faa7b29f3d5faadbc5dd0b",
+      "pages": 28
+    },
+    "XA/LODXA00.XA/8.opus": {
+      "sha256": "b830204d08cf6c7bbe0d6b9edbb18f8f8908e5b7c8830ea36ff486960d9d6b00",
+      "pages": 20
+    },
+    "XA/LODXA00.XA/9.opus": {
+      "sha256": "d31d0d5878b116b2f8992994bc5ac8a76d4684c4b09f6258d915eff1f25f04ed",
+      "pages": 24
+    },
+    "XA/LODXA01.XA/1.opus": {
+      "sha256": "76563f84f601927285c23dec9bb5c8a380f4daca0b544e640b0f27ca7998c37b",
+      "pages": 24
+    },
+    "XA/LODXA01.XA/10.opus": {
+      "sha256": "065bc1078f3ef5420b7e452e98ba02e5e09437960a24faeb88b273a00debfe03",
+      "pages": 25
+    },
+    "XA/LODXA01.XA/11.opus": {
+      "sha256": "987cf90db27ace04be3aaa4553f2dc708ae7019b6ad68b3c170eb314e76cc34e",
+      "pages": 37
+    },
+    "XA/LODXA01.XA/12.opus": {
+      "sha256": "ef45b32c975ff768fed215eb62277f44290de45fbd92930f8c04865b842d0500",
+      "pages": 15
+    },
+    "XA/LODXA01.XA/13.opus": {
+      "sha256": "134a35894d261754908e7bc006e4a8338bed5407d13acc84764541658719ebf4",
+      "pages": 27
+    },
+    "XA/LODXA01.XA/14.opus": {
+      "sha256": "212a6965fe104e8c51b9ab9423f1464f1ad55773bfa97d3fc4813709d42ca872",
+      "pages": 37
+    },
+    "XA/LODXA01.XA/15.opus": {
+      "sha256": "8a07e0475c3d0b94984fe6db4bdb6e0bb6906ee9bbc531bf754291c8806c7140",
+      "pages": 27
+    },
+    "XA/LODXA01.XA/2.opus": {
+      "sha256": "5c249127b59528ff9163e798cedcca648d36e31bdbb425ce628ceb9909b21b5f",
+      "pages": 16
+    },
+    "XA/LODXA01.XA/3.opus": {
+      "sha256": "587aa9510c64ff48820dffa6e6111ce5bf9a19a0e9cd97e3fdf0eb380b089852",
+      "pages": 22
+    },
+    "XA/LODXA01.XA/4.opus": {
+      "sha256": "e1b6ca0fde74c4d4b1210685c02fdc449f69749336a50a036ee58978fd422f32",
+      "pages": 37
+    },
+    "XA/LODXA01.XA/5.opus": {
+      "sha256": "68db73708e2088c0fd8be8bbffe1c04a1218bdf2afebd9e899236d515695325d",
+      "pages": 31
+    },
+    "XA/LODXA01.XA/6.opus": {
+      "sha256": "f9579392b83c3d9cfca0c6d74a7608b0edfaf4b2f046a49c3e5401be23d20e28",
+      "pages": 31
+    },
+    "XA/LODXA01.XA/7.opus": {
+      "sha256": "76b6af4182bd6f1618be382e7c115d998dfff172375882e4c0df5118fc9dba2e",
+      "pages": 25
+    },
+    "XA/LODXA01.XA/8.opus": {
+      "sha256": "748993b48a8399d9594e93149807f4af8e902fde97f0fc5910051bd2fc14dcff",
+      "pages": 24
+    },
+    "XA/LODXA01.XA/9.opus": {
+      "sha256": "22dac7ffa08657639e02f6450c6adaf4ed29e758472d67391d6ffb3eed3224a7",
+      "pages": 30
+    },
+    "XA/LODXA02.XA/1.opus": {
+      "sha256": "2801e29896634b799ae5adfb7e32b99ff49c538f4cbdd3e4e87e0952f825269a",
+      "pages": 38
+    },
+    "XA/LODXA02.XA/10.opus": {
+      "sha256": "19b85fa07a8f3273630a7dd09de9b1a4b12117fac1a96f50d2cda1cbbb5a7a89",
+      "pages": 21
+    },
+    "XA/LODXA02.XA/11.opus": {
+      "sha256": "6b554813f710fd24a37f55f61895535be40d3d19abc39d9220af10e82bbfd745",
+      "pages": 28
+    },
+    "XA/LODXA02.XA/2.opus": {
+      "sha256": "3df393c4f61a78c95b203cd53083abf98ca03a6d05f428288c2271d1d9faf262",
+      "pages": 32
+    },
+    "XA/LODXA02.XA/3.opus": {
+      "sha256": "41ed6de3592b5a16c29249e2aee0f68d5da94e0cdb63f0932f6c4c54ffc3a7bc",
+      "pages": 32
+    },
+    "XA/LODXA02.XA/4.opus": {
+      "sha256": "62b7bfd639998344944d4f4235898e36e8287b32503cee582f014c55d5556537",
+      "pages": 37
+    },
+    "XA/LODXA02.XA/5.opus": {
+      "sha256": "6bd960dfeb7ce199ea29373529609e9ab48024014fb80299c15c30c54e13926d",
+      "pages": 32
+    },
+    "XA/LODXA02.XA/6.opus": {
+      "sha256": "1c956cdfa61c0430a6d73991a87fa6f031ab5442ccafc392ec1bfdcf57595760",
+      "pages": 39
+    },
+    "XA/LODXA02.XA/7.opus": {
+      "sha256": "5fd012fa4135f7d7815163585d7ddffc50ed3e501db15faa9c1a5c092193a929",
+      "pages": 39
+    },
+    "XA/LODXA02.XA/9.opus": {
+      "sha256": "112063d4f9bf361fa825c42a418252997169c1d7e6d69d0a3d3f15b6dcd2d71c",
+      "pages": 23
+    },
+    "XA/LODXA03.XA/1.opus": {
+      "sha256": "6e61c33359d47fdb8bf17d97c7ea29ed99f1bb3499b3c8ed3aadd67add408105",
+      "pages": 356
+    }
+  },
+  "excluded_reference_archives": [
+    "characters/dart/models/combat.zip",
+    "characters/dart/textures/combat.zip"
+  ],
+  "exact_native_model": {
+    "characters/dart/models/combat/32": "c8b7ebc75104ccc9fe00f38f51a044b90bdf45fff33d41980f520a41754e30be"
+  },
+  "dart_payload_identity_map_sha256": "595dd481d1c411552cf56d89903eba03033481dbff415f371c5fa55446571c28",
+  "raw_witnesses": {
+    "retail": {
+      "profile": "2b11037fab231de513435d4e5bcc64841dd6c08bbe64baf76248f115dbf76123",
+      "files": 114307,
+      "bytes": 1491583198,
+      "extraction_version": "5"
+    },
+    "development": {
+      "profile": "909033fe29d5e14b47ce1a920678127d1abe850d04cf08412f45831c2056bf85",
+      "files": 114309,
+      "bytes": 1491620001,
+      "extraction_version": "5"
+    }
+  },
+  "patch_witness": {
+    "exact_targets": 353,
+    "exact_backups": 352,
+    "exact_patch_cache_inputs": 369
+  }
+}

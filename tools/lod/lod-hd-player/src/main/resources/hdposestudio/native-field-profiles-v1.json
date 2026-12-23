@@ -1,0 +1,748 @@
+{
+  "format": "hd-pose-studio-native-field-profiles",
+  "version": 1,
+  "scope": "Qualified retail identity and animation bank layout only",
+  "profiles": [
+    {
+      "id": "dart-native",
+      "display_name": "Dart (Field)",
+      "char_id": 0,
+      "character": "dart",
+      "domain": "field",
+      "archive": "SECT/DRGN21.BIN/725",
+      "model_member": 0,
+      "texture_member": "SECT/DRGN21.BIN/725/textures/0",
+      "native_sha256": "0e4d55fa11640f416ff5d5ec339ce906bd0d67613f887d902f7dac86945d7cf8",
+      "native_fingerprint": "bea92e3789fb72133ef08cb0408aab9b258e25e62fc9663589e88b646395a1e8",
+      "native_parts": 15,
+      "first_animation_member": 1,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "LeftForeArm": 0,
+        "RightForeArm": 1,
+        "Spine1": 2,
+        "LeftFoot": 3,
+        "RightFoot": 4,
+        "LeftHand": 5,
+        "RightHand": 6,
+        "Neck": 7,
+        "Hips": 8,
+        "LeftLeg": 9,
+        "RightLeg": 10,
+        "LeftArm": 11,
+        "RightArm": 12,
+        "LeftUpLeg": 13,
+        "RightUpLeg": 14
+      },
+      "hips_part": 8,
+      "hand_parts": {
+        "left": 5,
+        "right": 6
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "FieldPartyRigSkin + SECT/DRGN21.BIN/725/0 revalidation"
+      },
+      "non_driver_parts": [],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "dart-sword",
+      "form_of": "dart-native",
+      "display_name": "Dart (Field, sword-equipped)",
+      "archive": "SECT/DRGN21.BIN/725",
+      "model_member": 66,
+      "native_sha256": "bc8f23c5162ac5c0980a0ad732fbf2e7c1d51387c07f4d7b264973207c8a3c98",
+      "native_fingerprint": "d09f951783ab87af941e4cac0568e707c5f7fc4ffbb120c0167378cee77ce209",
+      "native_parts": 15,
+      "first_animation_member": 67,
+      "animation_slots": 32,
+      "native_sword": {
+        "part": 6,
+        "shares_geometry_with": "right hand",
+        "face_indices": [
+          6,
+          7,
+          8,
+          9,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    },
+    {
+      "id": "lavitz-field",
+      "display_name": "Lavitz (Field)",
+      "char_id": 1,
+      "character": "lavitz",
+      "domain": "field",
+      "archive": "SECT/DRGN21.BIN/26",
+      "model_member": 99,
+      "texture_member": "SECT/DRGN21.BIN/26/textures/3",
+      "native_sha256": "d92eecc24777812bba9ebe6d0a8a490e84a443bf532cabb8e19dc45371354ae3",
+      "native_fingerprint": "58d74be12418a1fffc235b638c1a645516c8f76dca21c62397a3cc7368b632df",
+      "native_parts": 15,
+      "first_animation_member": 100,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 8,
+        "LeftUpLeg": 13,
+        "LeftLeg": 9,
+        "LeftFoot": 3,
+        "RightUpLeg": 14,
+        "RightLeg": 10,
+        "RightFoot": 4,
+        "Spine1": 2,
+        "LeftArm": 11,
+        "LeftForeArm": 0,
+        "LeftHand": 5,
+        "Neck": 7,
+        "RightArm": 12,
+        "RightForeArm": 1,
+        "RightHand": 6
+      },
+      "hips_part": 8,
+      "hand_parts": {
+        "left": 5,
+        "right": 6
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Lavitz/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "shana-field",
+      "display_name": "Shana (Field)",
+      "char_id": 2,
+      "character": "shana",
+      "domain": "field",
+      "archive": "SECT/DRGN21.BIN/26",
+      "model_member": 66,
+      "texture_member": "SECT/DRGN21.BIN/26/textures/2",
+      "native_sha256": "e77237eb9df8d8027c38c7dcd04381d589da88561119223edadaf9d9d88ea5b5",
+      "native_fingerprint": "0ec1f0c4245daf057671b4e1e330f2773c2bfbb6c2a05ea62938dbb21864e39e",
+      "native_parts": 15,
+      "first_animation_member": 67,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 8,
+        "LeftUpLeg": 13,
+        "LeftLeg": 9,
+        "LeftFoot": 3,
+        "RightUpLeg": 14,
+        "RightLeg": 10,
+        "RightFoot": 4,
+        "Spine1": 2,
+        "LeftArm": 11,
+        "LeftForeArm": 0,
+        "LeftHand": 5,
+        "Neck": 7,
+        "RightArm": 12,
+        "RightForeArm": 1,
+        "RightHand": 6
+      },
+      "hips_part": 8,
+      "hand_parts": {
+        "left": 5,
+        "right": 6
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Shana/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "rose-field",
+      "display_name": "Rose (Field)",
+      "char_id": 3,
+      "character": "rose",
+      "domain": "field",
+      "archive": "SECT/DRGN23.BIN/398",
+      "model_member": 99,
+      "texture_member": "SECT/DRGN23.BIN/398/textures/3",
+      "native_sha256": "70a79c1ec042f7f735f05e375bc10c89251596ebd364ebcaabb8fd4ec4880818",
+      "native_fingerprint": "1ff954b4261d18d43282a2b13d6d6b059c8533cecad72da33dc05256d9da6c72",
+      "native_parts": 17,
+      "first_animation_member": 100,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 10,
+        "LeftUpLeg": 15,
+        "LeftLeg": 11,
+        "LeftFoot": 3,
+        "RightUpLeg": 16,
+        "RightLeg": 12,
+        "RightFoot": 4,
+        "Spine1": 2,
+        "LeftArm": 13,
+        "LeftForeArm": 0,
+        "LeftHand": 7,
+        "Neck": 9,
+        "RightArm": 14,
+        "RightForeArm": 1,
+        "RightHand": 8
+      },
+      "hips_part": 10,
+      "hand_parts": {
+        "left": 7,
+        "right": 8
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Rose/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [
+        {
+          "part": 5,
+          "kind": "static"
+        },
+        {
+          "part": 6,
+          "kind": "static"
+        }
+      ],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "id": "haschel-field",
+      "display_name": "Haschel (Field)",
+      "char_id": 4,
+      "character": "haschel",
+      "domain": "field",
+      "archive": "SECT/DRGN21.BIN/38",
+      "model_member": 66,
+      "texture_member": "SECT/DRGN21.BIN/38/textures/2",
+      "native_sha256": "311b906868d0c2beb7183ddce1f6e1debd165b7e22845f79814a0ef3e9c15cea",
+      "native_fingerprint": "0c5de1ca047c3f470aae30962426cdc1868b28a89e1454eb896cec6ce9c73dd5",
+      "native_parts": 15,
+      "first_animation_member": 67,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 8,
+        "LeftUpLeg": 13,
+        "LeftLeg": 9,
+        "LeftFoot": 3,
+        "RightUpLeg": 14,
+        "RightLeg": 10,
+        "RightFoot": 4,
+        "Spine1": 2,
+        "LeftArm": 11,
+        "LeftForeArm": 0,
+        "LeftHand": 5,
+        "Neck": 7,
+        "RightArm": 12,
+        "RightForeArm": 1,
+        "RightHand": 6
+      },
+      "hips_part": 8,
+      "hand_parts": {
+        "left": 5,
+        "right": 6
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Haschel/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "albert-field",
+      "display_name": "Albert (Field)",
+      "char_id": 5,
+      "character": "albert",
+      "domain": "field",
+      "archive": "SECT/DRGN21.BIN/329",
+      "model_member": 165,
+      "texture_member": "SECT/DRGN21.BIN/329/textures/5",
+      "native_sha256": "e3f8c3eb0fe485b94bff2e7c06f628a1202fbcd51aa34610a631d4bd8014a3c5",
+      "native_fingerprint": "1ed3b4ec57ba0cd5ad6e16f6fb4e9e3fa8aa5525283bcbb9aa2085628d01116e",
+      "native_parts": 22,
+      "first_animation_member": 166,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 8,
+        "LeftUpLeg": 20,
+        "LeftLeg": 13,
+        "LeftFoot": 3,
+        "RightUpLeg": 21,
+        "RightLeg": 14,
+        "RightFoot": 4,
+        "Spine1": 2,
+        "LeftArm": 15,
+        "LeftForeArm": 0,
+        "LeftHand": 5,
+        "Neck": 7,
+        "RightArm": 16,
+        "RightForeArm": 1,
+        "RightHand": 6
+      },
+      "hips_part": 8,
+      "hand_parts": {
+        "left": 5,
+        "right": 6
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Albert329/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [
+        {
+          "part": 9,
+          "kind": "static"
+        },
+        {
+          "part": 10,
+          "kind": "static"
+        },
+        {
+          "part": 11,
+          "kind": "static"
+        },
+        {
+          "part": 12,
+          "kind": "static"
+        },
+        {
+          "part": 17,
+          "kind": "static"
+        },
+        {
+          "part": 18,
+          "kind": "static"
+        },
+        {
+          "part": 19,
+          "kind": "static"
+        }
+      ],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "id": "meru-field",
+      "display_name": "Meru (Field)",
+      "char_id": 6,
+      "character": "meru",
+      "domain": "field",
+      "archive": "SECT/DRGN23.BIN/398",
+      "model_member": 66,
+      "texture_member": "SECT/DRGN23.BIN/398/textures/2",
+      "native_sha256": "491286a9afe49f0de73467a567e3b14c480ace34d9dfa4d8eca55facf9eb280a",
+      "native_fingerprint": "a5de3b78f8c6037f603c8c23c94f74416e9b4d106845df6069c4003f963984b9",
+      "native_parts": 27,
+      "first_animation_member": 67,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 26,
+        "LeftUpLeg": 20,
+        "LeftLeg": 12,
+        "LeftFoot": 2,
+        "RightUpLeg": 21,
+        "RightLeg": 13,
+        "RightFoot": 3,
+        "Spine1": 1,
+        "LeftArm": 24,
+        "LeftForeArm": 10,
+        "LeftHand": 4,
+        "Neck": 6,
+        "RightArm": 25,
+        "RightForeArm": 11,
+        "RightHand": 5
+      },
+      "hips_part": 26,
+      "hand_parts": {
+        "left": 4,
+        "right": 5
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Meru/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [
+        {
+          "part": 0,
+          "kind": "static"
+        },
+        {
+          "part": 7,
+          "kind": "static"
+        },
+        {
+          "part": 8,
+          "kind": "static"
+        },
+        {
+          "part": 9,
+          "kind": "static"
+        },
+        {
+          "part": 14,
+          "kind": "static"
+        },
+        {
+          "part": 15,
+          "kind": "static"
+        },
+        {
+          "part": 16,
+          "kind": "static"
+        },
+        {
+          "part": 17,
+          "kind": "static"
+        },
+        {
+          "part": 18,
+          "kind": "static"
+        },
+        {
+          "part": 19,
+          "kind": "static"
+        },
+        {
+          "part": 22,
+          "kind": "static"
+        },
+        {
+          "part": 23,
+          "kind": "static"
+        }
+      ],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    {
+      "id": "kongol-field",
+      "display_name": "Kongol (Field)",
+      "char_id": 7,
+      "character": "kongol",
+      "domain": "field",
+      "archive": "SECT/DRGN23.BIN/398",
+      "model_member": 198,
+      "texture_member": "SECT/DRGN23.BIN/398/textures/6",
+      "native_sha256": "12f102a7a57999768603a98dbcb69997de1636f0ecbcfa701ce4d3e24d559623",
+      "native_fingerprint": "53c24e353e22018a5ad0dca9d9a2a1fc6d2cb03306fdb14acf59dd551e8c6472",
+      "native_parts": 17,
+      "first_animation_member": 199,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 8,
+        "LeftUpLeg": 15,
+        "LeftLeg": 9,
+        "LeftFoot": 3,
+        "RightUpLeg": 16,
+        "RightLeg": 10,
+        "RightFoot": 4,
+        "Spine1": 2,
+        "LeftArm": 13,
+        "LeftForeArm": 0,
+        "LeftHand": 5,
+        "Neck": 7,
+        "RightArm": 14,
+        "RightForeArm": 1,
+        "RightHand": 6
+      },
+      "hips_part": 8,
+      "hand_parts": {
+        "left": 5,
+        "right": 6
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Kongol/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [
+        {
+          "part": 11,
+          "kind": "static"
+        },
+        {
+          "part": 12,
+          "kind": "static"
+        }
+      ],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "id": "miranda-field",
+      "display_name": "Miranda (Field)",
+      "char_id": 8,
+      "character": "miranda",
+      "domain": "field",
+      "archive": "SECT/DRGN23.BIN/398",
+      "model_member": 33,
+      "texture_member": "SECT/DRGN23.BIN/398/textures/1",
+      "native_sha256": "337ef5a0f6bbd9ab011504f844241c160123b1cf562b8b8001fb2b1ee7691db5",
+      "native_fingerprint": "300f4bd097967134f0845103a919756e9e196261530e9ac0263eed667d6924a0",
+      "native_parts": 15,
+      "first_animation_member": 34,
+      "animation_slots": 32,
+      "axes_mode": "default",
+      "role_parts": {
+        "Hips": 8,
+        "LeftUpLeg": 13,
+        "LeftLeg": 9,
+        "LeftFoot": 3,
+        "RightUpLeg": 14,
+        "RightLeg": 10,
+        "RightFoot": 4,
+        "Spine1": 2,
+        "LeftArm": 11,
+        "LeftForeArm": 0,
+        "LeftHand": 5,
+        "Neck": 7,
+        "RightArm": 12,
+        "RightForeArm": 1,
+        "RightHand": 6
+      },
+      "hips_part": 8,
+      "hand_parts": {
+        "left": 5,
+        "right": 6
+      },
+      "left_right": {
+        "convention": "native_character_space",
+        "confirmed_by": "accepted AI_Models/Miranda/Field/Derivatives/runtime-rig-v3/bind.json"
+      },
+      "non_driver_parts": [],
+      "weapon": {
+        "family": "fists",
+        "parts": [],
+        "primary_hand": "right",
+        "capabilities": []
+      },
+      "height_parts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ]
+}
