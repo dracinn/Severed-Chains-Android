@@ -213,6 +213,9 @@ tasks.register('stageSharedSources', Sync) {
   // This fork's own in-tree mods (mods/; not vendored, fully redistributable)
   from '../own_mods/stardust_indicator/src/main/java'
   from '../own_mods/savepoint_heal/src/main/java'
+  // qmqz's Dragoon 4K texture readers (AGPL; Android-only — import
+  // android.graphics, so they must NOT be vendored into a desktop build).
+  from '../third_party/dragoon4k/src/main/java'
   // Raw staging only. patchStagedSources syncs this into shared-sources and
   // applies transforms there, so consumers never see the reverted raw state
   // (Sync would otherwise recopy over the patched files every build).
@@ -1378,6 +1381,10 @@ lod_core.config.debug_logging.help=Writes a verbose engine log (debug-<ts>.log) 
   // This fork's own in-tree mods (mods/; not vendored, fully redistributable)
   from '../own_mods/stardust_indicator/src/main/resources'
   from '../own_mods/savepoint_heal/src/main/resources'
+  // Dragoon 4K reader metadata: scene index tables, NPC/prop routes, lang
+  // ids, palettes. Its pregenerated META-INF/sc/annotation-index.txt is
+  // excluded at vendoring time — generateAnnotationIndex builds ours.
+  from '../third_party/dragoon4k/src/main/resources'
   // Main.main points log4j2.configurationFile at the relative "log4j2.xml";
   // it does not exist on device, so log4j falls back to a classpath lookup
   from('../log4j2.xml') {
