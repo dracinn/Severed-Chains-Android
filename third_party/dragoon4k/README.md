@@ -21,6 +21,11 @@ upstream repo ships the loader only as a release archive).
 - `src/main/resources/**` — scene `index.txt`, NPC/prop `routes.txt`,
   per-mod `lang/en.lang`, `palettes.bin`/`sky.bin` lookup data.
 
+`tools/make-android-4k.py` — POSIX port of upstream's `Make Android 4K.cmd`
+(same embedded 1816 inventory in `tools/inventory.csv`, same move/delete
+semantics + rollback). Run it on a fresh pack extraction to produce
+`Dragoon4K/` — no Windows or PowerShell needed.
+
 ## Runtime data (NOT vendored)
 
 The artwork itself is ~16 GB and lives on-device at
