@@ -476,37 +476,49 @@ Java_legend_game_android_GlNative_glBufferData(JNIEnv* env, jclass cls, jint t, 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glBufferDataF(JNIEnv* env, jclass cls, jint t, jint sz, jfloatArray d, jint dOff, jint u) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jfloat* d_c = (jfloat*)env->GetPrimitiveArrayCritical(d, NULL);
+  jfloat* d_c = env->GetFloatArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jfloat* d_e = d_c + dOff;
   g_fn.glBufferData(t, sz, d_e, u);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseFloatArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glBufferDataI(JNIEnv* env, jclass cls, jint t, jint sz, jintArray d, jint dOff, jint u) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glBufferData(t, sz, d_e, u);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glBufferDataS(JNIEnv* env, jclass cls, jint t, jint sz, jshortArray d, jint dOff, jint u) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jshort* d_c = (jshort*)env->GetPrimitiveArrayCritical(d, NULL);
+  jshort* d_c = env->GetShortArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jshort* d_e = d_c + dOff;
   g_fn.glBufferData(t, sz, d_e, u);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseShortArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glBufferDataB(JNIEnv* env, jclass cls, jint t, jint sz, jbyteArray d, jint dOff, jint u) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jbyte* d_c = (jbyte*)env->GetPrimitiveArrayCritical(d, NULL);
+  jbyte* d_c = env->GetByteArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jbyte* d_e = d_c + dOff;
   g_fn.glBufferData(t, sz, d_e, u);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseByteArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -518,19 +530,25 @@ Java_legend_game_android_GlNative_glBufferSubData(JNIEnv* env, jclass cls, jint 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glBufferSubDataF(JNIEnv* env, jclass cls, jint t, jint o, jint sz, jfloatArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jfloat* d_c = (jfloat*)env->GetPrimitiveArrayCritical(d, NULL);
+  jfloat* d_c = env->GetFloatArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jfloat* d_e = d_c + dOff;
   g_fn.glBufferSubData(t, o, sz, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseFloatArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glBufferSubDataI(JNIEnv* env, jclass cls, jint t, jint o, jint sz, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glBufferSubData(t, o, sz, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT jint JNICALL
@@ -575,19 +593,25 @@ Java_legend_game_android_GlNative_glDeleteBuffers(JNIEnv* env, jclass cls, jint 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glDeleteBuffersA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glDeleteBuffers(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glDeleteFramebuffersA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glDeleteFramebuffers(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -609,28 +633,37 @@ Java_legend_game_android_GlNative_glDeleteTextures(JNIEnv* env, jclass cls, jint
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glDeleteTexturesA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glDeleteTextures(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glDeleteVertexArraysA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glDeleteVertexArrays(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glDeleteRenderbuffersA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glDeleteRenderbuffers(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -719,10 +752,13 @@ Java_legend_game_android_GlNative_glGenBuffers(JNIEnv* env, jclass cls, jint n, 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGenBuffersA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGenBuffers(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -734,10 +770,13 @@ Java_legend_game_android_GlNative_glGenFramebuffers(JNIEnv* env, jclass cls, jin
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGenFramebuffersA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGenFramebuffers(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -749,10 +788,13 @@ Java_legend_game_android_GlNative_glGenTextures(JNIEnv* env, jclass cls, jint n,
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGenTexturesA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGenTextures(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -764,19 +806,25 @@ Java_legend_game_android_GlNative_glGenVertexArrays(JNIEnv* env, jclass cls, jin
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGenVertexArraysA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGenVertexArrays(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGenRenderbuffersA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGenRenderbuffers(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -804,37 +852,49 @@ Java_legend_game_android_GlNative_glGetIntegerv(JNIEnv* env, jclass cls, jint p,
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGetIntegervA(JNIEnv* env, jclass cls, jint p, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGetIntegerv(p, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGetProgramivA(JNIEnv* env, jclass cls, jint p, jint pn, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGetProgramiv(p, pn, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGetShaderivA(JNIEnv* env, jclass cls, jint s, jint pn, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGetShaderiv(s, pn, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glGetFramebufferAttachmentParameterivA(JNIEnv* env, jclass cls, jint t, jint a, jint pn, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glGetFramebufferAttachmentParameteriv(t, a, pn, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, 0);
+  env->ReleaseIntArrayElements(d, d_c, 0);
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -927,10 +987,13 @@ Java_legend_game_android_GlNative_glTexSubImage2D(JNIEnv* env, jclass cls, jint 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glTexSubImage2DI(JNIEnv* env, jclass cls, jint t, jint l, jint xo, jint yo, jint w, jint h, jint f, jint ty, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glTexSubImage2D(t, l, xo, yo, w, h, f, ty, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -1021,10 +1084,13 @@ Java_legend_game_android_GlNative_glViewport(JNIEnv* env, jclass cls, jint x, ji
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glDrawBuffersA(JNIEnv* env, jclass cls, jint n, jintArray d, jint dOff) {
   const jsize d_len = env->GetArrayLength(d) - dOff;
-  jint* d_c = (jint*)env->GetPrimitiveArrayCritical(d, NULL);
+  jint* d_c = env->GetIntArrayElements(d, NULL);
+  if(!d_c) {
+    return;
+  }
   jint* d_e = d_c + dOff;
   g_fn.glDrawBuffers(n, d_e);
-  env->ReleasePrimitiveArrayCritical(d, d_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(d, d_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -1073,22 +1139,32 @@ Java_legend_game_android_GlNative_glGetProgramBinary(JNIEnv* env, jclass cls, ji
   const jsize len_len = env->GetArrayLength(len) - lenOff;
   const jsize fmt_len = env->GetArrayLength(fmt) - fmtOff;
   void* d_p = d != NULL ? (void*)((char*)env->GetDirectBufferAddress(d) + dOff) : NULL;
-  jint* len_c = (jint*)env->GetPrimitiveArrayCritical(len, NULL);
+  jint* len_c = env->GetIntArrayElements(len, NULL);
+  if(!len_c) {
+    return;
+  }
   jint* len_e = len_c + lenOff;
-  jint* fmt_c = (jint*)env->GetPrimitiveArrayCritical(fmt, NULL);
+  jint* fmt_c = env->GetIntArrayElements(fmt, NULL);
+  if(!fmt_c) {
+    env->ReleaseIntArrayElements(len, len_c, 0);
+    return;
+  }
   jint* fmt_e = fmt_c + fmtOff;
   g_fn.glGetProgramBinary(p, sz, len_e, fmt_e, d_p);
-  env->ReleasePrimitiveArrayCritical(len, len_c, 0);
-  env->ReleasePrimitiveArrayCritical(fmt, fmt_c, 0);
+  env->ReleaseIntArrayElements(len, len_c, 0);
+  env->ReleaseIntArrayElements(fmt, fmt_c, 0);
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_legend_game_android_GlNative_glDebugMessageControl(JNIEnv* env, jclass cls, jint so, jint ty, jint sv, jintArray ids, jint idsOff, jboolean e) {
   const jsize ids_len = env->GetArrayLength(ids) - idsOff;
-  jint* ids_c = (jint*)env->GetPrimitiveArrayCritical(ids, NULL);
+  jint* ids_c = env->GetIntArrayElements(ids, NULL);
+  if(!ids_c) {
+    return;
+  }
   jint* ids_e = ids_c + idsOff;
   g_fn.glDebugMessageControl(so, ty, sv, ids_len, ids_e, e);
-  env->ReleasePrimitiveArrayCritical(ids, ids_c, JNI_ABORT);
+  env->ReleaseIntArrayElements(ids, ids_c, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL

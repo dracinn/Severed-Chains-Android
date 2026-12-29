@@ -178,6 +178,10 @@ public class AndroidPlatformManager extends PlatformManager {
       final InputDevice device = this.lastGamepad != -1 ? InputDevice.getDevice(this.lastGamepad) : null;
 
       this.detectedGamepadType = switch(device != null ? device.getVendorId() : 0) {
+        // In native mode the Thor reports the printed letters directly.
+        // SWITCH would swap A/B and X/Y a second time. (AYN vendor id per
+        // unmonk's Severed-Chains-DS fork.)
+        case 0x2020 -> InputGamepadType.STANDARD; // AYN Odin/Thor Controller
         case 0x054c -> InputGamepadType.PLAYSTATION; // Sony
         case 0x057e -> InputGamepadType.SWITCH; // Nintendo
         default -> InputGamepadType.STANDARD;

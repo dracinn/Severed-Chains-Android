@@ -159,9 +159,8 @@ def jni_sig(spec):
 
 
 def locals_for(spec):
-  # No JNI calls are allowed while a critical pin is held, so all
-  # GetArrayLength / GetDirectBufferAddress / GetStringUTFChars happen
-  # first, then all GetPrimitiveArrayCritical pins.
+  # GL can synchronously call Java through KHR_debug. Never hold a JNI
+  # critical pin across a driver call, even for small output arrays.
   out = []
   for code, name in spec:
     if code == "b":
@@ -171,22 +170,27 @@ def locals_for(spec):
       out.append(f"  const jsize {name}_len = env->GetStringUTFLength({name});")
     elif code in GET:
       out.append(f"  const jsize {name}_len = env->GetArrayLength({name}) - {name}Off;")
+  acquired = []
   for code, name in spec:
     if code in GET:
-      out.append(f"  {GET[code]}* {name}_c = ({GET[code]}*)env->GetPrimitiveArrayCritical({name}, NULL);")
+      kind = GET[code][1:].capitalize()
+      out.append(f"  {GET[code]}* {name}_c = env->Get{kind}ArrayElements({name}, NULL);")
+      out.append(f"  if(!{name}_c) {{")
+      out.extend("  " + line for line in releases_for(acquired))
+      out.append("    return;")
+      out.append("  }")
+      acquired.append((code, name))
       out.append(f"  {GET[code]}* {name}_e = {name}_c + {name}Off;")
   return out
 
 
 def releases_for(spec):
-  # Critical pins are released first (still inside the critical region no
-  # other JNI calls may run), then strings.
   out = []
   for code, name in spec:
-    if code == "Ai":
-      out.append(f"  env->ReleasePrimitiveArrayCritical({name}, {name}_c, 0);")
-    elif code in GET:
-      out.append(f"  env->ReleasePrimitiveArrayCritical({name}, {name}_c, JNI_ABORT);")
+    if code in GET:
+      kind = GET[code][1:].capitalize()
+      mode = "0" if code == "Ai" else "JNI_ABORT"
+      out.append(f"  env->Release{kind}ArrayElements({name}, {name}_c, {mode});")
   for code, name in spec:
     if code == "s":
       out.append(f"  env->ReleaseStringUTFChars({name}, {name}_str);")
@@ -589,8 +593,8 @@ Java_legend_game_android_GlNative_eglTerminate(JNIEnv* env, jclass cls) {{
 
   import pathlib
   root = pathlib.Path(__file__).resolve().parents[2]
-  (root / "android/src/main/java/legend/game/android/GlNative.java").write_text(java_out)
-  (root / "android/src/main/cpp/gl_jni.cpp").write_text(cpp_out)
+  (root / "android/src/main/java/legend/game/android/GlNative.java").write_text(java_out, encoding="utf-8")
+  (root / "android/src/main/cpp/gl_jni.cpp").write_text(cpp_out, encoding="utf-8")
   print(f"wrote GlNative.java ({len(java)} natives) + gl_jni.cpp")
 
 
