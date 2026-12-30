@@ -491,6 +491,7 @@ public class AndroidWindow extends Window {
     AndroidEnv.glBackendOk();
     legend.game.android.GlesCompat.glInitOk();
     this.events().onDraw();
+    legend.game.android.LiveParty.tick();
     legend.game.android.PerfLog.phase(swapNs, System.nanoTime() - swapStart - swapNs);
     this.manager.clearPressed();
   }

@@ -46,7 +46,15 @@ public final class AndroidEnv {
   /** The single game engine thread; survives Activity recreation. */
   private static boolean gameStarted;
 
-  private static android.app.Activity activity;
+  private static volatile android.app.Activity activity;
+
+  /** Flips the second-screen dashboard on/off from the config system —
+   *  runs on the UI thread via the live Activity. */
+  public static void setSecondScreen(final boolean enabled) {
+    if(activity instanceof final MainActivity main) {
+      main.runOnUiThread(() -> main.setSecondScreen(enabled));
+    }
+  }
 
   /** UI thread: remember the live Activity for orientation changes. */
   public static void setActivity(final android.app.Activity act) {

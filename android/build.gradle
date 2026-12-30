@@ -332,6 +332,64 @@ def sequencedLeftovers = ~/(?<!JdkCompat)\.\s*(getFirst|getLast|removeFirst|remo
 // get/put overloads, keyed by staged path. A literal that stops matching
 // (upstream edit) fails the build so it can't silently regress.
 def sharedLiteralTransforms = [
+  // -------------------------------------------------------------------
+  // Second-screen dashboard hooks (AYN Thor-class dual displays). Each
+  // fires only while a Presentation is attached — see PartyFeed.connected.
+  // -------------------------------------------------------------------
+  'lod/iconturnorder/ShowIconTurnOrderConfig.java': [
+    // Icon turn order on by default — the dashboard mirrors its resolved art.
+    'super (false, ConfigStorageLocation.CAMPAIGN, ConfigCategory.GAMEPLAY)':
+      'super (true, ConfigStorageLocation.CAMPAIGN, ConfigCategory.GAMEPLAY)',
+  ],
+  'legend/game/combat/ui/BattleHud.java': [
+    '  public void renderActionMenu() {':
+      '''  public void renderActionMenu() {
+    // Read the route at draw time so disconnects and settings changes apply mid-turn.
+    this.battleMenu_800c6c34.y_08 = (short)(legend.game.android.PartyFeed.hidingBattleHud() ? 216 : 172);
+    this.battleMenu_800c6c34.highlightY_2a = (short)(this.battleMenu_800c6c34.y_08 - 22);''',
+    // Hide the upper-screen bottom battle status bar once the lower dashboard is showing party stats.
+    'if(this.hudVisible) {':
+      'if(this.hudVisible && !legend.game.android.PartyFeed.hidingBattleHud()) {',
+  ],
+  'legend/turnorder/TurnOrderMod.java': [
+    // The original visibility/config guard still owns the forecast. Never repeat prediction.
+    '      final float xOffset = RENDERER.getWidescreenOrthoOffsetX();':
+      '''      if(legend.game.android.PartyFeed.connected()) {
+        legend.game.android.BuiltInTurnMirror.capture(this.sortedBents, turn -> isTargeted(battle, turn));
+        if(legend.game.android.PartyFeed.hideTextTurns()) return;
+      }
+      final float xOffset = RENDERER.getWidescreenOrthoOffsetX();''',
+  ],
+  'lod/iconturnorder/IconTurnOrder.java': [
+    // Capture the mod's resolved art and actual draw decisions, including all four targeting paths.
+    'private Texture turnOrderTexture;':
+      'private Texture turnOrderTexture;\n  private final legend.game.android.IconTurnMirror mirror = new legend.game.android.IconTurnMirror();',
+    'this.turnOrderTexture.data(0, 120 * index,':
+      'this.mirror.art(index, path);\n      this.turnOrderTexture.data(0, 120 * index,',
+    'this.turnOrderTransforms.transfer.set(':
+      'this.mirror.add(searchIndex, this.sortedBents.get(bentIndex));\n            this.turnOrderTransforms.transfer.set(',
+    'renderText("!",':
+      'this.mirror.forced();\n              if(this.mirror.drawPrimary()) renderText("!",',
+    // Guard only submissions. The mod still computes every turn and tests every target.
+    'RENDERER\n              .queueOrthoModel(this.turnOrderOverlay,':
+      'if(this.mirror.drawPrimary()) RENDERER\n              .queueOrthoModel(this.turnOrderOverlay,',
+    'RENDERER\n                      .queueOrthoModel(this.turnOrderOverlay,':
+      'if(this.mirror.drawPrimary()) RENDERER\n                      .queueOrthoModel(this.turnOrderOverlay,',
+    'RENDERER\n                      .queueOrthoModel(RENDERER.opaqueQuad,':
+      'if(this.mirror.drawPrimary()) RENDERER\n                      .queueOrthoModel(RENDERER.opaqueQuad,',
+    '.queueOrthoModel(RENDERER.opaqueQuad, this.selectedTurnOrderTransforms, QueuedModelStandard.class);':
+      '.queueOrthoModel(RENDERER.opaqueQuad, this.selectedTurnOrderTransforms, QueuedModelStandard.class);\n                    this.mirror.targeted();',
+    'this.drawTurnOrder();':
+      'this.mirror.begin();\n      this.drawTurnOrder();\n      this.mirror.finish();',
+  ],
+  'lod/stardustindicator/StardustTrackerScreen.java': [
+    'private static final int FLAG_BASE = 0x1c3;':
+      '''private static final int FLAG_BASE = 0x1c3;
+
+  public static String dashboardEntry(final int index) { return ENTRIES[index]; }
+  public static int dashboardCount() { return ENTRIES.length; }
+  public static boolean dashboardFound(final int index) { return gameState_800babc8.scriptFlags2_bc.get(FLAG_BASE + index); }''',
+  ],
   'legend/game/scripting/ScriptState.java': [
     // String.repeat is Java 11 — absent from ART before API 33.
     '''LOGGER.error("  %s", "~".repeat(split[i].length()));''':
@@ -440,6 +498,11 @@ def sharedLiteralTransforms = [
     'vsyncMode_8007a3b8 = Math.max(2, legend.game.android.FrameCap.minVsync());',
   ],
   'legend/game/submap/SMap.java': [
+    // Package-private collision geo for the second-screen dashboard's
+    // exploration minimap (see LiveParty).
+    'private final CollisionGeometry collisionGeometry_800cbe08 = new CollisionGeometry(this);':
+      '''private final CollisionGeometry collisionGeometry_800cbe08 = new CollisionGeometry(this);
+  public CollisionGeometry dashboardCollision() { return this.collisionGeometry_800cbe08; }''',
     'vsyncMode_8007a3b8 = 1;':
     'vsyncMode_8007a3b8 = Math.max(1, legend.game.android.FrameCap.minVsync());',
     // Loader swallows file failures into null results — a missing
@@ -811,10 +874,14 @@ import java.awt.image.BufferedImage;
     'private final Path dir = legend.game.android.AndroidEnv.savesPath();',
   ],
   'legend/game/modding/coremod/CoreMod.java': [
+    // Push the persisted second_screen config into the display controller
+    // once global configs load.
+    '  public static void registerConfig(final ConfigRegistryEvent event) {':
+      '  public static void syncSecondScreen(final legend.game.modding.events.config.ConfigLoadedEvent event) {\n    if(event.storageLocation == ConfigStorageLocation.GLOBAL && event.configCollection == legend.core.GameEngine.CONFIG) {\n      legend.game.android.AndroidEnv.setSecondScreen(event.configCollection.getConfig(SECOND_SCREEN_CONFIG.get()));\n    }\n  }\n\n  @EventListener\n  public static void registerConfig(final ConfigRegistryEvent event) {',
     // Options > Save location — Android-only storage picker, available in
     // both the title-menu and in-game Options screens.
     '  public static final RegistryDelegate<MonitorConfigEntry> MONITOR_CONFIG = CONFIG_REGISTRAR.register("monitor", MonitorConfigEntry::new);':
-      '  public static final RegistryDelegate<MonitorConfigEntry> MONITOR_CONFIG = CONFIG_REGISTRAR.register("monitor", MonitorConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.SaveLocationConfigEntry> SAVE_LOCATION_CONFIG = CONFIG_REGISTRAR.register("save_location", legend.game.android.SaveLocationConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.GameDataConfigEntry> GAME_DATA_LOCATION_CONFIG = CONFIG_REGISTRAR.register("game_data_location", legend.game.android.GameDataConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.DynamicResolutionConfigEntry> DYNAMIC_RESOLUTION_CONFIG = CONFIG_REGISTRAR.register("dynamic_resolution", legend.game.android.DynamicResolutionConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.RendererConfigEntry> RENDERER_BACKEND_CONFIG = CONFIG_REGISTRAR.register("renderer_backend", legend.game.android.RendererConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.FrameRateCapConfigEntry> FRAME_RATE_CAP_CONFIG = CONFIG_REGISTRAR.register("fps_cap", legend.game.android.FrameRateCapConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.DebugLogConfigEntry> DEBUG_LOGGING_CONFIG = CONFIG_REGISTRAR.register("debug_logging", legend.game.android.DebugLogConfigEntry::new);',
+      '  public static final RegistryDelegate<MonitorConfigEntry> MONITOR_CONFIG = CONFIG_REGISTRAR.register("monitor", MonitorConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.SecondScreenConfigEntry> SECOND_SCREEN_CONFIG = CONFIG_REGISTRAR.register("second_screen", legend.game.android.SecondScreenConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.SaveLocationConfigEntry> SAVE_LOCATION_CONFIG = CONFIG_REGISTRAR.register("save_location", legend.game.android.SaveLocationConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.GameDataConfigEntry> GAME_DATA_LOCATION_CONFIG = CONFIG_REGISTRAR.register("game_data_location", legend.game.android.GameDataConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.DynamicResolutionConfigEntry> DYNAMIC_RESOLUTION_CONFIG = CONFIG_REGISTRAR.register("dynamic_resolution", legend.game.android.DynamicResolutionConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.RendererConfigEntry> RENDERER_BACKEND_CONFIG = CONFIG_REGISTRAR.register("renderer_backend", legend.game.android.RendererConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.FrameRateCapConfigEntry> FRAME_RATE_CAP_CONFIG = CONFIG_REGISTRAR.register("fps_cap", legend.game.android.FrameRateCapConfigEntry::new);\n  public static final RegistryDelegate<legend.game.android.DebugLogConfigEntry> DEBUG_LOGGING_CONFIG = CONFIG_REGISTRAR.register("debug_logging", legend.game.android.DebugLogConfigEntry::new);',
   ],
   'legend/game/saves/ConfigPresetManager.java': [
     'Files.createDirectories(path.toAbsolutePath().getParent());':
@@ -1122,7 +1189,8 @@ tasks.register('patchStagedSources', Sync) {
         return
       }
 
-      final String rel = root.toPath().relativize(f.toPath()).toString()
+      // Transform keys use forward slashes on every host.
+      final String rel = root.toPath().relativize(f.toPath()).toString().replace(File.separatorChar, '/' as char)
       String text = f.getText('UTF-8')
       final String original = text
 
@@ -1401,6 +1469,8 @@ lod_core.config.game_data_location.INTERNAL=Internal app storage
 lod_core.config.game_data_location.SD_CARD=SD card
 lod_core.config.dynamic_resolution.label=Dynamic resolution
 lod_core.config.dynamic_resolution.help=Automatically lowers the internal render resolution when the GPU can't keep up, and raises it again when there's headroom. The Resolution setting is the maximum.
+lod_core.config.second_screen.label=Second screen
+lod_core.config.second_screen.help=Show live party stats on a secondary display. Turn off to release the display.
 lod_core.config.renderer_backend.label=Renderer backend
 lod_core.config.renderer_backend.help=Graphics backend. The system OpenGL ES driver is used by default; Vulkan routes GLES through ANGLE and may fix rendering glitches on some GPUs, but adds translation overhead. Applies on next launch.
 lod_core.config.renderer_backend.AUTO=Automatic
@@ -1444,6 +1514,9 @@ lod_core.config.debug_logging.help=Writes a verbose engine log (debug-<ts>.log) 
     }
     if(!lang.text.contains('lod_core.config.game_data_location.SD_CARD=')) {
       throw new GradleException('Game data location lang labels missing: upstream en.lang changed; update packageSharedClasses')
+    }
+    if(!lang.text.contains('lod_core.config.second_screen.label=')) {
+      throw new GradleException('Second screen label missing: upstream en.lang changed; update packageSharedClasses')
     }
     if(!lang.text.contains('lod_core.config.renderer_backend.VULKAN=')) {
       throw new GradleException('Renderer backend lang labels missing: upstream en.lang changed; update packageSharedClasses')

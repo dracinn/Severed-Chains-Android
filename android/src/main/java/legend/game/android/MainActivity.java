@@ -43,6 +43,7 @@ public final class MainActivity extends Activity {
   private SetupView setupView;
   private LauncherView launcherView;
   private boolean gameUi;
+  private SecondaryDisplayController secondScreen;
   private int mousePointerId = -1;
   private final int[] viewLoc = new int[2];
 
@@ -92,6 +93,8 @@ public final class MainActivity extends Activity {
       this.getWindow().setNavigationBarContrastEnforced(false);
     }
 
+    this.secondScreen = new SecondaryDisplayController(this);
+    DashboardPrefs.load(this);
     AndroidEnv.init(this);
     AndroidEnv.setActivity(this);
 
@@ -513,6 +516,24 @@ public final class MainActivity extends Activity {
     }
   }
 
+  /** Called on the UI thread via AndroidEnv.setSecondScreen — the config
+   *  toggle lives on the game thread. */
+  void setSecondScreen(final boolean enabled) {
+    this.secondScreen.setEnabled(enabled);
+  }
+
+  @Override
+  protected void onStart() {
+    super.onStart();
+    this.secondScreen.start();
+  }
+
+  @Override
+  protected void onStop() {
+    this.secondScreen.stop();
+    super.onStop();
+  }
+
   @Override
   protected void onPause() {
     super.onPause();
@@ -522,6 +543,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onResume() {
     super.onResume();
+    this.secondScreen.refresh();
     AL10.resumeAll();
   }
 
