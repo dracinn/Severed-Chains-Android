@@ -336,11 +336,6 @@ def sharedLiteralTransforms = [
   // Second-screen dashboard hooks (AYN Thor-class dual displays). Each
   // fires only while a Presentation is attached — see PartyFeed.connected.
   // -------------------------------------------------------------------
-  'lod/iconturnorder/ShowIconTurnOrderConfig.java': [
-    // Icon turn order on by default — the dashboard mirrors its resolved art.
-    'super (false, ConfigStorageLocation.CAMPAIGN, ConfigCategory.GAMEPLAY)':
-      'super (true, ConfigStorageLocation.CAMPAIGN, ConfigCategory.GAMEPLAY)',
-  ],
   'legend/game/combat/ui/BattleHud.java': [
     '  public void renderActionMenu() {':
       '''  public void renderActionMenu() {
@@ -361,6 +356,12 @@ def sharedLiteralTransforms = [
       final float xOffset = RENDERER.getWidescreenOrthoOffsetX();''',
   ],
   'lod/iconturnorder/IconTurnOrder.java': [
+    // The stored config is the single-screen opt-in. While a presentation
+    // display is attached the mod always renders so the dashboard can mirror
+    // its resolved art — drawPrimary() still suppresses the upper-screen copy
+    // when the turn strip routes to the lower panel.
+    'CONFIG.getConfig(SHOW_ICON_TURN_ORDER.get())':
+      '(CONFIG.getConfig(SHOW_ICON_TURN_ORDER.get()) || legend.game.android.PartyFeed.connected())',
     // Capture the mod's resolved art and actual draw decisions, including all four targeting paths.
     'private Texture turnOrderTexture;':
       'private Texture turnOrderTexture;\n  private final legend.game.android.IconTurnMirror mirror = new legend.game.android.IconTurnMirror();',
@@ -962,9 +963,30 @@ import java.awt.image.BufferedImage;
         legend.game.android.JdkCompat.sleepNanos(50_000_000L);
       }
     }''',
-    // The branding noslop is a wordmark (~2.9:1); a 16px square would squash it.
-    '    transforms.scaling(16.0f, 16.0f, 1.0f);\n    transforms.transfer.set(301.0f, 221.0f, 29.0f);':
-    '    transforms.scaling(46.0f, 16.0f, 1.0f);\n    transforms.transfer.set(271.0f, 221.0f, 29.0f);',
+    // The splash carries no badge — drop the no-slop texture and the
+    // made-by-humans line entirely (loading eye + status text only).
+    '  private static Texture noSlopTexture;':
+      '  // Android omits the splash badge field.',
+    '''    if(noSlopTexture != null) {
+      noSlopTexture.delete();
+      noSlopTexture = null;
+    }''': '    // Android omits the splash badge cleanup.',
+    '    noSlopTexture = Texture.png("No slop", Path.of("gfx", "textures", "noslop.png"));':
+      '    // Android omits the splash badge load.',
+    '''    transforms.scaling(16.0f, 16.0f, 1.0f);
+    transforms.transfer.set(301.0f, 221.0f, 29.0f);
+
+    RENDERER.queueOrthoModel(texturedObj, transforms, QueuedModelStandard.class)
+      .translucency(Translucency.HALF_B_PLUS_HALF_F)
+      .texture(noSlopTexture)
+      .useTextureAlpha()
+      .alpha(eyeFade)
+    ;
+
+    final String fuckAi = I18n.translate("unpacker.made_by_humans");
+    final float width = DEFAULT_FONT.textWidth(fuckAi) * FONT.getSize();
+    renderText(fuckAi, 298.0f - width / 2.0f, 224.0f, FONT, (model, shadow) -> model.alpha(eyeFade).translucency(Translucency.HALF_B_PLUS_HALF_F));''':
+      '    // Android omits the splash badge draw.',
   ],
   'legend/core/platform/PlatformManager.java': [
     // The ms-floored Thread.sleep here both truncates the nanos budget and
@@ -1755,24 +1777,11 @@ tasks.register('stageAssets', Copy) {
   from(rootProject.layout.buildDirectory.dir('generated-gfx')) {
     into 'gfx'
   }
-  // Android fork branding: upstream's "no slop" badge slot carries the
-  // Devin logo instead (see GameEngine for the widened quad).
-  from('branding/noslop.png') {
-    into 'gfx/textures'
-  }
   from(patchedShaders) {
     into 'gfx/shaders'
   }
   from('../lang') {
     into 'lang'
-    filesMatching('unpacker.en.lang') {
-      filter { line ->
-        if(line.startsWith('unpacker.made_by_humans=')) {
-          return 'unpacker.made_by_humans=Android port\\nbuilt with'
-        }
-        return line
-      }
-    }
   }
   // Unpacker patch data (replacements, scripts, libs) read via Path.of
   from('../patches') {
@@ -1798,11 +1807,9 @@ tasks.register('stageAssets', Copy) {
   }
   into layout.buildDirectory.dir('generated/assets')
   doLast {
+    // Copy retains the old badge file on incremental builds.
+    java.nio.file.Files.deleteIfExists(new File(destinationDir, 'gfx/textures/noslop.png').toPath())
     checkLog4jConfig(new File(destinationDir, 'log4j2.xml'))
-    final File lang = new File(destinationDir, 'lang/unpacker.en.lang')
-    if(!lang.text.contains('built with')) {
-      throw new GradleException('unpacker.en.lang no longer contains the made_by_humans key; update the staging transform')
-    }
   }
 }
 

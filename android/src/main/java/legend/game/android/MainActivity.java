@@ -44,6 +44,7 @@ public final class MainActivity extends Activity {
   private LauncherView launcherView;
   private boolean gameUi;
   private SecondaryDisplayController secondScreen;
+  private boolean touchControlsSuppressed;
   private int mousePointerId = -1;
   private final int[] viewLoc = new int[2];
 
@@ -308,6 +309,7 @@ public final class MainActivity extends Activity {
 
     this.surfaceView = new SurfaceView(this);
     this.touchControls = new TouchControlsView(this);
+    this.touchControls.setVisibility(this.touchControlsSuppressed ? android.view.View.GONE : android.view.View.VISIBLE);
     this.perfOverlay = new PerfOverlayView(this);
     // Virtual a11y nodes mirroring the engine-drawn text (menus/dialogue)
     GameInspector.attach(this.surfaceView, GameInspector::injectTap);
@@ -430,12 +432,14 @@ public final class MainActivity extends Activity {
     }
 
     // Events arrive in window coordinates but hit-testing and the mouse path
-    // both expect view-local space — translate for the portrait top margin
-    this.touchControls.getLocationInWindow(this.viewLoc);
+    // both expect view-local space — translate for the portrait top margin.
+    // The surface is the stable anchor: the controls view may be GONE while a
+    // second screen is attached, where getLocationInWindow can go stale.
+    this.surfaceView.getLocationInWindow(this.viewLoc);
     event.offsetLocation(-this.viewLoc[0], -this.viewLoc[1]);
 
     try {
-      if(this.touchControls.handleTouch(event)) {
+      if(!this.touchControlsSuppressed && this.touchControls.handleTouch(event)) {
         return true;
       }
 
@@ -520,6 +524,15 @@ public final class MainActivity extends Activity {
    *  toggle lives on the game thread. */
   void setSecondScreen(final boolean enabled) {
     this.secondScreen.setEnabled(enabled);
+  }
+
+  /** Dual-screen attach hides the overlay — the device has physical controls
+   *  and the lower panel takes over the second display. UI thread only. */
+  void setTouchControlsSuppressed(final boolean suppressed) {
+    this.touchControlsSuppressed = suppressed;
+    if(this.touchControls != null) {
+      this.touchControls.setVisibility(suppressed ? android.view.View.GONE : android.view.View.VISIBLE);
+    }
   }
 
   @Override

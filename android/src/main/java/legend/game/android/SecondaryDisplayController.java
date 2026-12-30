@@ -68,6 +68,9 @@ public final class SecondaryDisplayController implements DisplayManager.DisplayL
       this.panel.dismiss();
       this.panel = null;
       this.dashboard = null;
+      if(this.activity instanceof final MainActivity main) {
+        main.setTouchControlsSuppressed(false);
+      }
       Log.i(TAG, "Secondary display released");
     }
   }
@@ -135,6 +138,9 @@ public final class SecondaryDisplayController implements DisplayManager.DisplayL
       next.show();
       this.panel = next;
       this.dashboard = view;
+      if(this.activity instanceof final MainActivity main) {
+        main.setTouchControlsSuppressed(true);
+      }
       Log.i(TAG, "Connected display " + target.getDisplayId());
     } catch(final WindowManager.InvalidDisplayException | WindowManager.BadTokenException | SecurityException ex) {
       Log.w(TAG, "Secondary display unavailable", ex);
