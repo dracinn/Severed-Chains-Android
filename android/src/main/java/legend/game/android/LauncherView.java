@@ -54,7 +54,7 @@ import java.util.Locale;
  * into the ISOs dir; the engine's own unpacker still runs at boot), the
  * primary button adapts — "Choose disc images…" → "Continue anyway" →
  * "Start" — and "Setup options" opens a sheet with shared-storage access,
- * save location, game-data location and the compatibility-renderer switch.
+ * storage location and game-data location.
  */
 public final class LauncherView extends FrameLayout {
   private static final String TAG = "SC-Setup";
@@ -367,7 +367,7 @@ public final class LauncherView extends FrameLayout {
       this.primary.setOnClickListener(v -> this.launchPicker());
     } else {
       this.primary.setText(this.discsFound == 4 ? "Start" : "Continue anyway");
-      this.primary.setOnClickListener(v -> this.startWithNotice());
+      this.primary.setOnClickListener(v -> this.onLaunch.run());
     }
     this.refreshSetupLinks();
   }
@@ -464,33 +464,6 @@ public final class LauncherView extends FrameLayout {
         this.requestStorageAccess();
       })
       .setNegativeButton("Not now", (d, w) -> this.markShown(shown))
-      .show();
-  }
-
-  /**
-   * First Start press shows a one-time heads-up about the automatic GL
-   * fallback and the ANGLE workaround, so a crash at first boot isn't read
-   * as "the app is just broken" on unsupported GPUs.
-   */
-  private void startWithNotice() {
-    final File shown = new File(this.activity.getFilesDir(), "gl-notice-shown");
-    if(shown.isFile()) {
-      this.onLaunch.run();
-      return;
-    }
-
-    new AlertDialog.Builder(this.activity, android.R.style.Theme_Material_Dialog_Alert)
-      .setTitle("Graphics compatibility")
-      .setMessage("If the game closes itself while starting up, open it again — it " +
-        "automatically retries in a safer graphics mode.\n\nIf it still won't start, " +
-        "try the ANGLE graphics driver in Developer Options → Preferred graphics " +
-        "driver, and attach the logs from Documents/Severed Chains/logs when " +
-        "reporting problems.")
-      .setPositiveButton("Start", (d, w) -> {
-        this.markShown(shown);
-        this.onLaunch.run();
-      })
-      .setCancelable(false)
       .show();
   }
 
