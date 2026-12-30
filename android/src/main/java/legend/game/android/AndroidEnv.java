@@ -282,7 +282,6 @@ public final class AndroidEnv {
         legend.game.Main.main(new String[0]);
         // Main.main only returns on a clean engine shutdown — the title
         // screen's Quit closes the window which ends the platform run loop.
-        // The process keeps the dead Activity otherwise, so finish the task.
         quitToLauncher();
       } catch(final Throwable t) {
         Log.e("SC-Main", "Game engine crashed", t);
@@ -295,11 +294,20 @@ public final class AndroidEnv {
     return true;
   }
 
-  /** Game thread -> UI thread: engine exited cleanly, close the app. */
+  /** Game thread -> UI thread: engine exited cleanly, land back on the
+   *  launcher. The engine can't re-enter Main.main in this process (upstream
+   *  statics never reset), so hop through PhoenixActivity — it runs in the
+   *  `:phoenix` process, kills this one and relaunches MainActivity while
+   *  still foreground (a PendingIntent relaunch is BAL-blocked on modern
+   *  Android). */
   private static void quitToLauncher() {
     final android.app.Activity act = activity;
     if(act != null) {
-      act.runOnUiThread(act::finishAndRemoveTask);
+      act.runOnUiThread(() -> {
+        final android.content.Intent phoenix = new android.content.Intent(act, PhoenixActivity.class);
+        phoenix.putExtra(PhoenixActivity.EXTRA_MAIN_PID, android.os.Process.myPid());
+        act.startActivity(phoenix);
+      });
     }
   }
 

@@ -1190,6 +1190,10 @@ def duplicateLiteralTransformKeys = literalTransformKeys.findAll { key -> litera
 // doLast transform pass then re-applies idempotently.
 tasks.register('patchStagedSources', Sync) {
   dependsOn 'stageSharedSources'
+  // Version.java's FULL_VERSION transform bakes buildVersionName in — without
+  // this input the task stays up-to-date across tag bumps and the title
+  // screen keeps showing the previous release's version.
+  inputs.property('buildVersionName', buildVersionName)
   def unpatchedDir = layout.buildDirectory.dir('shared-sources-unpatched')
   def patchedDir = layout.buildDirectory.dir('shared-sources')
   from unpatchedDir

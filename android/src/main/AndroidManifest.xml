@@ -40,5 +40,15 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+    <!-- Process-restart trampoline for quit-to-launcher: runs in its own
+         process so it can kill the dead-engine main process and relaunch
+         MainActivity while still foreground (a PendingIntent relaunch is
+         BAL-blocked on modern Android). Never renders UI. -->
+    <activity
+        android:name="legend.game.android.PhoenixActivity"
+        android:process=":phoenix"
+        android:exported="false"
+        android:excludeFromRecents="true"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar" />
   </application>
 </manifest>
