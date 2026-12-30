@@ -595,13 +595,14 @@ public final class MainActivity extends Activity {
    *  same PartyFeed pipeline feeds it — PartyFeed.connected() goes true,
    *  so all dashboard semantics (turn routing, HUD hiding) apply. */
   private void updateFoldMode() {
-    // Book-style foldables only: in laptop posture the window is landscape
-    // and each half is a landscape region. Flip-style devices (which unfold
-    // to portrait) keep a portrait window in their half-opened flex posture,
-    // so this gate excludes them — as does a book foldable held like an
-    // open book, where the fold is vertical and the layout would straddle it.
+    // Book-style foldables only, laptop posture: the window must be landscape
+    // (each half is a landscape region) and the panel must be near-square —
+    // book folds are ~1.0-1.3:1 (Fold/Pixel Fold/Duo) while flip-style
+    // devices unfold to ~2.4:1 portrait. The aspect check additionally
+    // excludes a flip held sideways while half-opened (landscape window but
+    // a vertical fold the layout would straddle).
     final boolean landscape = this.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-    final boolean active = this.folded && landscape && this.secondScreenEnabled && this.gameUi;
+    final boolean active = this.folded && landscape && this.isBookFoldPanel() && this.secondScreenEnabled && this.gameUi;
     if(active && this.foldDashboard == null) {
       this.foldDashboard = new PartyDashboard(this);
       this.foldDashboard.addOnAttachStateChangeListener(new PartyFeed(this.foldDashboard));
@@ -614,6 +615,22 @@ public final class MainActivity extends Activity {
       this.touchControls.setFolded(active);
     }
     this.applySurfaceLayout();
+  }
+
+  /** Book-style panel check: the display in its natural (portrait) aspect
+   *  is near-square on book foldables, tall on flips. */
+  private boolean isBookFoldPanel() {
+    final android.view.Display display = this.getDisplay();
+    if(display == null) {
+      return false;
+    }
+    final android.graphics.Point p = new android.graphics.Point();
+    display.getRealSize(p);
+    // Normalize to the panel's natural portrait aspect — book foldables are
+    // near-square (~1.0-1.3:1), flips are tall (~2.4:1)
+    final int naturalW = Math.min(p.x, p.y);
+    final int naturalH = Math.max(p.x, p.y);
+    return (float)naturalH / naturalW < 1.6f;
   }
 
   /** Dual-screen attach hides the overlay — the device has physical controls
