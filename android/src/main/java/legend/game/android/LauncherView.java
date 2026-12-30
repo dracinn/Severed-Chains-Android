@@ -196,15 +196,15 @@ public final class LauncherView extends FrameLayout {
     this.addView(this.dim, new FrameLayout.LayoutParams(
       ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+    this.optionsSheet = this.buildOptionsSheet();
+    this.driverSheet = this.buildDriverSheet();
+    this.refresh();
+
     if(this.setupMode) {
       this.setupSheet = this.buildSetupSheet();
       this.rescan();
       this.postDelayed(this.rescanTick, 2000);
       this.post(this::maybePromptStorage);
-    } else {
-      this.optionsSheet = this.buildOptionsSheet();
-      this.driverSheet = this.buildDriverSheet();
-      this.refresh();
     }
   }
 
@@ -343,6 +343,11 @@ public final class LauncherView extends FrameLayout {
     final TextView options = this.link("Setup options");
     options.setOnClickListener(v -> this.openSheet(this.setupSheet));
     this.setupLinks.addView(options);
+    this.setupLinks.addView(this.text("", 0, 11, false),
+      new LinearLayout.LayoutParams(this.dp(18), 1));
+    final TextView gfx = this.link("Graphics options");
+    gfx.setOnClickListener(v -> this.openSheet(this.optionsSheet));
+    this.setupLinks.addView(gfx);
   }
 
   /** Updates the primary button + links for the current disc count. */
@@ -375,12 +380,13 @@ public final class LauncherView extends FrameLayout {
     row1.addView(this.storageAction);
     sheet.addView(row1);
 
-    // Save location — radio dialog.
+    // Storage location — radio dialog covering Saves, ISOs, logs and
+    // driver drop-ins.
     final LinearLayout row2 = this.sheetRow(true);
     final LinearLayout svLines = new LinearLayout(this.activity);
     svLines.setOrientation(LinearLayout.VERTICAL);
     row2.addView(svLines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-    svLines.addView(this.text("Save location", COLOUR_TEXT, 12.5f, false));
+    svLines.addView(this.text("Storage location", COLOUR_TEXT, 12.5f, false));
     this.saveLocValue = this.text("", COLOUR_DIM, 10.5f, false);
     svLines.addView(this.saveLocValue);
     row2.addView(this.text("▾", COLOUR_ACCENT, 12, false));
@@ -401,19 +407,6 @@ public final class LauncherView extends FrameLayout {
       sheet.addView(row3);
       this.updateGameDataValue();
     }
-
-    // Compatibility renderer — GLES 3.1 path for bad GS drivers.
-    final LinearLayout row4 = this.sheetRow(true);
-    final LinearLayout cmpLines = new LinearLayout(this.activity);
-    cmpLines.setOrientation(LinearLayout.VERTICAL);
-    row4.addView(cmpLines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-    cmpLines.addView(this.text("Compatibility renderer", COLOUR_TEXT, 12.5f, false));
-    cmpLines.addView(this.text("use if graphics are corrupted or layered wrong", COLOUR_DIM, 10.5f, false));
-    final android.widget.Switch compatSwitch = new android.widget.Switch(this.activity);
-    compatSwitch.setChecked(GlesCompat.compatMode());
-    compatSwitch.setOnCheckedChangeListener((v, on) -> GlesCompat.setCompatMode(on));
-    row4.addView(compatSwitch);
-    sheet.addView(row4);
 
     final TextView note = this.text(
       String.format(Locale.US, "Free space: %.1f GB (about 3 GB needed) · crash and debug logs live in Documents/Severed Chains/logs",
@@ -455,7 +448,7 @@ public final class LauncherView extends FrameLayout {
 
     new AlertDialog.Builder(this.activity, android.R.style.Theme_Material_Dialog_Alert)
       .setTitle("Enable shared storage?")
-      .setMessage("Severed Chains can use Documents/Severed Chains for disc images and saves, so you can manage files with any file manager and keep saves if the app is uninstalled.\n\nYou can also do this later from Setup options.")
+      .setMessage("Severed Chains uses Documents/Severed Chains for saves, disc images, logs and Vulkan driver drop-ins, so you can manage files with any file manager and keep saves if the app is uninstalled.\n\nYou can also do this later from Setup options.")
       .setPositiveButton("Enable access", (d, w) -> {
         this.markShown(shown);
         this.requestStorageAccess();
@@ -501,8 +494,8 @@ public final class LauncherView extends FrameLayout {
   private void updateStorageValue() {
     final boolean granted = AndroidEnv.hasSharedStorageAccess();
     this.storageValue.setText(granted
-      ? "enabled — ISOs and Saves live in Documents/Severed Chains"
-      : "disabled — disc images stay in private app storage");
+      ? "enabled — Saves, ISOs, logs and drivers live in Documents/Severed Chains"
+      : "disabled — files stay in private app storage");
     this.storageAction.setVisibility(granted ? GONE : VISIBLE);
   }
 
@@ -518,11 +511,11 @@ public final class LauncherView extends FrameLayout {
     }
     final String name = switch(AndroidEnv.saveLocation()) {
       case "internal" -> "internal app storage";
-      case "sd" -> "the SD card";
-      case "documents" -> "shared storage";
-      default -> "automatic";
+      case "sd" -> "SD card";
+      case "documents" -> "Documents/Severed Chains";
+      default -> AndroidEnv.hasSharedStorageAccess() ? "Documents/Severed Chains" : "internal (default until storage access is granted)";
     };
-    this.saveLocValue.setText(name + " · " + this.saveLocPath);
+    this.saveLocValue.setText(name + " · saves, ISOs, logs, drivers");
   }
 
   private void updateGameDataValue() {
@@ -534,23 +527,19 @@ public final class LauncherView extends FrameLayout {
     this.gameDataValue.setText((sd ? "SD card" : "internal") + " · " + new File(root, "files").getAbsolutePath());
   }
 
-  /** Radio picker for where saves live. SD/Documents entries only appear
-   *  when usable — Documents needs the shared-storage grant, SD needs a
-   *  writable removable volume. */
+  /** Radio picker for where user-facing dirs (saves, ISOs, logs, driver
+   *  drop-ins) live. Documents is the default; SD appears only while a
+   *  removable volume is mounted. */
   private void pickSaveLocation() {
     final List<String> labels = new ArrayList<>();
     final List<String> values = new ArrayList<>();
-    labels.add("Automatic (recommended)");
+    labels.add("Shared storage (default) — Documents/Severed Chains");
     values.add("auto");
     labels.add("Internal app storage — private, removed on uninstall");
     values.add("internal");
-    if(AndroidEnv.hasSharedStorageAccess()) {
-      labels.add("Shared storage — " + AndroidEnv.PUBLIC_SAVES_DIR.getAbsolutePath());
-      values.add("documents");
-    }
     final File sd = AndroidEnv.sdSavesTarget();
     if(sd != null) {
-      labels.add("SD card — " + sd.getAbsolutePath());
+      labels.add("SD card — " + sd.getParent() + "/…");
       values.add("sd");
     }
 
@@ -560,7 +549,7 @@ public final class LauncherView extends FrameLayout {
     }
 
     new AlertDialog.Builder(this.activity, android.R.style.Theme_Material_Dialog_Alert)
-      .setTitle("Save location")
+      .setTitle("Storage location")
       .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, w) -> {
         AndroidEnv.setSaveLocation(values.get(w));
         d.dismiss();
@@ -1011,7 +1000,10 @@ public final class LauncherView extends FrameLayout {
     } else {
       status = "Automatic · tries Vulkan first, GLES on failure";
     }
-    this.statusLine.setText(status);
+    if(!this.setupMode) {
+      // In setup mode statusLine carries the disc count — rescan() owns it
+      this.statusLine.setText(status);
+    }
 
     final String sel = AndroidEnv.vulkanDriver();
     this.driverValue.setText("auto".equals(sel)

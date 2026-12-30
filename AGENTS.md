@@ -92,11 +92,20 @@ the missing desktop APIs).
   single pre-launch screen — normal mode offers Launch + renderer/driver
   sheets, setup mode (no unpacked game data or `force_setup`) stages disc
   images (SAF picker + internal `isos/` fallback) behind the same shell.
-- **Storage**: `Documents/Severed Chains/` holds only user-facing dirs —
-  `Saves/`, `ISOs/` and `logs/` (newest 10 files). `files/` and config
-  state live in the app-private filesDir via `JdkCompat.base`; there is
-  no user mods dir (bundled mods load via the classpath `legend` scan).
-  `AndroidEnv` handles legacy-dir migration and the public-dir sync.
+- **Storage**: `Documents/Severed Chains/` is the default home for the
+  user-facing dirs — `Saves/`, `ISOs/`, `logs/` (newest 10 files) and
+  `drivers/` (Vulkan driver drop-ins). One pref (`save_location`:
+  auto/internal/documents/sd — the in-game "Storage location" entry)
+  moves all of them together: `auto`/`documents` → Documents when the
+  all-files grant exists (logs fall back to MediaStore without it), `sd`
+  → `<sd>/Severed Chains/` (app-private SD dir when the volume root
+  isn't writable), `internal` → filesDir. `AndroidEnv.sdSubdir()`,
+  `isoDirs()`, `isoDestDir()`, `driversDirs()` and `logsDir()` are the
+  resolution points; ISO and driver *scanning* covers every accessible
+  location regardless of the pick. `files/` and config state live in
+  the app-private filesDir via `JdkCompat.base`; there is no user mods
+  dir (bundled mods load via the classpath `legend` scan). `AndroidEnv`
+  handles legacy-dir migration and the public-dir sync.
 - **Game-data location** (`game_data_location` pref: auto/internal/sd):
   the multi-GB `files/` tree can live on the app-private SD dir
   (`getExternalFilesDirs()[1+]`, write-probed — an ro-mounted card counts

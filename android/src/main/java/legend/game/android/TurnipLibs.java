@@ -127,7 +127,14 @@ public final class TurnipLibs {
       if(bundledNames.contains(name)) {
         continue;
       }
-      if(new File(AndroidEnv.PUBLIC_DRIVERS_DIR, name).isFile()) {
+      boolean backed = false;
+      for(final File dropIn : AndroidEnv.driversDirs()) {
+        if(new File(dropIn, name).isFile()) {
+          backed = true;
+          break;
+        }
+      }
+      if(backed) {
         continue;
       }
       //noinspection ResultOfMethodCallIgnored
@@ -203,17 +210,19 @@ public final class TurnipLibs {
     return true;
   }
 
-  /** Copies Documents/Severed Chains/drivers/vulkan.*.so into the private
-   *  dir — shared storage is noexec so dlopen needs an app-private copy.
-   *  Skipped silently when shared-storage access isn't granted. */
+  /** Copies vulkan.*.so from the user-facing drivers dirs (Documents
+   *  and/or SD card, whichever is accessible) into the private dir —
+   *  shared storage is noexec so dlopen needs an app-private copy. */
   private static void importUserDrivers(final File dir) {
-    if(!AndroidEnv.hasSharedStorageAccess()) {
-      return;
+    for(final File pub : AndroidEnv.driversDirs()) {
+      // Always create the drop-in dir so users can find where drivers go
+      //noinspection ResultOfMethodCallIgnored
+      pub.mkdirs();
+      importUserDriversFrom(dir, pub);
     }
-    final File pub = AndroidEnv.PUBLIC_DRIVERS_DIR;
-    // Always create the drop-in dir so users can find where drivers go
-    //noinspection ResultOfMethodCallIgnored
-    pub.mkdirs();
+  }
+
+  private static void importUserDriversFrom(final File dir, final File pub) {
     final File[] files = pub.listFiles();
     if(files == null) {
       return;

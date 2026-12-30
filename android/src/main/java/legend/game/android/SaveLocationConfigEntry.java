@@ -9,13 +9,14 @@ import legend.game.saves.ConfigStorageLocation;
 import legend.game.saves.EnumConfigEntry;
 
 /**
- * Options &gt; Save location picker, visible from both the title-menu and
- * in-game Options screens. The choice is mirrored into the AndroidEnv
- * shared pref that {@code savesPath()} consults — campaign config loads
- * too late in boot to be the authority — and the dropdown's initial
- * selection also reflects the pref, so the setup screen and the options
- * screen always agree. SD is offered only while a writable removable
- * volume exists.
+ * Options &gt; Storage location picker, visible from both the title-menu
+ * and in-game Options screens. Controls every user-facing dir at once —
+ * saves, disc images, logs and Vulkan-driver drop-ins. The choice is
+ * mirrored into the AndroidEnv shared pref that {@code savesPath()} and
+ * friends consult — campaign config loads too late in boot to be the
+ * authority — and the dropdown's initial selection also reflects the
+ * pref, so the setup screen and the options screen always agree. SD is
+ * offered only while a writable removable volume exists.
  */
 public class SaveLocationConfigEntry extends EnumConfigEntry<SaveLocationConfigEntry.SaveLocation> {
   public enum SaveLocation {

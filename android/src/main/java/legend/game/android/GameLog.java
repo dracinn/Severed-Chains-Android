@@ -65,6 +65,9 @@ public final class GameLog {
 
   private static Context appContext;
   private static boolean debuggable;
+  /** Resolved plain-file logs dir (null → MediaStore into Documents). */
+  private static File fileDir;
+  private static boolean useMediaStore;
 
   private GameLog() { }
 
@@ -72,13 +75,19 @@ public final class GameLog {
   public static boolean init(final Context context) {
     appContext = context.getApplicationContext();
     debuggable = (context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    fileDir = AndroidEnv.logsDir();
+    useMediaStore = fileDir == null && Build.VERSION.SDK_INT >= 29;
     if(!writable()) {
-      Log.w(TAG, "Shared log storage unavailable (permission not granted)");
+      Log.w(TAG, "Log storage unavailable (permission not granted)");
       return false;
+    }
+    if(fileDir != null) {
+      //noinspection ResultOfMethodCallIgnored
+      fileDir.mkdirs();
     }
     prune();
     pruneCrashes();
-    Log.i(TAG, "Shared logs ready -> Documents/" + LOG_DIR + (debuggable ? " (verbose)" : ""));
+    Log.i(TAG, "Logs ready -> " + (fileDir != null ? fileDir.getAbsolutePath() : "Documents/" + LOG_DIR) + (debuggable ? " (verbose)" : ""));
     return true;
   }
 
@@ -88,7 +97,13 @@ public final class GameLog {
   }
 
   private static boolean writable() {
-    return Build.VERSION.SDK_INT >= 29 || !needsPermission(appContext);
+    if(useMediaStore) {
+      return true;
+    }
+    // Plain-file dir: private dirs are always writable; public dirs need
+    // the legacy WRITE permission below API 29 (a write failure still
+    // surfaces as IOException at newLog rather than being predicted here).
+    return fileDir != null && (Build.VERSION.SDK_INT >= 29 || !needsPermission(appContext));
   }
 
   /** Keeps only the newest {@link #MAX_LOGS} non-crash files in the shared
@@ -107,7 +122,7 @@ public final class GameLog {
   }
 
   private static void pruneMatching(final String nameSelection, final java.util.function.Predicate<File> legacyFilter) {
-    if(Build.VERSION.SDK_INT >= 29) {
+    if(useMediaStore) {
       final ContentResolver res = appContext.getContentResolver();
       final Uri files = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
       final List<Long> ids = new ArrayList<>();
@@ -129,8 +144,7 @@ public final class GameLog {
         res.delete(Uri.withAppendedPath(files, String.valueOf(ids.get(i))), null, null);
       }
     } else {
-      final File dir = legacyDir();
-      final File[] files = dir.listFiles(f -> f.isFile() && legacyFilter.test(f));
+      final File[] files = fileDir != null ? fileDir.listFiles(f -> f.isFile() && legacyFilter.test(f)) : null;
       if(files == null) {
         return;
       }
@@ -144,7 +158,7 @@ public final class GameLog {
 
   /** Opens an OutputStream for a new file in the shared logs dir. Caller closes it. */
   public static OutputStream newLog(final String name) throws IOException {
-    if(Build.VERSION.SDK_INT >= 29) {
+    if(useMediaStore) {
       final ContentValues values = new ContentValues();
       values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
       // No MIME_TYPE: "text/plain" makes MediaStore rewrite the display name
@@ -161,15 +175,10 @@ public final class GameLog {
       }
       return out;
     }
-    final File dir = legacyDir();
-    if(!dir.isDirectory() && !dir.mkdirs()) {
-      throw new IOException("Failed to create " + dir);
+    if(fileDir == null || (!fileDir.isDirectory() && !fileDir.mkdirs())) {
+      throw new IOException("Failed to create " + fileDir);
     }
-    return new FileOutputStream(new File(dir, name));
-  }
-
-  private static File legacyDir() {
-    return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), LOG_DIR);
+    return new FileOutputStream(new File(fileDir, name));
   }
 
   /** A crash-<ts>.log that hasn't been uploaded; sent ones carry a .sent suffix. */
@@ -191,7 +200,7 @@ public final class GameLog {
     if(appContext == null) {
       return out;
     }
-    if(Build.VERSION.SDK_INT >= 29) {
+    if(useMediaStore) {
       final ContentResolver res = appContext.getContentResolver();
       final Uri files = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
       try(final Cursor c = res.query(files,
@@ -208,7 +217,7 @@ public final class GameLog {
         Log.e(TAG, "Failed to list crash logs", e);
       }
     } else {
-      final File[] files = legacyDir().listFiles(f -> f.isFile() && f.getName().startsWith("crash-") && f.getName().endsWith(".log"));
+      final File[] files = fileDir != null ? fileDir.listFiles(f -> f.isFile() && f.getName().startsWith("crash-") && f.getName().endsWith(".log")) : null;
       if(files == null) {
         return out;
       }

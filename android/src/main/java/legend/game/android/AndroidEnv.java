@@ -328,14 +328,19 @@ public final class AndroidEnv {
 
   /**
    * Directories the unpacker and setup screen scan for disc images: the
-   * internal isos/ dir plus the public ISOs/ drop-in when storage access
-   * is granted.
+   * internal isos/ dir, the public ISOs/ drop-in when storage access is
+   * granted, and the SD card's ISOs dir whenever a removable volume is
+   * mounted — a disc found anywhere counts.
    */
   public static List<Path> isoDirs() {
-    final List<Path> dirs = new ArrayList<>(2);
+    final List<Path> dirs = new ArrayList<>(3);
     dirs.add(new File(context.getFilesDir(), "isos").toPath());
     if(hasSharedStorageAccess()) {
       dirs.add(PUBLIC_ISOS_DIR.toPath());
+    }
+    final File sd = sdSubdir("ISOs");
+    if(sd != null) {
+      dirs.add(sd.toPath());
     }
     return dirs;
   }
@@ -785,20 +790,30 @@ public final class AndroidEnv {
     return null;
   }
 
+  /** A user-facing subdirectory ("Saves"/"ISOs"/"logs"/"drivers") on the
+   *  SD card: the public <sd>/Severed Chains/<name> if the ROM allows
+   *  writes to the volume root, otherwise the app-private dir on the SD
+   *  (always writable, but deleted on uninstall). Null when no SD is
+   *  mounted. */
+  @Nullable
+  public static File sdSubdir(final String name) {
+    final File root = sdCardRoot();
+    if(root != null) {
+      final File dir = new File(root, "Severed Chains");
+      if(isWritableDir(dir)) {
+        return new File(dir, name);
+      }
+    }
+    final File appDir = sdAppFilesDir();
+    return appDir != null ? new File(new File(appDir, "Severed Chains"), name) : null;
+  }
+
   /** Where SD saves go when enabled — public dir if the ROM allows writes
    *  to the volume root, otherwise the app-private dir on the SD (always
    *  writable, but deleted on uninstall). Null when no SD is mounted. */
   @Nullable
   public static File sdSavesTarget() {
-    final File root = sdCardRoot();
-    if(root != null) {
-      final File dir = new File(root, "Severed Chains");
-      if(isWritableDir(dir)) {
-        return new File(dir, "Saves");
-      }
-    }
-    final File appDir = sdAppFilesDir();
-    return appDir != null ? new File(appDir, "Saves") : null;
+    return sdSubdir("Saves");
   }
 
   /** FUSE-mounted external storage can report canWrite() while writes fail
@@ -840,12 +855,63 @@ public final class AndroidEnv {
     return "sd".equals(saveLocation()) ? sdSavesTarget() : null;
   }
 
-  /** Where picked disc images are staged: public ISOs/ when accessible. */
+  /** Where picked disc images are staged: follows the storage-location
+   *  setting — SD ISOs/ when selected, public ISOs/ when granted,
+   *  internal isos/ otherwise. */
   public static File isoDestDir() {
-    if(hasSharedStorageAccess()) {
+    if("sd".equals(saveLocation())) {
+      final File sd = sdSubdir("ISOs");
+      if(sd != null) {
+        return sd;
+      }
+    }
+    if(hasSharedStorageAccess() && !"internal".equals(saveLocation())) {
       return PUBLIC_ISOS_DIR;
     }
     return new File(context.getFilesDir(), "isos");
+  }
+
+  /**
+   * Directories TurnipLibs scans for user-dropped Vulkan drivers
+   * (vulkan.*.so): the public drivers/ drop-in when granted plus the SD
+   * card's drivers dir whenever a removable volume is mounted.
+   */
+  public static List<File> driversDirs() {
+    final List<File> dirs = new ArrayList<>(2);
+    if(hasSharedStorageAccess()) {
+      dirs.add(PUBLIC_DRIVERS_DIR);
+    }
+    final File sd = sdSubdir("drivers");
+    if(sd != null) {
+      dirs.add(sd);
+    }
+    return dirs;
+  }
+
+  /**
+   * Where GameLog writes crash/debug logs as a plain directory, or null
+   * to use MediaStore into Documents/Severed Chains/logs (the no-grant
+   * path on API 29+). Follows the storage-location setting: internal →
+   * filesDir/logs, SD → the SD logs dir, documents/auto → the public
+   * logs dir when directly writable (all-files grant, or WRITE_EXTERNAL
+   * on API <=28), MediaStore otherwise.
+   */
+  @Nullable
+  public static File logsDir() {
+    final String loc = saveLocation();
+    if("internal".equals(loc)) {
+      return new File(context.getFilesDir(), "logs");
+    }
+    if("sd".equals(loc)) {
+      final File sd = sdSubdir("logs");
+      if(sd != null) {
+        return sd;
+      }
+    }
+    if(hasSharedStorageAccess() || Build.VERSION.SDK_INT < 29) {
+      return new File(PUBLIC_ROOT, "logs");
+    }
+    return null;
   }
 
   /**
@@ -861,11 +927,12 @@ public final class AndroidEnv {
     final File savesDir = savesPath().toFile();
     //noinspection ResultOfMethodCallIgnored
     savesDir.mkdirs();
+    final File isosDir = isoDestDir();
     //noinspection ResultOfMethodCallIgnored
-    PUBLIC_ISOS_DIR.mkdirs();
+    isosDir.mkdirs();
 
     moveContents(new File(context.getFilesDir(), "saves"), savesDir);
-    moveContents(new File(context.getFilesDir(), "isos"), PUBLIC_ISOS_DIR);
+    moveContents(new File(context.getFilesDir(), "isos"), isosDir);
   }
 
   /**
