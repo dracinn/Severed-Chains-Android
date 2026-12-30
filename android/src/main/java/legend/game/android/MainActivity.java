@@ -40,7 +40,6 @@ public final class MainActivity extends Activity {
   private FrameLayout gameRoot;
   private TouchControlsView touchControls;
   private PerfOverlayView perfOverlay;
-  private SetupView setupView;
   private LauncherView launcherView;
   private boolean gameUi;
   private SecondaryDisplayController secondScreen;
@@ -212,13 +211,15 @@ public final class MainActivity extends Activity {
   }
 
   private void proceedToGameOrSetup() {
-    // First run (or a rerun after an incomplete unpack): stage disc images
-    // before the engine starts. -e force_setup 1 reopens the screen to
-    // manage discs on an unpacked install.
+    // First run (or a rerun after an incomplete unpack): the launcher opens
+    // in setup mode to stage disc images before the engine starts.
+    // -e force_setup 1 reopens setup mode to manage discs on an unpacked
+    // install.
     if(this.isUnpacked() && !this.getIntent().getBooleanExtra("force_setup", false)) {
       this.showLauncherOrGame();
     } else {
-      this.showSetup();
+      this.launcherView = new LauncherView(this, this::showGame, true);
+      this.setContentView(this.launcherView);
     }
   }
 
@@ -226,7 +227,7 @@ public final class MainActivity extends Activity {
    *  -e force_launcher 1 reopens it. */
   private void showLauncherOrGame() {
     if(!AndroidEnv.skipLauncher() || this.getIntent().getBooleanExtra("force_launcher", false)) {
-      this.launcherView = new LauncherView(this, this::showGame);
+      this.launcherView = new LauncherView(this, this::showGame, false);
       this.setContentView(this.launcherView);
     } else {
       this.showGame();
@@ -318,13 +319,7 @@ public final class MainActivity extends Activity {
     }, "data-migration").start();
   }
 
-  void showSetup() {
-    this.setupView = new SetupView(this, new File(this.getFilesDir(), "isos"), this::showLauncherOrGame);
-    this.setContentView(this.setupView);
-  }
-
   private void showGame() {
-    this.setupView = null;
     this.launcherView = null;
     this.gameUi = true;
 
@@ -677,8 +672,8 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onActivityResult(final int requestCode, final int resultCode, final Intent data) {
-    if(this.setupView != null) {
-      this.setupView.onPickerResult(requestCode, resultCode, data);
+    if(this.launcherView != null) {
+      this.launcherView.onPickerResult(requestCode, resultCode, data);
     }
   }
 

@@ -1,12 +1,24 @@
 package legend.game.android;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.database.Cursor;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.StatFs;
+import android.provider.OpenableColumns;
+import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.UnderlineSpan;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -15,20 +27,39 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 /**
- * Pre-launch screen — minimal single-tap design: title, Launch, a one-line
- * status of the effective renderer/driver, and two quiet links ("Graphics
- * options" opens a bottom sheet with the renderer segmented control and
- * the Vulkan-driver row; that row opens a second sheet listing drivers).
- * Choices land in the same prefs the Options screen writes; they apply to
- * the boot that follows Launch. When the last Vulkan boot died mid-init a
- * recovery banner explains the GLES fallback and offers "Try Vulkan again".
+ * Single pre-launch screen for both states of the app — minimal design:
+ * logo, one primary action, a status line, and quiet links into bottom
+ * sheets.
+ *
+ * Normal mode (game data present): Launch + renderer status + "Graphics
+ * options"/"Don't show again" links; a recovery banner appears while a
+ * previous Vulkan init death is latched.
+ *
+ * Setup mode (no unpacked game data, or force_setup): the same shell but
+ * the status card tracks the four LoD disc images (SAF multi-pick imports
+ * into the ISOs dir; the engine's own unpacker still runs at boot), the
+ * primary button adapts — "Choose disc images…" → "Continue anyway" →
+ * "Start" — and "Setup options" opens a sheet with shared-storage access,
+ * save location, game-data location and the compatibility-renderer switch.
  */
 public final class LauncherView extends FrameLayout {
+  private static final String TAG = "SC-Setup";
+  static final int PICK_ISOS = 41;
+
   private static final int COLOUR_BG = 0xff0b0e14;
   private static final int COLOUR_CARD = 0xff141a24;
   private static final int COLOUR_CARD_HI = 0xff24304a;
@@ -41,6 +72,7 @@ public final class LauncherView extends FrameLayout {
   private static final int COLOUR_ON_GOLD = 0xff131a24;
   private static final int COLOUR_ACCENT = 0xff8ab4ff;
   private static final int COLOUR_GREEN = 0xff7bd88f;
+  private static final int COLOUR_ERR = 0xffff8a80;
   private static final int COLOUR_WARN = 0xffffb86b;
   private static final int COLOUR_WARN_BG = 0xff241d12;
   private static final int COLOUR_WARN_LINE = 0xff4a3a2e;
@@ -50,21 +82,52 @@ public final class LauncherView extends FrameLayout {
 
   private final Activity activity;
   private final Runnable onLaunch;
+  private final boolean setupMode;
 
   private final View dim;
   private View optionsSheet;
   private View driverSheet;
+  private View setupSheet;
   private final LinearLayout banner;
-  private final TextView statusLine;
+  private TextView statusLine;
   private TextView driverValue;
   private TextView[] segButtons;
   private LinearLayout driverRows;
   private final String[] segValues = {"auto", "vulkan", "gles"};
 
-  public LauncherView(final Activity activity, final Runnable onLaunch) {
+  // --- Setup state -------------------------------------------------------
+  private Button primary;
+  private LinearLayout setupLinks;
+  private final TextView[] discSubs = new TextView[4];
+  private final TextView[] discBadges = new TextView[4];
+  private TextView unrecognized;
+  private LinearLayout importPanel;
+  private ProgressBar progressBar;
+  private TextView progressText;
+  private TextView storageValue;
+  private TextView storageAction;
+  private TextView saveLocValue;
+  private TextView gameDataValue;
+  private String saveLocKey;
+  private String saveLocPath;
+  private volatile boolean cancelImport;
+  private Thread importThread;
+  private int discsFound;
+
+  /** Re-scan the ISO dirs so files dropped in by other means show up. */
+  private final Runnable rescanTick = new Runnable() {
+    @Override
+    public void run() {
+      LauncherView.this.rescan();
+      LauncherView.this.postDelayed(this, 2000);
+    }
+  };
+
+  public LauncherView(final Activity activity, final Runnable onLaunch, final boolean setupMode) {
     super(activity);
     this.activity = activity;
     this.onLaunch = onLaunch;
+    this.setupMode = setupMode;
     this.setBackgroundColor(COLOUR_BG);
 
     // Refresh the driver pool before listing: bundled assets + user
@@ -110,11 +173,57 @@ public final class LauncherView extends FrameLayout {
     logoLp.bottomMargin = this.dp(18);
     col.addView(logo, logoLp);
 
-    final Button launch = this.primaryButton("Launch");
+    if(this.setupMode) {
+      this.buildSetupColumn(col);
+    } else {
+      this.buildLauncherColumn(col);
+    }
+
+    // --- Footer ------------------------------------------------------------
+    final LinearLayout footer = new LinearLayout(activity);
+    footer.setPadding(this.dp(20), 0, this.dp(20), this.dp(14));
+    final FrameLayout.LayoutParams footerLp = new FrameLayout.LayoutParams(
+      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+    this.addView(footer, footerLp);
+    final TextView version = this.text("v" + GameLog.appVersion() + " · logs in Documents/Severed Chains/logs", COLOUR_FAINT, 10, false);
+    footer.addView(version);
+
+    // --- Scrim + bottom sheets ---------------------------------------------
+    this.dim = new View(activity);
+    this.dim.setBackgroundColor(COLOUR_DIMMER);
+    this.dim.setVisibility(GONE);
+    this.dim.setOnClickListener(v -> this.closeSheets());
+    this.addView(this.dim, new FrameLayout.LayoutParams(
+      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+    if(this.setupMode) {
+      this.setupSheet = this.buildSetupSheet();
+      this.rescan();
+      this.postDelayed(this.rescanTick, 2000);
+      this.post(this::maybePromptStorage);
+    } else {
+      this.optionsSheet = this.buildOptionsSheet();
+      this.driverSheet = this.buildDriverSheet();
+      this.refresh();
+    }
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    this.removeCallbacks(this.rescanTick);
+    super.onDetachedFromWindow();
+  }
+
+  // ---------------------------------------------------------------------
+  // Launcher mode
+  // ---------------------------------------------------------------------
+
+  private void buildLauncherColumn(final LinearLayout col) {
+    this.primary = this.primaryButton("Launch");
     final LinearLayout.LayoutParams launchLp = new LinearLayout.LayoutParams(this.dp(280), this.dp(52));
     launchLp.bottomMargin = this.dp(14);
-    col.addView(launch, launchLp);
-    launch.setOnClickListener(v -> this.onLaunch.run());
+    col.addView(this.primary, launchLp);
+    this.primary.setOnClickListener(v -> this.onLaunch.run());
 
     this.statusLine = this.text("", COLOUR_DIM, 12, false);
     this.statusLine.setGravity(Gravity.CENTER);
@@ -136,32 +245,623 @@ public final class LauncherView extends FrameLayout {
         Toast.LENGTH_LONG).show();
     });
     links.addView(dontShow);
-
-    // --- Footer ------------------------------------------------------------
-    final LinearLayout footer = new LinearLayout(activity);
-    footer.setPadding(this.dp(20), 0, this.dp(20), this.dp(14));
-    final FrameLayout.LayoutParams footerLp = new FrameLayout.LayoutParams(
-      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-    this.addView(footer, footerLp);
-    final TextView version = this.text("v" + GameLog.appVersion() + " · logs in Documents/Severed Chains/logs", COLOUR_FAINT, 10, false);
-    footer.addView(version);
-
-    // --- Scrim + bottom sheets ---------------------------------------------
-    this.dim = new View(activity);
-    this.dim.setBackgroundColor(COLOUR_DIMMER);
-    this.dim.setVisibility(GONE);
-    this.dim.setOnClickListener(v -> this.closeSheets());
-    this.addView(this.dim, new FrameLayout.LayoutParams(
-      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-    this.optionsSheet = this.buildOptionsSheet();
-    this.driverSheet = this.buildDriverSheet();
-
-    this.refresh();
   }
 
   // ---------------------------------------------------------------------
-  // Sheets
+  // Setup mode — center column
+  // ---------------------------------------------------------------------
+
+  private void buildSetupColumn(final LinearLayout col) {
+    // Game-data status card — disc rows + unrecognized files note.
+    final LinearLayout card = new LinearLayout(this.activity);
+    card.setOrientation(LinearLayout.VERTICAL);
+    card.setBackground(this.rounded(COLOUR_CARD, 12, COLOUR_LINE, 1));
+    card.setPadding(this.dp(18), this.dp(14), this.dp(18), this.dp(14));
+    final LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+      this.dp(480), ViewGroup.LayoutParams.WRAP_CONTENT);
+    cardLp.bottomMargin = this.dp(18);
+    col.addView(card, cardLp);
+
+    card.addView(this.spaced(this.tag("GAME DATA REQUIRED"), 0, 0, 0, 8));
+    for(int i = 0; i < 4; i++) {
+      final LinearLayout row = new LinearLayout(this.activity);
+      row.setOrientation(LinearLayout.HORIZONTAL);
+      row.setGravity(Gravity.CENTER_VERTICAL);
+      row.setPadding(0, this.dp(3), 0, this.dp(3));
+      card.addView(row);
+
+      final TextView badge = this.text(String.valueOf(i + 1), COLOUR_DIM, 11, true);
+      badge.setGravity(Gravity.CENTER);
+      badge.setBackground(this.rounded(COLOUR_SHEET, 10, COLOUR_LINE, 1));
+      row.addView(badge, new LinearLayout.LayoutParams(this.dp(22), this.dp(22)));
+      this.discBadges[i] = badge;
+
+      final TextView sub = this.text("Disc " + (i + 1) + " — not provided", COLOUR_DIM, 11.5f, false);
+      sub.setSingleLine(true);
+      sub.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+      sub.setPadding(this.dp(10), 0, 0, 0);
+      row.addView(sub, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+      this.discSubs[i] = sub;
+    }
+
+    this.unrecognized = this.text("", COLOUR_ERR, 10.5f, false);
+    this.unrecognized.setPadding(0, this.dp(6), 0, 0);
+    this.unrecognized.setVisibility(GONE);
+    card.addView(this.unrecognized);
+
+    this.statusLine = this.text("", COLOUR_DIM, 12, false);
+    this.statusLine.setGravity(Gravity.CENTER);
+    col.addView(this.spaced(this.statusLine, 0, 0, 0, 14));
+
+    // Import progress — appears while SAF picks are copying in.
+    this.importPanel = new LinearLayout(this.activity);
+    this.importPanel.setOrientation(LinearLayout.VERTICAL);
+    this.importPanel.setBackground(this.rounded(COLOUR_SHEET, 12, COLOUR_LINE, 1));
+    this.importPanel.setPadding(this.dp(16), this.dp(12), this.dp(16), this.dp(12));
+    this.importPanel.setVisibility(GONE);
+    final LinearLayout.LayoutParams importLp = new LinearLayout.LayoutParams(
+      this.dp(480), ViewGroup.LayoutParams.WRAP_CONTENT);
+    importLp.bottomMargin = this.dp(14);
+    col.addView(this.importPanel, importLp);
+
+    this.progressBar = new ProgressBar(this.activity, null, android.R.attr.progressBarStyleHorizontal);
+    this.progressBar.setMax(1000);
+    this.importPanel.addView(this.progressBar, new LinearLayout.LayoutParams(
+      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+    this.progressText = this.text("", COLOUR_TEXT, 12, false);
+    this.progressText.setPadding(0, this.dp(6), 0, 0);
+    this.importPanel.addView(this.progressText);
+
+    final TextView cancel = this.link("Cancel import");
+    cancel.setOnClickListener(v -> this.cancelImport = true);
+    cancel.setPadding(0, this.dp(8), 0, 0);
+    this.importPanel.addView(cancel);
+
+    this.primary = this.primaryButton("Choose disc images…");
+    final LinearLayout.LayoutParams primaryLp = new LinearLayout.LayoutParams(this.dp(280), this.dp(52));
+    primaryLp.bottomMargin = this.dp(14);
+    col.addView(this.primary, primaryLp);
+
+    this.setupLinks = new LinearLayout(this.activity);
+    this.setupLinks.setGravity(Gravity.CENTER);
+    col.addView(this.setupLinks);
+    this.refreshSetupLinks();
+  }
+
+  private void refreshSetupLinks() {
+    this.setupLinks.removeAllViews();
+
+    if(this.discsFound > 0) {
+      final TextView pick = this.link("Choose disc images…");
+      pick.setOnClickListener(v -> this.launchPicker());
+      this.setupLinks.addView(pick);
+      this.setupLinks.addView(this.text("", 0, 11, false),
+        new LinearLayout.LayoutParams(this.dp(18), 1));
+    }
+
+    final TextView options = this.link("Setup options");
+    options.setOnClickListener(v -> this.openSheet(this.setupSheet));
+    this.setupLinks.addView(options);
+  }
+
+  /** Updates the primary button + links for the current disc count. */
+  private void refreshSetupPrimary() {
+    if(this.discsFound == 0) {
+      this.primary.setText("Choose disc images…");
+      this.primary.setOnClickListener(v -> this.launchPicker());
+    } else {
+      this.primary.setText(this.discsFound == 4 ? "Start" : "Continue anyway");
+      this.primary.setOnClickListener(v -> this.startWithNotice());
+    }
+    this.refreshSetupLinks();
+  }
+
+  private View buildSetupSheet() {
+    final LinearLayout sheet = this.sheetShell();
+    this.addView(sheet, this.sheetLp());
+
+    // Shared storage — grants Documents/Severed Chains for ISOs + saves.
+    final LinearLayout row1 = this.sheetRow(true);
+    final LinearLayout stLines = new LinearLayout(this.activity);
+    stLines.setOrientation(LinearLayout.VERTICAL);
+    row1.addView(stLines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+    stLines.addView(this.text("Shared storage", COLOUR_TEXT, 12.5f, false));
+    this.storageValue = this.text("", COLOUR_DIM, 10.5f, false);
+    stLines.addView(this.storageValue);
+    this.storageAction = this.link("Enable");
+    this.storageAction.setTextColor(COLOUR_GOLD);
+    this.storageAction.setOnClickListener(v -> this.requestStorageAccess());
+    row1.addView(this.storageAction);
+    sheet.addView(row1);
+
+    // Save location — radio dialog.
+    final LinearLayout row2 = this.sheetRow(true);
+    final LinearLayout svLines = new LinearLayout(this.activity);
+    svLines.setOrientation(LinearLayout.VERTICAL);
+    row2.addView(svLines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+    svLines.addView(this.text("Save location", COLOUR_TEXT, 12.5f, false));
+    this.saveLocValue = this.text("", COLOUR_DIM, 10.5f, false);
+    svLines.addView(this.saveLocValue);
+    row2.addView(this.text("▾", COLOUR_ACCENT, 12, false));
+    row2.setOnClickListener(v -> this.pickSaveLocation());
+    sheet.addView(row2);
+
+    // Game-data location — only while a removable volume exists.
+    if(AndroidEnv.dataRootFor("sd") != null) {
+      final LinearLayout row3 = this.sheetRow(true);
+      final LinearLayout gdLines = new LinearLayout(this.activity);
+      gdLines.setOrientation(LinearLayout.VERTICAL);
+      row3.addView(gdLines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+      gdLines.addView(this.text("Game data location", COLOUR_TEXT, 12.5f, false));
+      this.gameDataValue = this.text("", COLOUR_DIM, 10.5f, false);
+      gdLines.addView(this.gameDataValue);
+      row3.addView(this.text("▾", COLOUR_ACCENT, 12, false));
+      row3.setOnClickListener(v -> this.pickGameDataLocation());
+      sheet.addView(row3);
+      this.updateGameDataValue();
+    }
+
+    // Compatibility renderer — GLES 3.1 path for bad GS drivers.
+    final LinearLayout row4 = this.sheetRow(true);
+    final LinearLayout cmpLines = new LinearLayout(this.activity);
+    cmpLines.setOrientation(LinearLayout.VERTICAL);
+    row4.addView(cmpLines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+    cmpLines.addView(this.text("Compatibility renderer", COLOUR_TEXT, 12.5f, false));
+    cmpLines.addView(this.text("use if graphics are corrupted or layered wrong", COLOUR_DIM, 10.5f, false));
+    final android.widget.Switch compatSwitch = new android.widget.Switch(this.activity);
+    compatSwitch.setChecked(GlesCompat.compatMode());
+    compatSwitch.setOnCheckedChangeListener((v, on) -> GlesCompat.setCompatMode(on));
+    row4.addView(compatSwitch);
+    sheet.addView(row4);
+
+    final TextView note = this.text(
+      String.format(Locale.US, "Free space: %.1f GB (about 3 GB needed) · crash and debug logs live in Documents/Severed Chains/logs",
+        new StatFs(this.activity.getFilesDir().getAbsolutePath()).getAvailableBytes() / 1e9),
+      COLOUR_FAINT, 10, false);
+    note.setPadding(this.dp(4), this.dp(2), this.dp(4), 0);
+    sheet.addView(note);
+
+    this.updateStorageValue();
+    this.updateSaveLocationValue();
+    return sheet;
+  }
+
+  // ---------------------------------------------------------------------
+  // Setup — storage + location pickers + dialogs
+  // ---------------------------------------------------------------------
+
+  /** All-files access for the public Documents folders (or legacy WRITE on API <=28). */
+  private void requestStorageAccess() {
+    if(Build.VERSION.SDK_INT >= 30) {
+      try {
+        this.activity.startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+          Uri.parse("package:" + this.activity.getPackageName())));
+      } catch(final ActivityNotFoundException e) {
+        this.activity.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+      }
+    } else {
+      this.activity.requestPermissions(new String[] {Manifest.permission.WRITE_EXTERNAL_STORAGE}, 42);
+    }
+  }
+
+  /** One-time prompt for shared storage access on first run; the setup
+   *  sheet's "Enable" link remains afterwards as the fallback entry point. */
+  private void maybePromptStorage() {
+    final File shown = new File(this.activity.getFilesDir(), "storage-prompt-shown");
+    if(AndroidEnv.hasSharedStorageAccess() || shown.isFile()) {
+      return;
+    }
+
+    new AlertDialog.Builder(this.activity, android.R.style.Theme_Material_Dialog_Alert)
+      .setTitle("Enable shared storage?")
+      .setMessage("Severed Chains can use Documents/Severed Chains for disc images and saves, so you can manage files with any file manager and keep saves if the app is uninstalled.\n\nYou can also do this later from Setup options.")
+      .setPositiveButton("Enable access", (d, w) -> {
+        this.markShown(shown);
+        this.requestStorageAccess();
+      })
+      .setNegativeButton("Not now", (d, w) -> this.markShown(shown))
+      .show();
+  }
+
+  /**
+   * First Start press shows a one-time heads-up about the automatic GL
+   * fallback and the ANGLE workaround, so a crash at first boot isn't read
+   * as "the app is just broken" on unsupported GPUs.
+   */
+  private void startWithNotice() {
+    final File shown = new File(this.activity.getFilesDir(), "gl-notice-shown");
+    if(shown.isFile()) {
+      this.onLaunch.run();
+      return;
+    }
+
+    new AlertDialog.Builder(this.activity, android.R.style.Theme_Material_Dialog_Alert)
+      .setTitle("Graphics compatibility")
+      .setMessage("If the game closes itself while starting up, open it again — it " +
+        "automatically retries in a safer graphics mode.\n\nIf it still won't start, " +
+        "try the ANGLE graphics driver in Developer Options → Preferred graphics " +
+        "driver, and attach the logs from Documents/Severed Chains/logs when " +
+        "reporting problems.")
+      .setPositiveButton("Start", (d, w) -> {
+        this.markShown(shown);
+        this.onLaunch.run();
+      })
+      .setCancelable(false)
+      .show();
+  }
+
+  private void markShown(final File flag) {
+    try {
+      //noinspection ResultOfMethodCallIgnored
+      flag.createNewFile();
+    } catch(final IOException ignored) { }
+  }
+
+  private void updateStorageValue() {
+    final boolean granted = AndroidEnv.hasSharedStorageAccess();
+    this.storageValue.setText(granted
+      ? "enabled — ISOs and Saves live in Documents/Severed Chains"
+      : "disabled — disc images stay in private app storage");
+    this.storageAction.setVisibility(granted ? GONE : VISIBLE);
+  }
+
+  private void updateSaveLocationValue() {
+    // savesPath() may write-probe the SD — only recompute when the chosen
+    // location or mounted root changes, not on every rescan tick.
+    final boolean granted = AndroidEnv.hasSharedStorageAccess();
+    final File root = AndroidEnv.sdCardRoot();
+    final String key = AndroidEnv.saveLocation() + "|" + granted + "|" + (root != null ? root.getAbsolutePath() : "-");
+    if(!key.equals(this.saveLocKey)) {
+      this.saveLocKey = key;
+      this.saveLocPath = AndroidEnv.savesPath().toString();
+    }
+    final String name = switch(AndroidEnv.saveLocation()) {
+      case "internal" -> "internal app storage";
+      case "sd" -> "the SD card";
+      case "documents" -> "shared storage";
+      default -> "automatic";
+    };
+    this.saveLocValue.setText(name + " · " + this.saveLocPath);
+  }
+
+  private void updateGameDataValue() {
+    if(this.gameDataValue == null) {
+      return;
+    }
+    final boolean sd = "sd".equals(AndroidEnv.gameDataLocation()) && AndroidEnv.dataRootFor("sd") != null;
+    final File root = AndroidEnv.gameDataRoot();
+    this.gameDataValue.setText((sd ? "SD card" : "internal") + " · " + new File(root, "files").getAbsolutePath());
+  }
+
+  /** Radio picker for where saves live. SD/Documents entries only appear
+   *  when usable — Documents needs the shared-storage grant, SD needs a
+   *  writable removable volume. */
+  private void pickSaveLocation() {
+    final List<String> labels = new ArrayList<>();
+    final List<String> values = new ArrayList<>();
+    labels.add("Automatic (recommended)");
+    values.add("auto");
+    labels.add("Internal app storage — private, removed on uninstall");
+    values.add("internal");
+    if(AndroidEnv.hasSharedStorageAccess()) {
+      labels.add("Shared storage — " + AndroidEnv.PUBLIC_SAVES_DIR.getAbsolutePath());
+      values.add("documents");
+    }
+    final File sd = AndroidEnv.sdSavesTarget();
+    if(sd != null) {
+      labels.add("SD card — " + sd.getAbsolutePath());
+      values.add("sd");
+    }
+
+    int checked = values.indexOf(AndroidEnv.saveLocation());
+    if(checked < 0) {
+      checked = 0;
+    }
+
+    new AlertDialog.Builder(this.activity, android.R.style.Theme_Material_Dialog_Alert)
+      .setTitle("Save location")
+      .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, w) -> {
+        AndroidEnv.setSaveLocation(values.get(w));
+        d.dismiss();
+        this.saveLocKey = null;
+        this.updateSaveLocationValue();
+      })
+      .setNegativeButton("Cancel", null)
+      .show();
+  }
+
+  /** Radio picker for where the unpacked files/ tree lives. Internal is
+   *  always offered; SD only while a removable volume is mounted. A change
+   *  flags a verified move of the tree at the next launch. */
+  private void pickGameDataLocation() {
+    final List<String> labels = new ArrayList<>();
+    final List<String> values = new ArrayList<>();
+    labels.add("Internal app storage — private, removed on uninstall");
+    values.add("internal");
+    final File sd = AndroidEnv.dataRootFor("sd");
+    if(sd != null) {
+      labels.add("SD card — " + sd.getAbsolutePath());
+      values.add("sd");
+    }
+
+    int checked = values.indexOf("sd".equals(AndroidEnv.gameDataLocation()) ? "sd" : "internal");
+    if(checked < 0) {
+      checked = 0;
+    }
+
+    new AlertDialog.Builder(this.activity, android.R.style.Theme_Material_Dialog_Alert)
+      .setTitle("Game data location")
+      .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, w) -> {
+        AndroidEnv.setGameDataLocation(values.get(w));
+        d.dismiss();
+        this.updateGameDataValue();
+      })
+      .setNegativeButton("Cancel", null)
+      .show();
+  }
+
+  // ---------------------------------------------------------------------
+  // Setup — disc picker + import
+  // ---------------------------------------------------------------------
+
+  private void launchPicker() {
+    final Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+      .addCategory(Intent.CATEGORY_OPENABLE)
+      .setType("*/*")
+      .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+    this.activity.startActivityForResult(intent, PICK_ISOS);
+  }
+
+  /** Called from MainActivity.onActivityResult while this view is showing. */
+  public void onPickerResult(final int requestCode, final int resultCode, final Intent data) {
+    if(requestCode != PICK_ISOS || resultCode != Activity.RESULT_OK || data == null) {
+      return;
+    }
+
+    final List<Uri> uris = new ArrayList<>();
+    final ClipData clip = data.getClipData();
+    if(clip != null) {
+      for(int i = 0; i < clip.getItemCount(); i++) {
+        uris.add(clip.getItemAt(i).getUri());
+      }
+    } else if(data.getData() != null) {
+      uris.add(data.getData());
+    }
+
+    if(!uris.isEmpty()) {
+      this.importUris(uris);
+    }
+  }
+
+  private void importUris(final List<Uri> uris) {
+    if(this.importThread != null) {
+      return;
+    }
+
+    this.cancelImport = false;
+    this.post(() -> this.importPanel.setVisibility(VISIBLE));
+    this.importThread = new Thread(() -> {
+      for(int i = 0; i < uris.size() && !this.cancelImport; i++) {
+        this.copyIso(uris.get(i), i + 1, uris.size());
+      }
+
+      this.post(() -> {
+        this.importThread = null;
+        this.importPanel.setVisibility(GONE);
+        this.rescan();
+      });
+    }, "iso-import");
+    this.importThread.start();
+  }
+
+  private void copyIso(final Uri uri, final int index, final int count) {
+    String name = null;
+    long size = -1;
+    try(final Cursor cursor = this.activity.getContentResolver().query(uri, null, null, null, null)) {
+      if(cursor != null && cursor.moveToFirst()) {
+        final int nameCol = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+        final int sizeCol = cursor.getColumnIndex(OpenableColumns.SIZE);
+        if(nameCol >= 0) {
+          name = cursor.getString(nameCol);
+        }
+        if(sizeCol >= 0) {
+          size = cursor.getLong(sizeCol);
+        }
+      }
+    } catch(final RuntimeException e) {
+      Log.w(TAG, "Failed to query picked file metadata", e);
+    }
+
+    if(name == null || name.isEmpty()) {
+      name = "disc-" + index + ".bin";
+    }
+    name = new File(name).getName(); // strip any path components
+
+    // When shared storage access is granted, stage into Documents/Severed
+    // Chains/ISOs so the files stay user-managed; the unpacker scans both.
+    final File destDir = AndroidEnv.isoDestDir();
+    //noinspection ResultOfMethodCallIgnored
+    destDir.mkdirs();
+
+    final File existing = new File(destDir, name);
+    if(size > 0 && existing.isFile() && existing.length() == size) {
+      this.updateProgress(index, count, name + " already imported", 1.0f);
+      return;
+    }
+
+    final File dest = existing.exists() ? this.uniqueName(destDir, name) : existing;
+    final File part = new File(destDir, dest.getName() + ".part");
+
+    try(final InputStream in = this.activity.getContentResolver().openInputStream(uri);
+        final FileOutputStream out = new FileOutputStream(part)) {
+      if(in == null) {
+        throw new IOException("Could not open picked file");
+      }
+
+      final byte[] buffer = new byte[256 * 1024];
+      long copied = 0;
+      int read;
+      while((read = in.read(buffer)) >= 0) {
+        if(this.cancelImport) {
+          break;
+        }
+        out.write(buffer, 0, read);
+        copied += read;
+        if(size > 0) {
+          final float frac = copied / (float)size;
+          this.updateProgress(index, count, name, frac);
+        } else {
+          this.updateProgress(index, count, name + " (" + copied / 1_048_576 + " MB)", -1);
+        }
+      }
+
+      if(this.cancelImport || (size > 0 && copied < size)) {
+        part.delete();
+        this.updateProgress(index, count, this.cancelImport ? "Import cancelled" : "Import truncated — try again", -1);
+        return;
+      }
+
+      if(!part.renameTo(dest)) {
+        part.delete();
+        throw new IOException("Failed to move imported file into place");
+      }
+
+      final long total = copied;
+      this.updateProgress(index, count, name + " (" + total / 1_048_576 + " MB) done", 1.0f);
+      Log.i(TAG, "Imported " + dest);
+    } catch(final IOException | RuntimeException e) {
+      Log.e(TAG, "ISO import failed", e);
+      part.delete();
+      final String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+      this.updateProgress(index, count, "Import failed: " + msg, -1);
+    }
+  }
+
+  private File uniqueName(final File dir, final String name) {
+    final int dot = name.lastIndexOf('.');
+    final String base = dot > 0 ? name.substring(0, dot) : name;
+    final String ext = dot > 0 ? name.substring(dot) : "";
+
+    for(int i = 1; ; i++) {
+      final File candidate = new File(dir, base + " (" + i + ")" + ext);
+      if(!candidate.exists()) {
+        return candidate;
+      }
+    }
+  }
+
+  private void updateProgress(final int index, final int count, final String text, final float frac) {
+    this.post(() -> {
+      this.progressText.setText("File " + index + "/" + count + ": " + text);
+      if(frac >= 0) {
+        this.progressBar.setIndeterminate(false);
+        this.progressBar.setProgress((int)(frac * 1000));
+      } else {
+        this.progressBar.setIndeterminate(true);
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Setup — disc scan
+  // ---------------------------------------------------------------------
+
+  private void rescan() {
+    this.updateStorageValue();
+    this.updateSaveLocationValue();
+    this.updateGameDataValue();
+
+    final File[] discs = new File[4];
+    final DiscImage.Info[] infos = new DiscImage.Info[4];
+    final List<String> other = new ArrayList<>();
+    int found = 0;
+
+    for(final java.nio.file.Path dir : AndroidEnv.isoDirs()) {
+      final File[] files = dir.toFile().listFiles();
+      if(files == null) {
+        continue;
+      }
+
+      for(final File file : files) {
+        if(!file.isFile() || file.getName().endsWith(".part")) {
+          continue;
+        }
+
+        final DiscImage.Info info = DiscImage.detect(file.toPath());
+        final int slot = info.disc() - 1;
+
+        if(info.kind() == DiscImage.Kind.US && slot >= 0 && (discs[slot] == null || infos[slot].kind() == DiscImage.Kind.OTHER_REGION)) {
+          // A US disc displaces a wrong-region file claiming its slot
+          if(discs[slot] != null) {
+            other.add(discs[slot].getName());
+          }
+          discs[slot] = file;
+          infos[slot] = info;
+        } else if(info.kind() == DiscImage.Kind.OTHER_REGION && slot >= 0 && discs[slot] == null) {
+          // Occupies the slot so the user sees which disc it is, but flags the region
+          discs[slot] = file;
+          infos[slot] = info;
+        } else {
+          other.add(file.getName());
+        }
+      }
+    }
+
+    for(final DiscImage.Info info : infos) {
+      if(info != null && info.kind() == DiscImage.Kind.US) {
+        found++;
+      }
+    }
+
+    // The same file can be visible in both scanned dirs (internal + public);
+    // don't list names already claimed by a disc slot as unrecognized.
+    other.removeIf(name -> {
+      for(final File disc : discs) {
+        if(disc != null && disc.getName().equals(name)) {
+          return true;
+        }
+      }
+      return false;
+    });
+
+    for(int i = 0; i < 4; i++) {
+      final TextView badge = this.discBadges[i];
+      final TextView sub = this.discSubs[i];
+      if(discs[i] == null) {
+        badge.setTextColor(COLOUR_DIM);
+        sub.setText("Disc " + (i + 1) + " — not provided");
+        sub.setTextColor(COLOUR_DIM);
+      } else if(infos[i].kind() == DiscImage.Kind.US) {
+        badge.setTextColor(COLOUR_GREEN);
+        sub.setText("Disc " + (i + 1) + " — " + discs[i].getName());
+        sub.setTextColor(COLOUR_DIM);
+      } else {
+        badge.setTextColor(COLOUR_ERR);
+        sub.setText("Disc " + (i + 1) + " — " + discs[i].getName() + " (wrong region " + infos[i].region() + ")");
+        sub.setTextColor(COLOUR_ERR);
+      }
+    }
+
+    if(other.isEmpty()) {
+      this.unrecognized.setVisibility(GONE);
+    } else {
+      this.unrecognized.setText("Unrecognized files: " + String.join(", ", other));
+      this.unrecognized.setVisibility(VISIBLE);
+    }
+
+    this.statusLine.setText(found == 4
+      ? "All discs found — first boot unpacks the game data (~3 GB)"
+      : found + "/4 discs found — the engine's own unpacker runs at boot");
+
+    if(found != this.discsFound) {
+      this.discsFound = found;
+      this.refreshSetupPrimary();
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Sheets — graphics options + driver picker (normal mode)
   // ---------------------------------------------------------------------
 
   private View buildOptionsSheet() {
@@ -368,6 +1068,14 @@ public final class LauncherView extends FrameLayout {
     return sheet;
   }
 
+  private GradientDrawable topRounded(final int colour, final int radiusDp, final int strokeColour, final int strokeDp) {
+    final GradientDrawable drawable = this.rounded(colour, radiusDp, strokeColour, strokeDp);
+    drawable.setCornerRadii(new float[] {
+      this.dp(radiusDp), this.dp(radiusDp), this.dp(radiusDp), this.dp(radiusDp), 0, 0, 0, 0
+    });
+    return drawable;
+  }
+
   private FrameLayout.LayoutParams sheetLp() {
     final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
       ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
@@ -376,11 +1084,14 @@ public final class LauncherView extends FrameLayout {
   }
 
   private void openSheet(final View sheet) {
-    if(this.optionsSheet != sheet) {
+    if(this.optionsSheet != sheet && this.optionsSheet != null) {
       this.optionsSheet.setVisibility(GONE);
     }
-    if(this.driverSheet != sheet) {
+    if(this.driverSheet != sheet && this.driverSheet != null) {
       this.driverSheet.setVisibility(GONE);
+    }
+    if(this.setupSheet != sheet && this.setupSheet != null) {
+      this.setupSheet.setVisibility(GONE);
     }
     this.dim.setVisibility(VISIBLE);
     sheet.setVisibility(VISIBLE);
@@ -392,8 +1103,15 @@ public final class LauncherView extends FrameLayout {
 
   private void closeSheets() {
     this.dim.setVisibility(GONE);
-    this.optionsSheet.setVisibility(GONE);
-    this.driverSheet.setVisibility(GONE);
+    if(this.optionsSheet != null) {
+      this.optionsSheet.setVisibility(GONE);
+    }
+    if(this.driverSheet != null) {
+      this.driverSheet.setVisibility(GONE);
+    }
+    if(this.setupSheet != null) {
+      this.setupSheet.setVisibility(GONE);
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -427,6 +1145,19 @@ public final class LauncherView extends FrameLayout {
     final TextView view = this.text(label, COLOUR_DIM, 11.5f, false);
     view.setPaintFlags(view.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
     return view;
+  }
+
+  private Button primaryButton(final String label) {
+    final Button button = new Button(this.activity);
+    button.setText(label);
+    button.setAllCaps(false);
+    button.setTextColor(COLOUR_ON_GOLD);
+    button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+    button.getPaint().setFakeBoldText(true);
+    button.setBackground(new RippleDrawable(ColorStateList.valueOf(COLOUR_RIPPLE),
+      this.rounded(COLOUR_GOLD, 26, 0, 0), null));
+    button.setPadding(this.dp(20), 0, this.dp(20), 0);
+    return button;
   }
 
   private GradientDrawable radioDrawable(final boolean on) {
@@ -484,28 +1215,6 @@ public final class LauncherView extends FrameLayout {
       drawable.setStroke(this.dp(strokeDp), strokeColour);
     }
     return drawable;
-  }
-
-  private GradientDrawable topRounded(final int colour, final int radiusDp, final int strokeColour, final int strokeDp) {
-    final GradientDrawable drawable = this.rounded(colour, radiusDp, strokeColour, strokeDp);
-    drawable.setCornerRadii(new float[] {
-      this.dp(radiusDp), this.dp(radiusDp), this.dp(radiusDp), this.dp(radiusDp), 0, 0, 0, 0});
-    return drawable;
-  }
-
-  private RippleDrawable ripple(final GradientDrawable content) {
-    return new RippleDrawable(ColorStateList.valueOf(COLOUR_RIPPLE), content, null);
-  }
-
-  private Button primaryButton(final String label) {
-    final Button button = new Button(this.activity);
-    button.setText(label);
-    button.setAllCaps(false);
-    button.setTextColor(COLOUR_ON_GOLD);
-    button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-    button.getPaint().setFakeBoldText(true);
-    button.setBackground(this.ripple(this.rounded(COLOUR_GOLD, 12, 0, 0)));
-    return button;
   }
 
   private int dp(final int value) {

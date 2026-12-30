@@ -88,8 +88,10 @@ the missing desktop APIs).
   Xbox/Switch prompt sets; physical gamepads pass through upstream's path.
 - **Tooling/inspection**: `GameInspector` exposes a loopback live-text
   screen feed + accessibility nodes so automated testing works without
-  screenshots; `CrashReporter` relays crash logs; `SetupView` runs the
-  first-boot disc setup (SAF picker + internal `isos/` fallback).
+  screenshots; `CrashReporter` relays crash logs; `LauncherView` is the
+  single pre-launch screen — normal mode offers Launch + renderer/driver
+  sheets, setup mode (no unpacked game data or `force_setup`) stages disc
+  images (SAF picker + internal `isos/` fallback) behind the same shell.
 - **Storage**: `Documents/Severed Chains/` holds only user-facing dirs —
   `Saves/`, `ISOs/` and `logs/` (newest 10 files). `files/` and config
   state live in the app-private filesDir via `JdkCompat.base`; there is
