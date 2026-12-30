@@ -83,6 +83,9 @@ public final class LauncherView extends FrameLayout {
   private final Activity activity;
   private final Runnable onLaunch;
   private final boolean setupMode;
+  /** Max width for center-column content — capped at the screen width so
+   *  fixed-dp widgets don't clip off-screen on low-DPI phones. */
+  private int contentWidth;
 
   private final View dim;
   private View optionsSheet;
@@ -134,6 +137,11 @@ public final class LauncherView extends FrameLayout {
     // drop-ins from Documents/Severed Chains/drivers/.
     TurnipLibs.sync();
 
+    // Center-column widgets cap at screen width minus padding so nothing
+    // renders off-screen on narrow/low-DPI phones.
+    this.contentWidth = Math.min(this.dp(480),
+      this.getResources().getDisplayMetrics().widthPixels - this.dp(48));
+
     // --- Center column -----------------------------------------------------
     final ScrollView scroll = new ScrollView(activity);
     scroll.setFillViewport(true);
@@ -154,7 +162,7 @@ public final class LauncherView extends FrameLayout {
     this.banner.setBackground(this.rounded(COLOUR_WARN_BG, 12, COLOUR_WARN_LINE, 1));
     this.banner.setPadding(this.dp(16), this.dp(10), this.dp(16), this.dp(10));
     final LinearLayout.LayoutParams bannerLp = new LinearLayout.LayoutParams(
-      this.dp(460), ViewGroup.LayoutParams.WRAP_CONTENT);
+      Math.min(this.dp(460), this.contentWidth), ViewGroup.LayoutParams.WRAP_CONTENT);
     bannerLp.bottomMargin = this.dp(20);
     col.addView(this.banner, bannerLp);
 
@@ -169,7 +177,7 @@ public final class LauncherView extends FrameLayout {
       "sc_logo", "drawable", activity.getPackageName()));
     logo.setAdjustViewBounds(true);
     final LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(
-      this.dp(340), ViewGroup.LayoutParams.WRAP_CONTENT);
+      Math.min(this.dp(340), this.contentWidth), ViewGroup.LayoutParams.WRAP_CONTENT);
     logoLp.bottomMargin = this.dp(18);
     col.addView(logo, logoLp);
 
@@ -220,7 +228,8 @@ public final class LauncherView extends FrameLayout {
 
   private void buildLauncherColumn(final LinearLayout col) {
     this.primary = this.primaryButton("Launch");
-    final LinearLayout.LayoutParams launchLp = new LinearLayout.LayoutParams(this.dp(280), this.dp(52));
+    final LinearLayout.LayoutParams launchLp = new LinearLayout.LayoutParams(
+      Math.min(this.dp(280), this.contentWidth), this.dp(52));
     launchLp.bottomMargin = this.dp(14);
     col.addView(this.primary, launchLp);
     this.primary.setOnClickListener(v -> this.onLaunch.run());
@@ -258,7 +267,7 @@ public final class LauncherView extends FrameLayout {
     card.setBackground(this.rounded(COLOUR_CARD, 12, COLOUR_LINE, 1));
     card.setPadding(this.dp(18), this.dp(14), this.dp(18), this.dp(14));
     final LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-      this.dp(480), ViewGroup.LayoutParams.WRAP_CONTENT);
+      this.contentWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
     cardLp.bottomMargin = this.dp(18);
     col.addView(card, cardLp);
 
@@ -300,7 +309,7 @@ public final class LauncherView extends FrameLayout {
     this.importPanel.setPadding(this.dp(16), this.dp(12), this.dp(16), this.dp(12));
     this.importPanel.setVisibility(GONE);
     final LinearLayout.LayoutParams importLp = new LinearLayout.LayoutParams(
-      this.dp(480), ViewGroup.LayoutParams.WRAP_CONTENT);
+      this.contentWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
     importLp.bottomMargin = this.dp(14);
     col.addView(this.importPanel, importLp);
 
@@ -319,7 +328,8 @@ public final class LauncherView extends FrameLayout {
     this.importPanel.addView(cancel);
 
     this.primary = this.primaryButton("Choose disc images…");
-    final LinearLayout.LayoutParams primaryLp = new LinearLayout.LayoutParams(this.dp(280), this.dp(52));
+    final LinearLayout.LayoutParams primaryLp = new LinearLayout.LayoutParams(
+      Math.min(this.dp(280), this.contentWidth), this.dp(52));
     primaryLp.bottomMargin = this.dp(14);
     col.addView(this.primary, primaryLp);
 
@@ -1071,7 +1081,11 @@ public final class LauncherView extends FrameLayout {
   private FrameLayout.LayoutParams sheetLp() {
     final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
       ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-    lp.leftMargin = lp.rightMargin = this.dp(160);   // centered sheet on landscape
+    // Centered sheet on wide screens; near-full-width on narrow ones —
+    // margins clamp so the sheet never renders off-screen at low DPI.
+    final int margin = Math.min(this.dp(160), Math.max(this.dp(8),
+      (this.getResources().getDisplayMetrics().widthPixels - this.dp(440)) / 2));
+    lp.leftMargin = lp.rightMargin = margin;
     return lp;
   }
 
