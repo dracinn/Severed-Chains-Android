@@ -111,7 +111,10 @@ the missing desktop APIs).
   are suppressed and the IconTurnOrder mod renders regardless of config so
   the dashboard gets icon art. On foldables a `TYPE_HINGE_ANGLE` sensor
   (API 30+, 30–160° = half-opened) triggers the same dashboard as an
-  in-window sibling — game surface on the top half, dashboard centred 4:3
+  in-window sibling — book-style devices only: the window must be
+  landscape (laptop posture), which excludes flip-style foldables whose
+  flex posture stays portrait — game surface on the top half, dashboard
+  centred 4:3
   in the bottom half, touch controls split into the side strips (SEL left,
   STA right) via `TouchControlsView.setFolded`. Both paths feed data
   through `PartyFeed`/`LiveParty` (`AndroidWindow.onDraw` ticks it) — the

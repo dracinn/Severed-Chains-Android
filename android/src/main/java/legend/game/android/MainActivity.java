@@ -422,6 +422,8 @@ public final class MainActivity extends Activity {
   @Override
   public void onConfigurationChanged(final Configuration newConfig) {
     super.onConfigurationChanged(newConfig);
+    // Rotating out of laptop posture while half-folded drops the fold layout
+    this.updateFoldMode();
     this.applySurfaceLayout();
   }
 
@@ -593,7 +595,13 @@ public final class MainActivity extends Activity {
    *  same PartyFeed pipeline feeds it — PartyFeed.connected() goes true,
    *  so all dashboard semantics (turn routing, HUD hiding) apply. */
   private void updateFoldMode() {
-    final boolean active = this.folded && this.secondScreenEnabled && this.gameUi;
+    // Book-style foldables only: in laptop posture the window is landscape
+    // and each half is a landscape region. Flip-style devices (which unfold
+    // to portrait) keep a portrait window in their half-opened flex posture,
+    // so this gate excludes them — as does a book foldable held like an
+    // open book, where the fold is vertical and the layout would straddle it.
+    final boolean landscape = this.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+    final boolean active = this.folded && landscape && this.secondScreenEnabled && this.gameUi;
     if(active && this.foldDashboard == null) {
       this.foldDashboard = new PartyDashboard(this);
       this.foldDashboard.addOnAttachStateChangeListener(new PartyFeed(this.foldDashboard));
