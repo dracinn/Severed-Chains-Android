@@ -9,4 +9,3 @@ pluginManagement {
 rootProject.name = 'lod-game'
 
 include ':android'
-include ':macos'

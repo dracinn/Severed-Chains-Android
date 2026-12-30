@@ -302,18 +302,43 @@ public class TouchControlsView extends View {
   }
 
   /** Top of the controls band: 0 in landscape; in portrait the game is a
-   *  4:3 band across the top and all controls live below it. */
+   *  4:3 band across the top and all controls live below it. Folded is the
+   *  half-opened foldable layout: game on the top half, dashboard centred
+   *  4:3 on the bottom half, controls split into the two side strips. */
   private float layoutTop;
   private float layoutH;
   private boolean portrait;
+  private volatile boolean folded;
+  /** Side-strip geometry in folded mode, refreshed by layout(). */
+  private float foldLeftCx;
+  private float foldRightCx;
+  private float foldSideW;
+
+  /** Half-opened foldable layout toggle — UI thread via MainActivity. */
+  public void setFolded(final boolean folded) {
+    this.folded = folded;
+    if(this.dp != 0) {
+      this.layout();
+    }
+    this.invalidate();
+  }
+
+  private float foldDashW() {
+    return Math.min(this.getWidth(), this.layoutH * (4f / 3f));
+  }
 
   private void layout() {
     final float w = this.getWidth();
     final float h = this.getHeight();
-    this.portrait = h > w;
+    this.portrait = h > w && !this.folded;
     final boolean portrait = this.portrait;
-    this.layoutTop = portrait ? w * 0.75f : 0.0f;
+    this.layoutTop = this.folded ? h * 0.5f : (portrait ? w * 0.75f : 0.0f);
     this.layoutH = h - this.layoutTop;
+    if(this.folded) {
+      this.foldSideW = (w - this.foldDashW()) / 2f;
+      this.foldLeftCx = this.foldSideW / 2f;
+      this.foldRightCx = w - this.foldSideW / 2f;
+    }
     this.dp = this.getResources().getDisplayMetrics().density;
     this.labelPaint.setTextSize(14 * this.dp);
     this.rimPaint.setStrokeWidth(2.2f * this.dp);
@@ -334,27 +359,31 @@ public class TouchControlsView extends View {
     // Floating stick rests in the left pillarbox margin and anchors anywhere
     // in the left zone; controls keep priority so the zone may overlap them.
     // Portrait: the locked layout the user positioned (upper-left rest ring)
-    this.stickHomeX = w * (this.moveControl == TouchMoveControl.STICK ? (portrait ? 0.26f : 0.175f) : (portrait ? 0.26f : 0.08f));
-    this.stickHomeY = this.layoutTop + this.layoutH * (this.moveControl == TouchMoveControl.STICK ? (portrait ? 0.45f : 0.70f) : (portrait ? 0.29f : 0.62f));
-    if(!portrait && this.stickCxN >= 0.0f && this.stickCxN <= 1.0f && this.stickCyN >= 0.0f && this.stickCyN <= 1.0f) {
+    this.stickHomeX = this.folded ? this.foldLeftCx : w * (this.moveControl == TouchMoveControl.STICK ? (portrait ? 0.26f : 0.175f) : (portrait ? 0.26f : 0.08f));
+    this.stickHomeY = this.folded ? this.layoutTop + this.layoutH * 0.34f : this.layoutTop + this.layoutH * (this.moveControl == TouchMoveControl.STICK ? (portrait ? 0.45f : 0.70f) : (portrait ? 0.29f : 0.62f));
+    if(!portrait && !this.folded && this.stickCxN >= 0.0f && this.stickCxN <= 1.0f && this.stickCyN >= 0.0f && this.stickCyN <= 1.0f) {
       this.stickHomeX = this.stickCxN * w;
       this.stickHomeY = this.layoutTop + this.stickCyN * this.layoutH;
     }
     this.stickR = 60 * this.dp;
-    this.stickZoneRight = w * 0.30f;
-    // Portrait band is shallow — give the stick the whole band instead of a
-    // sliver
-    this.stickZoneTop = this.layoutTop + this.layoutH * (portrait ? 0.0f : 0.25f);
-    this.stickZoneBottom = this.layoutTop + this.layoutH * (portrait ? 1.0f : 0.92f);
+    // Folded keeps the stick in the left strip — the dashboard box is off-limits.
+    this.stickZoneRight = this.folded ? this.foldSideW : w * 0.30f;
+    // Portrait and folded bands are shallow — give the stick the whole band
+    // instead of a sliver
+    this.stickZoneTop = this.layoutTop + this.layoutH * (portrait || this.folded ? 0.0f : 0.25f);
+    this.stickZoneBottom = this.layoutTop + this.layoutH * (portrait || this.folded ? 1.0f : 0.92f);
 
     // Face-button diamond; position/scale come from config (drag the centre
     // gap to move, pinch to resize)
     // Portrait uses the fixed band layout the user positioned — bigger
     // cluster, centre-right. Persisted positions only apply in landscape.
-    this.faceScale = portrait ? 1.3f : Math.max(MIN_FACE_SCALE, Math.min(MAX_FACE_SCALE, this.faceScaleN));
+    this.faceScale = portrait ? 1.3f : this.folded ? Math.max(0.85f, Math.min(1.25f, this.layoutH / (360f * this.dp))) : Math.max(MIN_FACE_SCALE, Math.min(MAX_FACE_SCALE, this.faceScaleN));
     if(portrait) {
       this.faceCx = w * 0.70f;
       this.faceCy = this.layoutTop + this.layoutH * 0.43f;
+    } else if(this.folded) {
+      this.faceCx = this.foldRightCx;
+      this.faceCy = this.layoutTop + this.layoutH * 0.45f;
     } else if(this.faceMovePointerId == -1 && this.faceScalePointerId == -1) {
       this.faceCx = this.faceCxN * w;
       this.faceCy = this.layoutTop + this.faceCyN * this.layoutH;
@@ -366,33 +395,34 @@ public class TouchControlsView extends View {
     this.layoutFaceCluster();
     this.controls.addAll(this.faceCtrls);
 
-    // Shoulder pills along the top edge
+    // Shoulder pills along the top edge (folded: centred pairs in each strip)
     final float sw = 72 * this.dp;
     final float sh = 34 * this.dp;
-    final float sy = sh / 2 + this.layoutTop + this.layoutH * 0.02f;
+    final float sy = sh / 2 + this.layoutTop + this.layoutH * (this.folded ? 0.06f : 0.02f);
     final Ctrl l2 = Ctrl.axis("L2", InputAxis.LEFT_TRIGGER);
-    l2.x = w * 0.04f + sw / 2; l2.y = sy; l2.pw = sw; l2.ph = sh;
+    l2.x = this.folded ? this.foldLeftCx - sw / 2 - 7 * this.dp : w * 0.04f + sw / 2; l2.y = sy; l2.pw = sw; l2.ph = sh;
     this.controls.add(l2);
     final Ctrl l1 = Ctrl.button("L1", InputButton.LEFT_BUMPER);
     l1.x = l2.x + sw + 14 * this.dp; l1.y = sy; l1.pw = sw; l1.ph = sh;
     this.controls.add(l1);
     final Ctrl r2 = Ctrl.axis("R2", InputAxis.RIGHT_TRIGGER);
-    r2.x = w * 0.96f - sw / 2; r2.y = sy; r2.pw = sw; r2.ph = sh;
+    r2.x = this.folded ? this.foldRightCx + sw / 2 + 7 * this.dp : w * 0.96f - sw / 2; r2.y = sy; r2.pw = sw; r2.ph = sh;
     this.controls.add(r2);
     final Ctrl r1 = Ctrl.button("R1", InputButton.RIGHT_BUMPER);
     r1.x = r2.x - sw - 14 * this.dp; r1.y = sy; r1.pw = sw; r1.ph = sh;
     this.controls.add(r1);
 
-    // Select / Start pills centred at the bottom edge
+    // Select / Start pills at the bottom edge — centred normally, pushed to
+    // the far left/right sides in folded mode
     final float mw = 58 * this.dp;
     final float mh = 26 * this.dp;
-    final float my = this.layoutTop + this.layoutH * (this.portrait ? 0.95f : 0.94f);
+    final float my = this.layoutTop + this.layoutH * (this.portrait ? 0.95f : this.folded ? 0.90f : 0.94f);
     final float mcx = w * 0.5f;
     final Ctrl select = Ctrl.button("SEL", InputButton.SELECT);
-    select.x = mcx - mw / 2 - 8 * this.dp; select.y = my; select.pw = mw; select.ph = mh;
+    select.x = this.folded ? w * 0.02f + mw / 2 : mcx - mw / 2 - 8 * this.dp; select.y = my; select.pw = mw; select.ph = mh;
     this.controls.add(select);
     final Ctrl start = Ctrl.button("STA", InputButton.START);
-    start.x = mcx + mw / 2 + 8 * this.dp; start.y = my; start.pw = mw; start.ph = mh;
+    start.x = this.folded ? w * 0.98f - mw / 2 : mcx + mw / 2 + 8 * this.dp; start.y = my; start.pw = mw; start.ph = mh;
     this.controls.add(start);
   }
 
@@ -426,7 +456,7 @@ public class TouchControlsView extends View {
 
     // Keep the cluster centre where at least part of it stays reachable;
     // portrait has no pillar margin, so the whole cluster stays on-screen
-    final float fEdge = this.faceBoundR * (this.portrait ? 1.0f : 0.4f);
+    final float fEdge = this.faceBoundR * (this.portrait || this.folded ? 1.0f : 0.4f);
     this.faceCx = Math.max(fEdge, Math.min(w - fEdge, this.faceCx));
     this.faceCy = Math.max(this.layoutTop + fEdge, Math.min(this.layoutTop + this.layoutH - fEdge, this.faceCy));
 
@@ -441,7 +471,7 @@ public class TouchControlsView extends View {
    *  portrait where the band layout invites custom positioning. */
   /** Portrait layout is fixed; only a landscape solo d-pad is adjustable. */
   private boolean dpadAdjustable() {
-    return this.moveControl == TouchMoveControl.DPAD && !this.portrait;
+    return this.moveControl == TouchMoveControl.DPAD && !this.portrait && !this.folded;
   }
 
   /** Positions the d-pad discs around the current centre/scale. */
@@ -450,7 +480,7 @@ public class TouchControlsView extends View {
     final float h = this.getHeight();
     // Portrait locks to the user's larger pad; only a landscape solo d-pad
     // uses the adjustable scale
-    final float scale = this.portrait ? 1.45f : (this.dpadAdjustable() ? this.dpadScale : 1.0f);
+    final float scale = this.portrait ? 1.45f : this.folded ? Math.max(0.85f, Math.min(1.25f, this.layoutH / (360f * this.dp))) : (this.dpadAdjustable() ? this.dpadScale : 1.0f);
     final float off = DPAD_OFF_DP * this.dp * scale;
     final float br = DPAD_R_DP * this.dp * scale;
     this.dpadBoundR = off + br + 12 * this.dp;
@@ -462,7 +492,10 @@ public class TouchControlsView extends View {
     // BOTH sits low-right of the stick, a solo d-pad centres between them.
     // A drag in progress owns the centre until it persists on release.
     if(this.dpadMovePointerId == -1) {
-      if(this.dpadAdjustable() && this.dpadCxN >= 0.0f && this.dpadCxN <= 1.0f && this.dpadCyN >= 0.0f && this.dpadCyN <= 1.0f) {
+      if(this.folded) {
+        this.dpadCx = this.foldLeftCx;
+        this.dpadCy = this.layoutTop + this.layoutH * 0.74f;
+      } else if(this.dpadAdjustable() && this.dpadCxN >= 0.0f && this.dpadCxN <= 1.0f && this.dpadCyN >= 0.0f && this.dpadCyN <= 1.0f) {
         this.dpadCx = this.dpadCxN * w;
         this.dpadCy = this.layoutTop + this.dpadCyN * this.layoutH;
       } else {
@@ -473,7 +506,7 @@ public class TouchControlsView extends View {
 
     // Keep the centre where at least part of it stays reachable;
     // portrait has no pillar margin, so the whole pad stays on-screen
-    final float dEdge = this.dpadBoundR * (this.portrait ? 1.0f : 0.4f);
+    final float dEdge = this.dpadBoundR * (this.portrait || this.folded ? 1.0f : 0.4f);
     this.dpadCx = Math.max(dEdge, Math.min(w - dEdge, this.dpadCx));
     this.dpadCy = Math.max(this.layoutTop + dEdge, Math.min(this.layoutTop + this.layoutH - dEdge, this.dpadCy));
 
@@ -655,7 +688,7 @@ public class TouchControlsView extends View {
           this.dpadPinchStartCy = this.dpadCy;
           this.dpadPinchStartMidX = (x + this.dpadMoveX) * 0.5f;
           this.dpadPinchStartMidY = (y + this.dpadMoveY) * 0.5f;
-        } else if(!this.portrait && this.faceMovePointerId == -1 && this.inFaceHub(x, y)) {
+        } else if(!this.portrait && !this.folded && this.faceMovePointerId == -1 && this.inFaceHub(x, y)) {
           // Centre grip is claimed before the buttons: it may overlap the
           // inner edge of the discs at small scales, which is the tradeoff
           // for keeping a shrunken cluster grabbable.
@@ -688,7 +721,7 @@ public class TouchControlsView extends View {
           this.gestureConsumed = true;
           this.active.put(id, new float[] {x, y});
           this.invalidate();
-        } else if(!this.portrait && this.faceMovePointerId == -1 && this.inFaceCluster(x, y)) {
+        } else if(!this.portrait && !this.folded && this.faceMovePointerId == -1 && this.inFaceCluster(x, y)) {
           // Finger in the empty middle of the diamond: drag to move the cluster
           this.faceMovePointerId = id;
           this.faceMoveX = x;
@@ -930,7 +963,7 @@ public class TouchControlsView extends View {
     if(this.moveControl != TouchMoveControl.DPAD) {
       n++;
     }
-    if(!this.portrait) {
+    if(!this.portrait && !this.folded) {
       n++;
     }
     if(this.dpadAdjustable()) {
@@ -955,7 +988,7 @@ public class TouchControlsView extends View {
     if(this.moveControl != TouchMoveControl.DPAD && i-- == 0) {
       return new Rect(0, (int)this.stickZoneTop, (int)this.stickZoneRight, (int)this.stickZoneBottom);
     }
-    if(!this.portrait && i-- == 0) {
+    if(!this.portrait && !this.folded && i-- == 0) {
       return discRect(this.faceCx, this.faceCy, this.faceHubR);
     }
     if(this.dpadAdjustable() && i == 0) {
@@ -977,7 +1010,7 @@ public class TouchControlsView extends View {
     if(this.moveControl != TouchMoveControl.DPAD && i-- == 0) {
       return "Left analog stick";
     }
-    if(!this.portrait && i-- == 0) {
+    if(!this.portrait && !this.folded && i-- == 0) {
       return "Move face buttons";
     }
     if(this.dpadAdjustable() && i == 0) {

@@ -44,9 +44,15 @@ public final class MainActivity extends Activity {
   private LauncherView launcherView;
   private boolean gameUi;
   private SecondaryDisplayController secondScreen;
+  private PartyDashboard foldDashboard;
   private boolean touchControlsSuppressed;
+  private boolean secondScreenEnabled = true;
+  private boolean folded;
+  private android.hardware.Sensor hingeSensor;
+  private android.hardware.SensorEventListener hingeListener;
   private int mousePointerId = -1;
   private final int[] viewLoc = new int[2];
+  private final int[] dashLoc = new int[2];
 
   @Override
   protected void onCreate(final Bundle savedInstanceState) {
@@ -95,6 +101,21 @@ public final class MainActivity extends Activity {
     }
 
     this.secondScreen = new SecondaryDisplayController(this);
+    // Foldables report a hinge angle — a half-opened device (tabletop/book
+    // posture) treats its lower half like the second-screen dashboard.
+    if(android.os.Build.VERSION.SDK_INT >= 30) {
+      this.hingeSensor = ((android.hardware.SensorManager)this.getSystemService(SENSOR_SERVICE))
+        .getDefaultSensor(android.hardware.Sensor.TYPE_HINGE_ANGLE);
+      if(this.hingeSensor != null) {
+        this.hingeListener = new android.hardware.SensorEventListener() {
+          @Override public void onSensorChanged(final android.hardware.SensorEvent event) {
+            // ~0° closed, ~180° flat open (some devices report up to 360)
+            MainActivity.this.setFolded(event.values[0] > 30.0f && event.values[0] < 160.0f);
+          }
+          @Override public void onAccuracyChanged(final android.hardware.Sensor sensor, final int accuracy) {}
+        };
+      }
+    }
     DashboardPrefs.load(this);
     AndroidEnv.init(this);
     AndroidEnv.setActivity(this);
@@ -330,6 +351,9 @@ public final class MainActivity extends Activity {
     root.addView(this.perfOverlay, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
     this.setContentView(root);
     this.applySurfaceLayout();
+    // The hinge may already report half-opened from the launcher screen —
+    // gameUi only flips here, so re-evaluate the fold layout now.
+    this.updateFoldMode();
 
     this.surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
       @Override
@@ -359,8 +383,20 @@ public final class MainActivity extends Activity {
     if(this.surfaceView == null) {
       return;
     }
-    final boolean portrait = this.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
-    if(portrait) {
+    final boolean foldMode = this.foldDashboard != null;
+    final boolean portrait = !foldMode && this.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+    if(foldMode) {
+      // Top half is the game surface; the dashboard sits centred 4:3 in the
+      // bottom half and the touch controls split into the side strips.
+      final android.util.DisplayMetrics m = this.getResources().getDisplayMetrics();
+      final int bandH = m.heightPixels - m.heightPixels / 2;
+      this.surfaceView.setLayoutParams(new FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.MATCH_PARENT, m.heightPixels / 2, Gravity.TOP));
+      final int dashW = Math.min(m.widthPixels, Math.round(bandH * 4f / 3f));
+      final int dashH = Math.round(dashW * 3f / 4f);
+      this.foldDashboard.setLayoutParams(new FrameLayout.LayoutParams(
+        dashW, dashH, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM));
+    } else if(portrait) {
       final int widthPx = this.getResources().getDisplayMetrics().widthPixels;
       this.surfaceView.setLayoutParams(new FrameLayout.LayoutParams(
         FrameLayout.LayoutParams.MATCH_PARENT, Math.round(widthPx * 0.75f), Gravity.TOP));
@@ -429,6 +465,22 @@ public final class MainActivity extends Activity {
   public boolean dispatchTouchEvent(final MotionEvent event) {
     if(!this.gameUi) {
       return super.dispatchTouchEvent(event);
+    }
+
+    // A folded dashboard owns its rect — it is touch-interactive (items,
+    // tabs, pages), so route its touches in view-local coords before the
+    // controls/mouse path sees them.
+    if(this.foldDashboard != null && this.foldDashboard.isShown()) {
+      this.foldDashboard.getLocationInWindow(this.dashLoc);
+      if(event.getX() >= this.dashLoc[0] && event.getX() < this.dashLoc[0] + this.foldDashboard.getWidth()
+        && event.getY() >= this.dashLoc[1] && event.getY() < this.dashLoc[1] + this.foldDashboard.getHeight()) {
+        event.offsetLocation(-this.dashLoc[0], -this.dashLoc[1]);
+        try {
+          return this.foldDashboard.dispatchTouchEvent(event);
+        } finally {
+          event.offsetLocation(this.dashLoc[0], this.dashLoc[1]);
+        }
+      }
     }
 
     // Events arrive in window coordinates but hit-testing and the mouse path
@@ -523,7 +575,37 @@ public final class MainActivity extends Activity {
   /** Called on the UI thread via AndroidEnv.setSecondScreen — the config
    *  toggle lives on the game thread. */
   void setSecondScreen(final boolean enabled) {
+    this.secondScreenEnabled = enabled;
     this.secondScreen.setEnabled(enabled);
+    this.updateFoldMode();
+  }
+
+  /** Called by the hinge-angle listener on the UI thread. */
+  private void setFolded(final boolean folded) {
+    if(this.folded != folded) {
+      this.folded = folded;
+      this.updateFoldMode();
+    }
+  }
+
+  /** Half-opened foldable: embed the party dashboard in the bottom half of
+   *  the window and split the touch controls into the side strips. The
+   *  same PartyFeed pipeline feeds it — PartyFeed.connected() goes true,
+   *  so all dashboard semantics (turn routing, HUD hiding) apply. */
+  private void updateFoldMode() {
+    final boolean active = this.folded && this.secondScreenEnabled && this.gameUi;
+    if(active && this.foldDashboard == null) {
+      this.foldDashboard = new PartyDashboard(this);
+      this.foldDashboard.addOnAttachStateChangeListener(new PartyFeed(this.foldDashboard));
+      this.gameRoot.addView(this.foldDashboard);
+    } else if(!active && this.foldDashboard != null) {
+      this.gameRoot.removeView(this.foldDashboard);
+      this.foldDashboard = null;
+    }
+    if(this.touchControls != null) {
+      this.touchControls.setFolded(active);
+    }
+    this.applySurfaceLayout();
   }
 
   /** Dual-screen attach hides the overlay — the device has physical controls
@@ -539,10 +621,18 @@ public final class MainActivity extends Activity {
   protected void onStart() {
     super.onStart();
     this.secondScreen.start();
+    if(this.hingeListener != null) {
+      ((android.hardware.SensorManager)this.getSystemService(SENSOR_SERVICE))
+        .registerListener(this.hingeListener, this.hingeSensor, android.hardware.SensorManager.SENSOR_DELAY_UI);
+    }
   }
 
   @Override
   protected void onStop() {
+    if(this.hingeListener != null) {
+      ((android.hardware.SensorManager)this.getSystemService(SENSOR_SERVICE))
+        .unregisterListener(this.hingeListener);
+    }
     this.secondScreen.stop();
     super.onStop();
   }

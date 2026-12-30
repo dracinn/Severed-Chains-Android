@@ -8,8 +8,9 @@ any build file or platform directory.
 An in-tree multi-platform port of
 [Severed Chains](https://github.com/Legend-of-Dragoon-Modding/Severed-Chains),
 the fan-made Java rebuild of The Legend of Dragoon. Android is the reference
-port; macOS follows the same architecture; iOS, Windows and Linux use the
-same pattern when their subprojects land.
+port; iOS, Windows and Linux use the same pattern when their subprojects
+land. (A macOS subproject existed briefly and was removed — the upstream
+desktop jar already covers macOS dev.)
 
 ## The one rule that matters
 
@@ -31,7 +32,6 @@ tools/fontgen/           OFL TTF + atlas generator (:generateCopyrightFont → b
 isos/                    local dev discs ONLY (.gitignore '*')
 
 android/                 Android subproject (reference implementation)
-macos/                   macOS subproject (.app + ANGLE-over-Metal)
 ios/                     future iOS subproject
 windows/                 future Windows subproject
 linux/                   future Linux subproject
@@ -40,7 +40,7 @@ linux/                   future Linux subproject
 ## The platform subproject pattern
 
 Every platform module implements the same pipeline. Names shown are the
-Android ones; macOS uses the same names.
+Android ones; other platforms use the same names.
 
 1. **`stageSharedSources` (Sync)** — copy the shared source roots
    (`src/main/java`, vendored mod roots) into
@@ -60,11 +60,12 @@ Android ones; macOS uses the same names.
 4. **Compile** — staged shared sources + platform glue under
    `<platform>/src/main/java` compile together into the platform jar /
    classes. Platform glue lives in `legend.game.<platform>.*` (e.g.
-   `legend.game.macos.BundleMain`) or shadows upstream classes in the same
-   package when upstream expects them (e.g. Android's LWJGL/OpenAL shims).
-5. **Package** — each platform produces its native artifact (APK, .app,
-   .ipa, .exe/.msi, AppImage/deb) from `build/dist` (or the platform's
-   standard output dir).
+   `legend.game.android.MainActivity`) or shadows upstream classes in the
+   same package when upstream expects them (e.g. Android's LWJGL/OpenAL
+   shims).
+5. **Package** — each platform produces its native artifact (APK, .ipa,
+   .exe/.msi, AppImage/deb) from `build/dist` (or the platform's standard
+   output dir).
 
 ## Platform: android/ (reference)
 
@@ -104,99 +105,22 @@ the missing desktop APIs).
   progress screen via `DataMigration` (verify-then-delete; failures
   revert the pref). Patches/config/ISOs/saves stay where they were —
   saves have their own picker.
+- **Dual-screen / foldables**: `SecondaryDisplayController` attaches a
+  `PartyDashboard` `Presentation` to `DISPLAY_CATEGORY_PRESENTATION`
+  displays (AYN Thor etc.); while a panel is attached the touch controls
+  are suppressed and the IconTurnOrder mod renders regardless of config so
+  the dashboard gets icon art. On foldables a `TYPE_HINGE_ANGLE` sensor
+  (API 30+, 30–160° = half-opened) triggers the same dashboard as an
+  in-window sibling — game surface on the top half, dashboard centred 4:3
+  in the bottom half, touch controls split into the side strips (SEL left,
+  STA right) via `TouchControlsView.setFolded`. Both paths feed data
+  through `PartyFeed`/`LiveParty` (`AndroidWindow.onDraw` ticks it) — the
+  `second_screen` config gates both.
 - **Signing**: release/debug share the keystore from
   `releaseKeystorePath`/env vars (`SIGNING_*`); `perf` build type exists
   for profiling.
 - **CI**: `.github/workflows/android.yml` builds/stamps releases.
 - **Build**: `./gradlew :android:assembleRelease` (or `assembleDebug`).
-
-## Platform: macos/
-
-`macos/build.gradle` + `macos/src/main/java/legend/game/macos/`
-(`BundleMain`, `AngleContext`, `RendererConfigEntry`). Java subproject
-reusing the shared staging pipeline — no AGP.
-
-- **Toolchain**: Java 25 (matches upstream). Classpath reuses
-  `rootProject build/libs/libs/*.jar` (the same dependency set as the
-  upstream jar — `compileOnly` against `:copyLibs`).
-- **Entry point**: `legend.game.macos.BundleMain` — splits data across two
-  roots. `~/Library/Application Support/Severed Chains` is the internal
-  cwd (chdir target): config.conf/config.dcnf, the config/ preset dir,
-  and the read-only assets (`gfx/`, `patches/`, `lang/`,
-  `gamecontrollerdb.txt`) copied out of `Contents/app` each launch.
-  `~/Documents/Severed Chains` is the user-facing dir and holds only
-  `isos/`, `mods/`, `saves/`, `files/` and `logs/` — reached via staged
-  transforms through `BundleMain.docsDir()`; the sealed bundle is never
-  written to. BundleMain also symlinks each of those five names inside
-  the cwd to its Documents counterpart so untransformed relative reads
-  (third-party mod code like `Path.of("mods", ...)`/`Path.of("files",
-  ...)`) resolve correctly. The JDK caches the boot-time cwd for
-  `toAbsolutePath`/`getAbsolutePath`, so staged transforms also fix the
-  handful of absolutizing call sites (VideoPlayer, ConfigPresetManager,
-  ConfigStorage, Main, SelfUpdater, ScriptManager/ScriptPatcher roots)
-  to resolve via `BundleMain.dataDir()`.
-- **Logs**: `GameLog` writes `debug.log`, per-run `debug-<ts>.log` and
-  `crash-<ts>.log` into `Documents/Severed Chains/logs/` and prunes to
-  the newest 10 files at startup (same cap as Android's GameLog).
-- **Rendering**: `AngleContext` creates an EGL context via JDK FFM on an
-  `SDL_Metal_CreateView`/`CAMetalLayer` surface using the bundled
-  `Contents/app/angle/libEGL.dylib` + `libGLESv2.dylib`, then validates
-  the context reports ES 3.2+. Below 3.2 (or missing libs) it returns
-  null and `SdlWindow`'s upstream GL 3.3 → native GLES 3.2 fallback
-  chain runs unchanged. All hooks are staged transforms on `SdlWindow`
-  — the upstream file is untouched.
-- **Renderer selection**: `RendererConfigEntry` registers a
-  `renderer_backend` config (AUTO / SYSTEM_GL / ANGLE_VULKAN) under
-  Graphics via a staged `CoreMod` transform, with a help tooltip noting
-  Vulkan is experimental and restart-required. `AngleContext` reads
-  `config.conf` directly at window creation (before registries exist);
-  precedence is `-Dlod.angle.backend` → persisted setting → `auto`
-  (`-Dlod.angle.disable` also forces GL). AUTO tries ANGLE Metal then
-  falls back to system GL; SYSTEM_GL skips ANGLE; ANGLE_VULKAN requests
-  ANGLE's Vulkan backend over a bundled driver (real ES 3.2 on Apple
-  Silicon). The titlebar reports the actual backend
-  `[OpenGL|Vulkan|Metal]` — set only after ES-version
-  validation so a failed ANGLE attempt correctly shows `[OpenGL]`.
-- **Vulkan driver selection**: two ICDs can be bundled — KosmicKrisp
-  (LunarG's Vulkan 1.4 on Metal 4, macOS 26+) and MoltenVK (Vulkan 1.1
-  portability). `BundleMain` emits exactly ONE ICD manifest in
-  `VK_ICD_FILENAMES`/`VK_DRIVER_FILES` because a joint list always
-  resolves to MoltenVK (the loader orders portability drivers first
-  once MoltenVK forces `VK_KHR_portability_enumeration` on). Auto
-  picks KosmicKrisp when bundled AND `os.version` ≥ 26, else MoltenVK;
-  `-Dlod.vulkan.driver=kosmickrisp|moltenvk` pins one.
-- **GS-free TMD path**: neither ANGLE backend provides geometry shaders
-  on Metal, so when `GL_MAX_GEOMETRY_OUTPUT_VERTICES == 0` the staged
-  shaders swap `tmd.vsh`/`battle_tmd.vsh` for generated `_es.vsh`
-  variants and `TmdObjLoader` carries sibling positions in vertex
-  attribs — the vertex shader then does the GS's face-level near-plane
-  cull and face-averaged `usePs1Depth` exactly (unlike Android's
-  approximating NaN-cull `-310` path).
-- **LWJGL steering**: `-Dorg.lwjgl.opengles.libname=$APPDIR/angle/
-  libGLESv2.dylib` must be a JVM property (jpackage cfg), not runtime
-  config — anything can bind the system libGL before class-init otherwise.
-- **Packaging**: `:macos:packageMacApp` → jpackage `app-image` →
-  `macos/build/dist/Severed Chains.app` — embedded JDK 25 runtime,
-  `lod-game-snapshot.jar`, `libs/`, game data, generated `.icns`,
-  `-XstartOnFirstThread` + upstream joml/add-opens flags, `-Duser.dir=
-  $APPDIR`. Version via `-PmacAppVersion`.
-- **Signing**: `:macos:signMacApp` codesigns `--deep --options runtime`
-  with `-PmacSignIdentity` (default: Developer ID cert when present in
-  keychain; skipped otherwise). Hardened-runtime entitlements: JIT,
-  unsigned-executable-memory (LWJGL/ANGLE natives),
-  disable-library-validation (Google-signed ANGLE). `:macos:verifyMacApp`
-  runs `codesign --verify --deep --strict`.
-- **ANGLE source build**: `/Volumes/Storage/angle-build` (depot_tools
-  checkout; ~25G). Point the bundler at any `libEGL`/`libGLESv2` pair with
-  `-PangleLibsDir=<dir>` — default is the Android emulator's gles_angle,
-  which only advertises ES 3.0 and is rejected at runtime. The Vulkan
-  backend additionally bundles `libMoltenVK.dylib` from Homebrew
-  (`brew install molten-vk`, picked up from `/opt/homebrew/lib` or
-  `/usr/local/lib`) plus a generated `MoltenVK_icd.json` manifest, and
-  `libvulkan_kosmickrisp.dylib` + `KosmicKrisp_LICENSE.txt` when found
-  (in `angleLibsDir`, Homebrew lib dirs, or `~/VulkanSDK/*/macOS/lib`
-  — e.g. the LunarG SDK release tarball) with a generated
-  `KosmicKrisp_icd.json`. Both drivers are optional: absent → skipped.
 
 ## Platform: android/ ANGLE (Vulkan backend)
 
@@ -204,8 +128,7 @@ Android reuses the same ANGLE checkout but Android targets only build on
 Linux — `.github/workflows/angle-android.yml` (dispatch-only) does a
 shallow pinned sync + `autoninja libEGL libGLESv2` on an ubuntu runner
 and uploads `libEGL_angle.so`/`libGLESv2_angle.so` as the
-`angle-android-arm64` artifact. The pinned rev matches the macOS
-checkout (`f64775b0d`).
+`angle-android-arm64` artifact. The pinned rev is `f64775b0d`.
 
 - **Bundling**: `bundleAngleLibs` copies the libs into
   `assets/angle/arm64-v8a/`; the APK builds pull them from
@@ -260,16 +183,15 @@ checkout (`f64775b0d`).
 
 ## Platform: ios/ (planned)
 
-Mirrors `macos/` more than `android/` (same Metal goal) with Android's
+GLES-over-Metal (ANGLE is mandatory — iOS has no system GL) with Android's
 input layer.
 
 - **Structure**: `ios/build.gradle` + `ios/src/main/java/legend/game/ios/`
   — `BundleMain` (sandbox container wiring) + `AngleContext` (iOS ANGLE
-  build, same EGL-on-CAMetalLayer path — iOS has **no** system GL, ANGLE is
-  mandatory, not optional).
-- **Rendering**: GLES-over-Metal only; same staged `SdlWindow` transforms,
-  minus the GL fallback (there is none on iOS). The macOS GS-free TMD
-  path carries over unchanged — iOS Metal has no geometry shaders either.
+  build, EGL-on-CAMetalLayer).
+- **Rendering**: staged `SdlWindow` transforms hooking context creation;
+  iOS Metal has no geometry shaders so the GS-free TMD path (vertex-shader
+  sibling-carry + face cull) applies.
 - **Input**: port `TouchControlsView` + `AndroidInput` logic into
   `IosInput`/`IosWindow` — the layout/prompt-set feature set carries over.
 - **Storage**: app-container `Documents/` (already the sandbox's
@@ -287,7 +209,6 @@ input layer.
   most-compatible path on Windows) or upstream GL where present.
 - **Packaging**: jpackage `--type msi`/`exe` (or portable zip), same
   staging/`user.dir` trick, same JVM flags.
-- **Signing**: optional signtool task mirroring `signMacApp`.
 
 ## Platform: linux/ (planned)
 
@@ -306,7 +227,7 @@ Lightest port — upstream already targets desktop Linux GL 3.3.
   `Documents/Severed Chains` dir.
 - **Never edit `src/main/java` for platform behaviour.** If a platform
   needs an upstream hook, add a staged transform + glue class — the way
-  `AngleContext` hooks `SdlWindow` on macOS.
+  `GlesCompat`/`BattleHud` hooks work on Android.
 - **Transforms fail loudly.** If `patchSharedSources` throws after an
   upstream pull, update `sharedLiteralTransforms` to match the new
   upstream text — don't weaken the check.
@@ -322,8 +243,6 @@ Lightest port — upstream already targets desktop Linux GL 3.3.
 
 ```
 ./gradlew :android:assembleRelease      # APK
-./gradlew :macos:packageMacApp          # unsigned .app
-./gradlew :macos:signMacApp verifyMacApp
 ./gradlew jar && ./gradlew run          # vanilla upstream desktop build
 
 # ANGLE (external checkout, depot_tools on PATH):
