@@ -46,3 +46,19 @@ add_library(scopus SHARED opus_jni.c yuv2rgb.c debug_gl.c os_jni.c gl_jni.cpp)
 target_link_libraries(scopus PRIVATE opusfile opus ogg log android)
 # Android 15+ requires LOAD segments aligned to 16 KB pages
 target_link_options(scopus PRIVATE -Wl,-z,max-page-size=16384)
+
+# libscvk: libvulkan facade ANGLE dlopens (its libvulkan.so strings are
+# patched by bundleAngleLibs). Forwards into libadrenotools' poisoned
+# loader when a Turnip HAL module is extracted under files/turnip, else
+# to the stock libvulkan. arm64 only — ANGLE ships arm64-v8a only and
+# libadrenotools has no x86_64 build.
+set(PREBUILT ${CMAKE_CURRENT_SOURCE_DIR}/../../../prebuilt)
+if(ANDROID_ABI STREQUAL "arm64-v8a" AND EXISTS ${PREBUILT}/jnilibs/arm64-v8a/libadrenotools.so)
+  add_library(adrenotools SHARED IMPORTED)
+  set_target_properties(adrenotools PROPERTIES
+    IMPORTED_LOCATION ${PREBUILT}/jnilibs/arm64-v8a/libadrenotools.so)
+  add_library(scvk SHARED scvk.c)
+  target_include_directories(scvk PRIVATE ${PREBUILT}/include)
+  target_link_libraries(scvk PRIVATE adrenotools log dl)
+  target_link_options(scvk PRIVATE -Wl,-z,max-page-size=16384)
+endif()

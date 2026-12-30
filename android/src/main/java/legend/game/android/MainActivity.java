@@ -41,6 +41,7 @@ public final class MainActivity extends Activity {
   private TouchControlsView touchControls;
   private PerfOverlayView perfOverlay;
   private SetupView setupView;
+  private LauncherView launcherView;
   private boolean gameUi;
   private int mousePointerId = -1;
   private final int[] viewLoc = new int[2];
@@ -190,9 +191,20 @@ public final class MainActivity extends Activity {
     // before the engine starts. -e force_setup 1 reopens the screen to
     // manage discs on an unpacked install.
     if(this.isUnpacked() && !this.getIntent().getBooleanExtra("force_setup", false)) {
-      this.showGame();
+      this.showLauncherOrGame();
     } else {
       this.showSetup();
+    }
+  }
+
+  /** Renderer/driver pre-launch screen unless the user turned it off;
+   *  -e force_launcher 1 reopens it. */
+  private void showLauncherOrGame() {
+    if(!AndroidEnv.skipLauncher() || this.getIntent().getBooleanExtra("force_launcher", false)) {
+      this.launcherView = new LauncherView(this, this::showGame);
+      this.setContentView(this.launcherView);
+    } else {
+      this.showGame();
     }
   }
 
@@ -282,12 +294,13 @@ public final class MainActivity extends Activity {
   }
 
   void showSetup() {
-    this.setupView = new SetupView(this, new File(this.getFilesDir(), "isos"), this::showGame);
+    this.setupView = new SetupView(this, new File(this.getFilesDir(), "isos"), this::showLauncherOrGame);
     this.setContentView(this.setupView);
   }
 
   private void showGame() {
     this.setupView = null;
+    this.launcherView = null;
     this.gameUi = true;
 
     this.surfaceView = new SurfaceView(this);

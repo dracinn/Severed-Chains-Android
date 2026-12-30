@@ -48,6 +48,22 @@ jobs:
         path: android/build/angle-ci
         workflow_conclusion: success
 
+    # Mesa Turnip driver for the Vulkan backend — latest Banners-Turnip
+    # AIO build (github.com/The412Banner/Banners-Turnip), renamed to the
+    # vulkan.*.so convention TurnipLibs expects. Optional: without it the
+    # Vulkan path still works over the stock driver via libscvk.
+    - name: Download Turnip driver
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        mkdir -p android/prebuilt/turnip
+        gh release download --repo The412Banner/Banners-Turnip \
+          --pattern '*-Banners-AIO.zip' --dir "$RUNNER_TEMP/turnip-dl" --clobber
+        unzip -o -j "$RUNNER_TEMP"/turnip-dl/*-Banners-AIO.zip libvulkan_freedreno.so \
+          -d android/prebuilt/turnip
+        mv android/prebuilt/turnip/libvulkan_freedreno.so android/prebuilt/turnip/vulkan.banner_aio.so
+
     - name: Build debug APK
       run: ./gradlew :android:assembleDebug -PangleAndroidLibsDir=android/build/angle-ci
 
@@ -112,6 +128,19 @@ jobs:
         name: angle-android-arm64
         path: android/build/angle-ci
         workflow_conclusion: success
+
+    # Mesa Turnip driver — see the apk job for details.
+    - name: Download Turnip driver
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        mkdir -p android/prebuilt/turnip
+        gh release download --repo The412Banner/Banners-Turnip \
+          --pattern '*-Banners-AIO.zip' --dir "$RUNNER_TEMP/turnip-dl" --clobber
+        unzip -o -j "$RUNNER_TEMP"/turnip-dl/*-Banners-AIO.zip libvulkan_freedreno.so \
+          -d android/prebuilt/turnip
+        mv android/prebuilt/turnip/libvulkan_freedreno.so android/prebuilt/turnip/vulkan.banner_aio.so
 
     - name: Decode signing keystore
       env:

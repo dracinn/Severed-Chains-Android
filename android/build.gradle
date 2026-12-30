@@ -118,6 +118,12 @@ android {
   }
 
   packaging {
+    // libadrenotools' hook libs must exist as real files under
+    // nativeLibraryDir (it dlopens them by path), so .so files are
+    // extracted at install time instead of mmap'd from the APK.
+    jniLibs {
+      useLegacyPackaging = true
+    }
     resources {
       excludes += [
         'META-INF/DEPENDENCIES',
@@ -163,6 +169,14 @@ android {
       // Bundled ANGLE libs (GLES-over-Vulkan backend) land under
       // assets/angle/<abi>/ and are extracted at runtime by AngleLibs.
       assets.srcDirs += "$buildDir/angle-assets".toString()
+      // libadrenotools + its hook libs (real files required in
+      // nativeLibraryDir) and the CMake-built libscvk live here.
+      if(file('prebuilt/jnilibs/arm64-v8a').isDirectory()) {
+        jniLibs.srcDirs += 'prebuilt/jnilibs'.toString()
+      }
+      // Optional Mesa Turnip driver (arm64 Vulkan HAL module) staged by
+      // bundleTurnipDriver into assets/turnip/ for TurnipLibs.
+      assets.srcDirs += "$buildDir/turnip-assets".toString()
     }
   }
 }
@@ -177,8 +191,41 @@ tasks.register('bundleAngleLibs', Copy) {
     include 'libGLESv2_angle.so'
   }
   into "$buildDir/angle-assets/angle/arm64-v8a"
+  // Point ANGLE's Vulkan backend at our libscvk facade instead of the
+  // system loader: when a Turnip driver is extracted it gets used, else
+  // the shim passes straight through to the stock libvulkan.
+  doLast {
+    def gles = file("$buildDir/angle-assets/angle/arm64-v8a/libGLESv2_angle.so")
+    if(gles.isFile()) {
+      byte[] data = gles.bytes
+      data = replaceBytes(data, 'libvulkan.so.1'.getBytes('US-ASCII'), 'libscvk.so'.getBytes('US-ASCII'))
+      data = replaceBytes(data, 'libvulkan.so'.getBytes('US-ASCII'), 'libscvk.so'.getBytes('US-ASCII'))
+      gles.bytes = data
+    }
+  }
 }
-tasks.named('preBuild').configure { dependsOn 'bundleAngleLibs' }
+
+// Zero-pad byte replacement that keeps the file length identical (strings
+// must stay inside the original literal so the ELF remains valid).
+def replaceBytes(byte[] data, byte[] needle, byte[] repl) {
+  for(int i = 0; i <= data.length - needle.length; i++) {
+    int j = 0
+    for(; j < needle.length && data[i + j] == needle[j]; j++) {}
+    if(j == needle.length) {
+      for(int k = 0; k < repl.length; k++) data[i + k] = repl[k]
+      for(int k = repl.length; k < needle.length; k++) data[i + k] = 0
+    }
+  }
+  return data
+}
+
+// Mesa Turnip HAL module(s) — drop vulkan.*.so into android/prebuilt/turnip/
+// (gitignored) to bundle them under assets/turnip/ for TurnipLibs.
+tasks.register('bundleTurnipDriver', Sync) {
+  from('prebuilt/turnip') { include 'vulkan.*.so' }
+  into "$buildDir/turnip-assets/turnip"
+}
+tasks.named('preBuild').configure { dependsOn 'bundleTurnipDriver', 'bundleAngleLibs' }
 
 // Stage upstream sources minus the desktop-only files that are replaced by
 // same-FQN Android variants (android/src/main/java) or unused on device.

@@ -48,13 +48,13 @@ public final class SetupView extends ScrollView {
   private static final String TAG = "SC-Setup";
   static final int PICK_ISOS = 41;
 
-  private static final int COLOUR_BG = 0xff0e1116;
-  private static final int COLOUR_SURFACE = 0xff1a2027;
-  private static final int COLOUR_SURFACE_ALT = 0xff141a21;
-  private static final int COLOUR_STROKE = 0xff2c3640;
-  private static final int COLOUR_TEXT = 0xffe8eaed;
-  private static final int COLOUR_DIM = 0xff9aa0a6;
-  private static final int COLOUR_ACCENT = 0xff8ab4f8;
+  private static final int COLOUR_BG = 0xff0b0e14;
+  private static final int COLOUR_SURFACE = 0xff141a24;
+  private static final int COLOUR_SURFACE_ALT = 0xff10151f;
+  private static final int COLOUR_STROKE = 0xff263043;
+  private static final int COLOUR_TEXT = 0xffe8ecf2;
+  private static final int COLOUR_DIM = 0xff9aa7b8;
+  private static final int COLOUR_ACCENT = 0xffd8b45a;
   private static final int COLOUR_ON_ACCENT = 0xff0b0e14;
   private static final int COLOUR_OK = 0xff7ee0a3;
   private static final int COLOUR_ERR = 0xffff8a80;

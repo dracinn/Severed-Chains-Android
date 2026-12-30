@@ -195,6 +195,17 @@ public class AndroidWindow extends Window {
       return false;
     }
 
+    try {
+      // Driver selection for the libscvk shim: "system" → stock vendor
+      // Vulkan; anything else resolves to a vulkan.*.so filename under
+      // files/turnip (bundled + user-dropped builds for other Adreno SoCs).
+      final java.io.File turnipDir = legend.game.android.TurnipLibs.dir();
+      final String driver = legend.game.android.TurnipLibs.resolve(AndroidEnv.vulkanDriver());
+      android.system.Os.setenv("SC_TURNIP_DIR", turnipDir.getAbsolutePath() + "/", true);
+      android.system.Os.setenv("SC_TURNIP_NAME", driver, true);
+      Log.i(TAG, "vulkan driver: " + AndroidEnv.vulkanDriver() + " -> " + driver);
+    } catch(final Exception ignored) { }
+
     final String err = legend.game.android.GlNative.init(angleDir.getAbsolutePath(), true);
     if(err != null) {
       Log.w(TAG, "ANGLE lib load failed: " + err);

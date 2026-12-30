@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Severed Chains — Launcher Mockups</title>
+<style>
+  :root{
+    --bg:#0b0e14; --card:#141a24; --card2:#1a2230; --line:#263043;
+    --text:#e8ecf2; --dim:#9aa7b8; --faint:#5f6c80;
+    --gold:#d8b45a; --gold-dim:#8a7434; --accent:#8ab4ff; --green:#7bd88f;
+    --warn:#ffb86b; --red:#ff7b72;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,system-ui,sans-serif}
+  body{background:#06080c;color:var(--text);padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:56px}
+  .frame{width:min(880px,96vw);aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);
+    border-radius:18px;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex}
+  .label{color:var(--faint);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;text-align:center}
+  .label b{color:var(--dim)}
+  .mock{display:flex;flex-direction:column;align-items:center;width:100%}
+
+  /* shared bits */
+  .title{font-size:26px;font-weight:700;letter-spacing:.02em}
+  .title span{color:var(--gold)}
+  .sub{color:var(--dim);font-size:12px;margin-top:4px}
+  .btn{background:var(--gold);color:#131a24;font-weight:700;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-size:15px}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim)}
+  .chip{font-size:10.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}
+  .chip.gold{color:var(--gold);border-color:var(--gold-dim)}
+  .chip.green{color:var(--green);border-color:#2e4a37;background:rgba(123,216,143,.07)}
+  .chip.warn{color:var(--warn);border-color:#4a3a2e}
+  .radio{width:15px;height:15px;border-radius:50%;border:2px solid var(--faint);flex:none}
+  .radio.on{border-color:var(--gold);position:relative}
+  .radio.on::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--gold)}
+  .switch{width:34px;height:19px;border-radius:20px;background:#2a3547;position:relative;flex:none}
+  .switch.on{background:var(--gold-dim)}
+  .switch.on::after{content:'';position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;background:var(--gold)}
+  .switch::after{content:'';position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#5f6c80}
+  .caret{color:var(--faint);font-size:14px}
+  .seg{display:flex;background:#101722;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg div{padding:7px 14px;font-size:12px;color:var(--dim)}
+  .seg div.on{background:#24304a;color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+
+<div style="color:var(--faint);font-size:12px">→ <a href="mockup5.html" style="color:var(--gold)">mockup5.html — expanded interactive minimal design</a></div>
+
+<!-- ============ MOCKUP 1 — Split panel (refined cards) ============ -->
+<div class="mock">
+  <div class="label"><b>Mockup 1</b> — Split panel · current design, polished</div>
+  <div class="frame">
+    <div style="flex:0 0 300px;border-right:1px solid var(--line);padding:26px 24px;display:flex;flex-direction:column;background:#0d1219">
+      <div class="title">Severed <span>Chains</span></div>
+      <div class="sub">Legend of Dragoon on Android</div>
+      <div style="margin-top:auto">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+          <div class="chip green">✓ Game data ready</div>
+          <div class="chip">v3.0.0-0.1.43</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div class="switch on"></div>
+          <div style="font-size:11.5px;color:var(--dim)">Show this screen<br>at launch</div>
+        </div>
+        <div class="btn" style="height:44px">Launch</div>
+      </div>
+    </div>
+    <div style="flex:1;padding:20px;display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase">Renderer</div>
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 0">
+          <div class="radio on"></div>
+          <div style="flex:1"><div style="font-size:13.5px">Vulkan via ANGLE</div>
+            <div style="font-size:11px;color:var(--dim)">Experimental — alternate driver path</div></div>
+          <div class="chip warn">Experimental</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #1c2432">
+          <div class="radio"></div>
+          <div style="flex:1"><div style="font-size:13.5px">OpenGL ES (system)</div>
+            <div style="font-size:11px;color:var(--dim)">Vendor driver — most compatible</div></div>
+          <div class="chip green">Stable</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #1c2432">
+          <div class="radio"></div>
+          <div style="flex:1"><div style="font-size:13.5px">Automatic</div>
+            <div style="font-size:11px;color:var(--dim)">Vulkan first, GLES fallback on crash</div></div>
+        </div>
+      </div>
+      <div style="font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin-top:2px">Vulkan driver</div>
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1">
+          <div style="font-size:13.5px">Automatic</div>
+          <div style="font-size:11px;color:var(--dim)">picks <span style="color:var(--accent)">vulkan.banner_aio.so</span> for Adreno 610</div>
+        </div>
+        <div class="chip">3 installed</div>
+        <div class="caret">›</div>
+      </div>
+      <div style="margin-top:auto;font-size:10.5px;color:var(--faint)">
+        If the game closes while starting up, open it again — it retries in a compatibility mode automatically.<br>
+        Crash &amp; debug logs: Documents/Severed Chains/logs
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MOCKUP 2 — Setup wizard ============ -->
+<div class="mock">
+  <div class="label"><b>Mockup 2</b> — Wizard · folds first-run setup + renderer pick into steps</div>
+  <div class="frame">
+    <div style="flex:0 0 210px;border-right:1px solid var(--line);padding:26px 20px;background:#0d1219;display:flex;flex-direction:column;gap:18px">
+      <div class="title" style="font-size:20px">Severed <span>Chains</span></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <div style="width:20px;height:20px;border-radius:50%;background:#1d2a22;border:1px solid var(--green);color:var(--green);font-size:11px;display:flex;align-items:center;justify-content:center">✓</div>
+        <div style="font-size:12px;color:var(--dim)">Game data</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:20px;height:20px;border-radius:50%;background:var(--gold);color:#131a24;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">2</div>
+        <div style="font-size:12px;font-weight:600">Renderer</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--faint);font-size:11px;display:flex;align-items:center;justify-content:center">3</div>
+        <div style="font-size:12px;color:var(--faint)">Ready</div>
+      </div>
+      <div style="margin-top:auto;font-size:10.5px;color:var(--faint)">Step 2 of 3</div>
+    </div>
+    <div style="flex:1;padding:22px 24px;display:flex;flex-direction:column">
+      <div style="font-size:16px;font-weight:600;margin-bottom:4px">Choose a renderer</div>
+      <div style="font-size:11.5px;color:var(--dim);margin-bottom:14px">You can change this later — reopen this screen from settings.</div>
+      <div style="display:flex;gap:10px;flex:1">
+        <div style="flex:1;background:var(--card2);border:1.5px solid var(--gold-dim);border-radius:12px;padding:14px;display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-size:13.5px;font-weight:600">Vulkan</div><div class="chip green">Recommended</div>
+          </div>
+          <div style="font-size:11px;color:var(--dim);line-height:1.5">ANGLE over a Mesa Turnip driver. Second driver path — helps on vendor GL bugs.</div>
+          <div style="margin-top:auto;font-size:10.5px;color:var(--faint)">via ANGLE · ES 3.2</div>
+        </div>
+        <div style="flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-size:13.5px;font-weight:600">OpenGL ES</div><div class="chip green">Stable</div>
+          </div>
+          <div style="font-size:11px;color:var(--dim);line-height:1.5">The phone's built-in Qualcomm driver. Full ES 3.2 + geometry shaders on this device.</div>
+          <div style="margin-top:auto;font-size:10.5px;color:var(--faint)">Vendor kgsl · ES 3.2</div>
+        </div>
+        <div style="flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-size:13.5px;font-weight:600">Automatic</div>
+          </div>
+          <div style="font-size:11px;color:var(--dim);line-height:1.5">Tries Vulkan first; falls back to GLES automatically if startup fails.</div>
+          <div style="margin-top:auto;font-size:10.5px;color:var(--faint)">Best of both</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
+        <div class="btn ghost" style="height:38px;padding:0 20px">Back</div>
+        <div style="flex:1"></div>
+        <div style="font-size:11px;color:var(--faint)">Vulkan driver: <span style="color:var(--accent)">auto → banner_aio</span> · change ›</div>
+        <div class="btn" style="height:38px;padding:0 24px">Continue</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MOCKUP 3 — Hero + sheet ============ -->
+<div class="mock">
+  <div class="label"><b>Mockup 3</b> — Hero art + bottom sheet · most "game-like"</div>
+  <div class="frame" style="flex-direction:column">
+    <div style="flex:1;position:relative;background:linear-gradient(135deg,#1a0f0a 0%,#2d1a10 45%,#0d0a12 100%);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(216,180,90,.18),transparent 60%)"></div>
+      <div style="text-align:center;position:relative">
+        <div style="font-size:34px;font-weight:800;letter-spacing:.04em;color:#f4c76a;text-shadow:0 2px 18px rgba(216,120,40,.6)">LEGEND OF DRAGOON</div>
+        <div style="font-size:15px;letter-spacing:.3em;color:#b8a9ff;margin-top:2px">severed chains</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+          <div class="chip green">✓ Ready</div>
+          <div class="chip">Adreno 610</div>
+          <div class="chip gold">Turnip Mesa 27</div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#10151f;border-top:1px solid var(--line);border-radius:16px 16px 0 0;margin-top:-14px;padding:14px 20px 16px;position:relative">
+      <div style="display:flex;gap:14px;align-items:stretch">
+        <div style="flex:1.4;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px">
+            <div style="font-size:11px;color:var(--faint)">RENDERER</div>
+            <div class="seg"><div>Auto</div><div class="on">Vulkan</div><div>GLES</div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px">
+            <div style="font-size:11px;color:var(--faint)">DRIVER</div>
+            <div style="font-size:12px;color:var(--accent)">banner_aio · Mesa 27.0.0 <span class="caret">▾</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+          <div class="btn" style="flex:1;min-height:52px">▶&nbsp; Launch</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:10.5px;color:var(--faint)">Show at launch</div>
+            <div class="switch on"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MOCKUP 4 — Driver lab ============ -->
+<div class="mock">
+  <div class="label"><b>Mockup 4</b> — Driver lab · card carousel with per-driver specs</div>
+  <div class="frame" style="flex-direction:column;padding:18px 20px">
+    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:12px">
+      <div class="title" style="font-size:19px">Severed <span>Chains</span></div>
+      <div style="font-size:11px;color:var(--faint)">graphics setup</div>
+      <div style="flex:1"></div>
+      <div class="seg"><div>Auto</div><div class="on">Vulkan</div><div>GLES</div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex:1;min-height:0">
+      <div style="flex:1;background:var(--card2);border:1.5px solid var(--gold-dim);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between"><div style="font-size:12.5px;font-weight:700;color:var(--gold)">banner_aio</div><div class="chip green">✓ Tested</div></div>
+        <div style="font-size:10.5px;color:var(--dim)">Turnip · Mesa 27.0.0-devel</div>
+        <div style="font-size:10.5px;color:var(--dim)">Vulkan 1.3.370 · all Adreno</div>
+        <div style="margin-top:auto;font-size:10px;color:var(--faint)">Bundled with app</div>
+      </div>
+      <div style="flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between"><div style="font-size:12.5px;font-weight:700">banner_std</div><div class="chip green">✓ Tested</div></div>
+        <div style="font-size:10.5px;color:var(--dim)">Turnip · Mesa 27.0.0-devel</div>
+        <div style="font-size:10.5px;color:var(--dim)">Vulkan 1.3.370 · a6xx/a7xx</div>
+        <div style="margin-top:auto;font-size:10px;color:var(--faint)">Documents/drivers/</div>
+      </div>
+      <div style="flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between"><div style="font-size:12.5px;font-weight:700">System</div><div class="chip green">Stable</div></div>
+        <div style="font-size:10.5px;color:var(--dim)">Qualcomm kgsl · Vulkan 1.1</div>
+        <div style="font-size:10.5px;color:var(--dim)">ANGLE over stock driver</div>
+        <div style="margin-top:auto;font-size:10px;color:var(--faint)">Built in</div>
+      </div>
+      <div style="flex:.7;background:transparent;border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+        <div style="font-size:18px;color:var(--faint)">+</div>
+        <div style="font-size:10px;color:var(--faint);text-align:center">drop vulkan.*.so into<br>Documents/drivers/</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+      <div style="display:flex;align-items:center;gap:8px"><div class="switch on"></div><div style="font-size:11px;color:var(--dim)">Show at launch</div></div>
+      <div style="flex:1"></div>
+      <div style="font-size:10.5px;color:var(--faint)">auto-pick for Adreno 610 → <span style="color:var(--gold)">banner_aio</span></div>
+      <div class="btn" style="height:40px;padding:0 34px">Launch</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MOCKUP 5 — One-tap minimal ============ -->
+<div class="mock">
+  <div class="label"><b>Mockup 5</b> — Minimal · fastest path, details tucked away</div>
+  <div class="frame" style="flex-direction:column;align-items:center;justify-content:center;padding:24px">
+    <div class="title" style="font-size:30px">Severed <span>Chains</span></div>
+    <div class="sub" style="margin-bottom:22px">Legend of Dragoon on Android</div>
+    <div class="btn" style="height:52px;width:280px;font-size:17px;margin-bottom:12px">Launch</div>
+    <div style="font-size:11.5px;color:var(--dim);margin-bottom:16px">
+      Vulkan · <span style="color:var(--accent)">Turnip Mesa 27</span> · auto-selected for Adreno 610
+    </div>
+    <div style="display:flex;gap:16px;font-size:11.5px">
+      <div style="color:var(--dim);border-bottom:1px dotted var(--faint);padding-bottom:1px">Graphics options</div>
+      <div style="color:var(--dim);border-bottom:1px dotted var(--faint);padding-bottom:1px">Don't show again</div>
+    </div>
+    <div style="position:absolute;bottom:14px;left:20px;font-size:10px;color:var(--faint)">v3.0.0-0.1.43 · logs in Documents/Severed Chains/logs</div>
+    <div style="position:absolute;bottom:14px;right:20px;font-size:10px;color:var(--faint)">Automatic retry on startup failure</div>
+  </div>
+</div>
+
+</body>
+</html>

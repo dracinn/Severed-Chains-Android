@@ -305,6 +305,10 @@ public final class AndroidEnv {
   /** Public folders users can manage without root or a PC. */
   public static final File PUBLIC_SAVES_DIR = new File(PUBLIC_ROOT, "Saves");
   public static final File PUBLIC_ISOS_DIR = new File(PUBLIC_ROOT, "ISOs");
+  /** Drop-in dir for Mesa Turnip driver builds (vulkan.*.so) covering
+   *  Adreno SoCs the APK doesn't bundle — imported into files/turnip/ by
+   *  TurnipLibs since shared storage is noexec. */
+  public static final File PUBLIC_DRIVERS_DIR = new File(PUBLIC_ROOT, "drivers");
 
   /** Whether the app can read arbitrary files in shared storage. */
   public static boolean hasSharedStorageAccess() {
@@ -398,11 +402,53 @@ public final class AndroidEnv {
 
   public static void setRendererBackend(final String backend) {
     // Changing the setting is an explicit user decision — give Vulkan a
-    // fresh chance under auto even if it crashed once before.
+    // fresh chance under auto even if it crashed once before, and resurface
+    // the pre-launch picker so the change is visible.
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
       .putString(PREF_RENDERER_BACKEND, backend)
       .remove(PREF_ANGLE_FAILED)
+      .remove(PREF_SKIP_LAUNCHER)
       .apply();
+  }
+
+  /** True when a previous ANGLE init death latched the Vulkan fallback —
+   *  the launcher shows its recovery banner while this is set. */
+  public static boolean angleFailed() {
+    return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getBoolean(PREF_ANGLE_FAILED, false);
+  }
+
+  // ------------------------------------------------------------------
+  // Vulkan driver (which ICD the ANGLE Vulkan backend rides on)
+  // ------------------------------------------------------------------
+
+  private static final String PREF_VULKAN_DRIVER = "vulkan_driver";
+  /** Pre-launch picker: when set, boot skips the launcher screen. */
+  private static final String PREF_SKIP_LAUNCHER = "skip_launcher";
+
+  /** "auto" (default — pick the best bundled/dropped driver for the SoC),
+   *  "system" (stock vendor Vulkan) or a vulkan.*.so filename. */
+  public static String vulkanDriver() {
+    return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getString(PREF_VULKAN_DRIVER, "auto");
+  }
+
+  public static void setVulkanDriver(final String driver) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putString(PREF_VULKAN_DRIVER, driver)
+      .remove(PREF_ANGLE_FAILED)
+      .remove(PREF_SKIP_LAUNCHER)
+      .apply();
+  }
+
+  public static boolean skipLauncher() {
+    return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getBoolean(PREF_SKIP_LAUNCHER, false);
+  }
+
+  public static void setSkipLauncher(final boolean skip) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putBoolean(PREF_SKIP_LAUNCHER, skip).apply();
   }
 
   /** Whether the verbose debug-<ts>.log should be written (release builds). */

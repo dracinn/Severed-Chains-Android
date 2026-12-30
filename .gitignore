@@ -71,3 +71,8 @@ android-release.jks
 # IDE build output (Eclipse / VS Code Java)
 /bin/
 .wrangler/
+
+/android/prebuilt/turnip/*
+!/android/prebuilt/turnip/README.md
+/android/tools/vulkan-probe/build/
+/android/tools/vulkan-probe/assets/

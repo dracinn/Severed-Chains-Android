@@ -226,10 +226,37 @@ checkout (`f64775b0d`).
   Graphics options, mirrored to an AndroidEnv pref. AUTO tries Vulkan
   when ANGLE is bundled and the last boot didn't die during ANGLE init;
   any failure falls back to the system GLES driver.
+- **Pre-launch picker**: `LauncherView` runs before every engine boot
+  (skipped via the `skip_launcher` pref / its own switch; `-e
+  force_launcher 1` reopens) with backend + `vulkan_driver` pickers.
+  `vulkan_driver` = `auto` / `system` / a `vulkan.*.so` filename —
+  `TurnipLibs.resolve()` maps auto to the driver matching the SoC's
+  Adreno generation (`/sys/class/kgsl/kgsl-3d0/gpu_model` → `ad06xx`/
+  `ad07xx`/`ad08xx` token). `AndroidWindow.createAngleContext` exports
+  `SC_TURNIP_DIR`/`SC_TURNIP_NAME` before `GlNative.init`; the `libscvk`
+  shim forwards ANGLE's dlopened `libvulkan.so` into the
+  libadrenotools-poisoned private loader with that driver, or passes
+  through to stock when the name is `system`.
+- **Driver pool**: `TurnipLibs` extracts bundled `assets/turnip/
+  vulkan.*.so` (HAL modules from e.g. KIMCHI Mesa builds — the `ad07xx`
+  filename is convention, check the compiled device table) AND imports
+  user-dropped `vulkan.*.so` from `Documents/Severed Chains/drivers/`
+  into `files/turnip/` (shared storage is noexec → copy required).
+  That's the whole story for other Adreno SoCs — no APK change needed.
+- **Turnip caveat**: the old KIMCHI r8 build's deferred-swapchain path
+  was broken (NULL-deref in the internal WSI bind); the bundled
+  Banners-Turnip Mesa 27 build handles DEFERRED correctly, so no ANGLE
+  feature override is needed. Turnip gets ES 3.2 + `GL_EXT_geometry_shader`
+  in the extension string but GS caps report 0 on a610; the vendor GLES
+  driver natively does ES 3.2 + real geometry shaders on this device.
+  Driver sources: github.com/The412Banner/Banners-Turnip (per-SoC Mesa
+  main builds), github.com/K11MCH1/AdrenoToolsDrivers (Turnip + extracted
+  vendor builds), github.com/v3kt0r-87/Mesa-Turnip-Builder (stable Mesa).
 - **Capability note**: ANGLE's Vulkan backend reports ES 3.1 on the Moto
-  G Play (Adreno 610) — no geometry shaders, same `-310` shader variant
-  path as the system driver. The feature's value is a second driver
-  path for vendor GL bugs + Vulkan perf, not extra ES features.
+  G Play (Adreno 610) over stock kgsl Vulkan — no geometry shaders, same
+  `-310` shader variant path as the system driver. The feature's value
+  is a second driver path for vendor GL bugs + Vulkan perf, not extra
+  ES features.
 
 ## Platform: ios/ (planned)
 

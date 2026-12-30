@@ -39,6 +39,7 @@ public final class AngleLibs {
     final File stamp = new File(dir, ".version");
     final long version = versionCode(context);
     if(stamp.isFile() && readStamp(stamp) == version && new File(dir, LIBS[0]).isFile()) {
+      TurnipLibs.sync();
       return dir;
     }
 
@@ -74,6 +75,7 @@ public final class AngleLibs {
       return null;
     }
     Log.i(TAG, "ANGLE libs ready in " + dir);
+    TurnipLibs.sync();
     return dir;
   }
 
