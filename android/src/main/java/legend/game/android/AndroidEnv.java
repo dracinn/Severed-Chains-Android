@@ -484,6 +484,24 @@ public final class AndroidEnv {
       .apply();
   }
 
+  // ------------------------------------------------------------------
+  // Developer diagnostics unlock (hidden tap gesture; debug builds are
+  // always unlocked — see DiagnosticsManager.access)
+  // ------------------------------------------------------------------
+
+  private static final String PREF_DEV_DIAGNOSTICS = "dev_diagnostics";
+
+  public static boolean devDiagnostics() {
+    return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getBoolean(PREF_DEV_DIAGNOSTICS, false);
+  }
+
+  public static void setDevDiagnostics(final boolean enabled) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putBoolean(PREF_DEV_DIAGNOSTICS, enabled)
+      .apply();
+  }
+
   /**
    * Backend to actually attempt: the system GLES driver is the default for
    * both AUTO and GLES — ANGLE's GLES-over-Vulkan is strictly opt-in via an

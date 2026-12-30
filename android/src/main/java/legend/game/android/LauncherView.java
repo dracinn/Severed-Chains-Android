@@ -193,7 +193,10 @@ public final class LauncherView extends FrameLayout {
     final FrameLayout.LayoutParams footerLp = new FrameLayout.LayoutParams(
       ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
     this.addView(footer, footerLp);
+    // Hidden developer-mode unlock: 7 taps on the version line (release
+    // builds; debug builds always have developer diagnostics).
     final TextView version = this.text("v" + GameLog.appVersion() + " · logs in Documents/Severed Chains/logs", COLOUR_FAINT, 10, false);
+    version.setOnClickListener(v -> this.onVersionTap());
     footer.addView(version);
 
     // --- Scrim + bottom sheets ---------------------------------------------
@@ -222,6 +225,31 @@ public final class LauncherView extends FrameLayout {
     super.onDetachedFromWindow();
   }
 
+  private int versionTaps;
+  private long lastVersionTapMs;
+
+  /** 7 taps on the footer unlocks developer diagnostics in release builds. */
+  private void onVersionTap() {
+    if(legend.game.android.diagnostics.DiagnosticsManager.access()
+        == legend.game.android.diagnostics.DiagnosticsAccess.DEVELOPER) {
+      return;
+    }
+    final long now = System.currentTimeMillis();
+    if(now - this.lastVersionTapMs > 2000) {
+      this.versionTaps = 0;
+    }
+    this.lastVersionTapMs = now;
+    if(++this.versionTaps >= 7) {
+      this.versionTaps = 0;
+      AndroidEnv.setDevDiagnostics(true);
+      Toast.makeText(this.activity, "Developer diagnostics enabled — see Diagnostics",
+        Toast.LENGTH_LONG).show();
+    } else if(this.versionTaps >= 3) {
+      Toast.makeText(this.activity, (7 - this.versionTaps) + " taps to developer mode",
+        Toast.LENGTH_SHORT).show();
+    }
+  }
+
   // ---------------------------------------------------------------------
   // Launcher mode
   // ---------------------------------------------------------------------
@@ -244,6 +272,11 @@ public final class LauncherView extends FrameLayout {
     final TextView options = this.link("Graphics options");
     options.setOnClickListener(v -> this.openSheet(this.optionsSheet));
     links.addView(options);
+    links.addView(this.text("", 0, 11, false), new LinearLayout.LayoutParams(this.dp(18), 1));
+    final TextView diagnostics = this.link("Diagnostics");
+    diagnostics.setOnClickListener(v -> this.activity.startActivity(
+      new android.content.Intent(this.activity, legend.game.android.diagnostics.ui.DiagnosticsActivity.class)));
+    links.addView(diagnostics);
     final TextView spacer = this.text("", 0, 11, false);
     links.addView(spacer, new LinearLayout.LayoutParams(this.dp(18), 1));
     final TextView dontShow = this.link("Don't show again");
@@ -358,6 +391,13 @@ public final class LauncherView extends FrameLayout {
     final TextView gfx = this.link("Graphics options");
     gfx.setOnClickListener(v -> this.openSheet(this.optionsSheet));
     this.setupLinks.addView(gfx);
+    this.setupLinks.addView(this.text("", 0, 11, false),
+      new LinearLayout.LayoutParams(this.dp(18), 1));
+    // Diagnostics stays reachable even when the engine never boots.
+    final TextView diagnostics = this.link("Diagnostics");
+    diagnostics.setOnClickListener(v -> this.activity.startActivity(
+      new android.content.Intent(this.activity, legend.game.android.diagnostics.ui.DiagnosticsActivity.class)));
+    this.setupLinks.addView(diagnostics);
   }
 
   /** Updates the primary button + links for the current disc count. */

@@ -2,19 +2,15 @@ package legend.game.android;
 
 import android.Manifest;
 import android.app.ActivityManager;
-import android.content.ContentResolver;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Build;
-import android.os.Environment;
-import android.provider.MediaStore;
 import android.util.DisplayMetrics;
 import android.util.Log;
+
+import legend.game.android.diagnostics.storage.DiagnosticsStorage;
 
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -25,14 +21,10 @@ import org.apache.logging.log4j.core.config.NullConfiguration;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.RandomAccessFile;
-import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -46,7 +38,8 @@ import java.util.Locale;
  *
  * API 29+ writes via MediaStore (no permission). API 26-28 falls back to direct
  * file IO under WRITE_EXTERNAL_STORAGE (declared in the manifest with
- * maxSdkVersion=28 and requested at startup).
+ * maxSdkVersion=28 and requested at startup). Both backends live in
+ * {@link DiagnosticsStorage} — this class keeps the log-writing policy.
  *
  * Both builds write crash-<ts>.log on engine crashes and uncaught exceptions
  * (with the tail of the engine's private debug.log appended) and prune files
@@ -55,8 +48,6 @@ import java.util.Locale;
  */
 public final class GameLog {
   private static final String TAG = "SC-GameLog";
-  private static final String LOG_DIR = "Severed Chains/logs";
-  private static final String REL_PATH = Environment.DIRECTORY_DOCUMENTS + "/" + LOG_DIR + "/";
   private static final int MAX_LOGS = 10;
   /** Lines of the engine's debug.log appended to each crash log. */
   private static final int LOG_TAIL_LINES = 300;
@@ -65,9 +56,6 @@ public final class GameLog {
 
   private static Context appContext;
   private static boolean debuggable;
-  /** Resolved plain-file logs dir (null → MediaStore into Documents). */
-  private static File fileDir;
-  private static boolean useMediaStore;
 
   private GameLog() { }
 
@@ -75,20 +63,18 @@ public final class GameLog {
   public static boolean init(final Context context) {
     appContext = context.getApplicationContext();
     debuggable = (context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-    fileDir = AndroidEnv.logsDir();
-    useMediaStore = fileDir == null && Build.VERSION.SDK_INT >= 29;
-    if(!writable()) {
+    if(!DiagnosticsStorage.init(context)) {
       Log.w(TAG, "Log storage unavailable (permission not granted)");
       return false;
     }
-    if(fileDir != null) {
-      //noinspection ResultOfMethodCallIgnored
-      fileDir.mkdirs();
-    }
     prune();
     pruneCrashes();
-    Log.i(TAG, "Logs ready -> " + (fileDir != null ? fileDir.getAbsolutePath() : "Documents/" + LOG_DIR) + (debuggable ? " (verbose)" : ""));
+    Log.i(TAG, "Logs ready -> " + DiagnosticsStorage.describeRoot() + (debuggable ? " (verbose)" : ""));
     return true;
+  }
+
+  public static boolean isDebuggable() {
+    return debuggable;
   }
 
   public static boolean needsPermission(final Context context) {
@@ -97,133 +83,57 @@ public final class GameLog {
   }
 
   private static boolean writable() {
-    if(useMediaStore) {
-      return true;
-    }
-    // Plain-file dir: private dirs are always writable; public dirs need
-    // the legacy WRITE permission below API 29 (a write failure still
-    // surfaces as IOException at newLog rather than being predicted here).
-    return fileDir != null && (Build.VERSION.SDK_INT >= 29 || !needsPermission(appContext));
+    return DiagnosticsStorage.writable();
   }
 
   /** Keeps only the newest {@link #MAX_LOGS} non-crash files in the shared
    *  logs dir. crash-* logs are exempt — they're capped separately by {@link
    *  #pruneCrashes} so pending uploads aren't lost to routine pruning. */
   private static void prune() {
-    pruneMatching(MediaStore.MediaColumns.DISPLAY_NAME + " NOT LIKE 'crash-%'",
-      f -> !f.getName().startsWith("crash-"));
+    pruneMatching(name -> !name.startsWith("crash-"));
   }
 
   /** Keeps only the newest {@link #MAX_LOGS} crash logs (pending + .sent).
    *  Runs at init and after each successful upload via {@link #markSent}. */
   private static void pruneCrashes() {
-    pruneMatching(MediaStore.MediaColumns.DISPLAY_NAME + " LIKE 'crash-%'",
-      f -> f.getName().startsWith("crash-"));
+    pruneMatching(name -> name.startsWith("crash-"));
   }
 
-  private static void pruneMatching(final String nameSelection, final java.util.function.Predicate<File> legacyFilter) {
-    if(useMediaStore) {
-      final ContentResolver res = appContext.getContentResolver();
-      final Uri files = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
-      final List<Long> ids = new ArrayList<>();
-      try(final Cursor c = res.query(files,
-        new String[] {MediaStore.MediaColumns._ID},
-        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + nameSelection,
-        new String[] {REL_PATH}, MediaStore.MediaColumns.DATE_MODIFIED + " DESC")) {
-        if(c == null) {
-          return;
-        }
-        while(c.moveToNext()) {
-          ids.add(c.getLong(0));
-        }
-      } catch(final RuntimeException e) {
-        Log.e(TAG, "Failed to prune old logs", e);
-        return;
+  private static void pruneMatching(final java.util.function.Predicate<String> nameFilter) {
+    final List<DiagnosticsStorage.Entry> files = new ArrayList<>();
+    for(final DiagnosticsStorage.Entry e : DiagnosticsStorage.list("")) {
+      if(nameFilter.test(e.name)) {
+        files.add(e);
       }
-      for(int i = MAX_LOGS; i < ids.size(); i++) {
-        res.delete(Uri.withAppendedPath(files, String.valueOf(ids.get(i))), null, null);
-      }
-    } else {
-      final File[] files = fileDir != null ? fileDir.listFiles(f -> f.isFile() && legacyFilter.test(f)) : null;
-      if(files == null) {
-        return;
-      }
-      Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
-      for(int i = MAX_LOGS; i < files.length; i++) {
-        //noinspection ResultOfMethodCallIgnored
-        files[i].delete();
-      }
+    }
+    // list() is oldest-first; drop everything past the newest MAX_LOGS
+    for(int i = 0; i < files.size() - MAX_LOGS; i++) {
+      DiagnosticsStorage.delete(files.get(i));
     }
   }
 
   /** Opens an OutputStream for a new file in the shared logs dir. Caller closes it. */
   public static OutputStream newLog(final String name) throws IOException {
-    if(useMediaStore) {
-      final ContentValues values = new ContentValues();
-      values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-      // No MIME_TYPE: "text/plain" makes MediaStore rewrite the display name
-      // to *.log.txt; leaving it unset keeps the .log extension intact.
-      values.put(MediaStore.MediaColumns.RELATIVE_PATH, REL_PATH);
-      final Uri uri = appContext.getContentResolver()
-        .insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values);
-      if(uri == null) {
-        throw new IOException("MediaStore insert returned null");
-      }
-      final OutputStream out = appContext.getContentResolver().openOutputStream(uri);
-      if(out == null) {
-        throw new IOException("openOutputStream returned null for " + uri);
-      }
-      return out;
-    }
-    if(fileDir == null || (!fileDir.isDirectory() && !fileDir.mkdirs())) {
-      throw new IOException("Failed to create " + fileDir);
-    }
-    return new FileOutputStream(new File(fileDir, name));
+    return DiagnosticsStorage.create(name);
   }
 
   /** A crash-<ts>.log that hasn't been uploaded; sent ones carry a .sent suffix. */
   public static final class PendingCrash {
     public final String name;
-    final Uri uri;   // non-null on API 29+
-    final File file; // non-null below 29
+    final DiagnosticsStorage.Entry entry;
 
-    private PendingCrash(final String name, final Uri uri, final File file) {
-      this.name = name;
-      this.uri = uri;
-      this.file = file;
+    private PendingCrash(final DiagnosticsStorage.Entry entry) {
+      this.name = entry.name;
+      this.entry = entry;
     }
   }
 
   /** Unsent crash-<ts>.log files in the shared logs dir, oldest first. */
   public static List<PendingCrash> pendingCrashes() {
     final List<PendingCrash> out = new ArrayList<>();
-    if(appContext == null) {
-      return out;
-    }
-    if(useMediaStore) {
-      final ContentResolver res = appContext.getContentResolver();
-      final Uri files = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
-      try(final Cursor c = res.query(files,
-        new String[] {MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME},
-        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
-        new String[] {REL_PATH, "crash-%.log"}, MediaStore.MediaColumns.DATE_MODIFIED)) {
-        if(c == null) {
-          return out;
-        }
-        while(c.moveToNext()) {
-          out.add(new PendingCrash(c.getString(1), Uri.withAppendedPath(files, String.valueOf(c.getLong(0))), null));
-        }
-      } catch(final RuntimeException e) {
-        Log.e(TAG, "Failed to list crash logs", e);
-      }
-    } else {
-      final File[] files = fileDir != null ? fileDir.listFiles(f -> f.isFile() && f.getName().startsWith("crash-") && f.getName().endsWith(".log")) : null;
-      if(files == null) {
-        return out;
-      }
-      Arrays.sort(files, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
-      for(final File f : files) {
-        out.add(new PendingCrash(f.getName(), null, f));
+    for(final DiagnosticsStorage.Entry e : DiagnosticsStorage.list("")) {
+      if(e.name.startsWith("crash-") && e.name.endsWith(".log")) {
+        out.add(new PendingCrash(e));
       }
     }
     return out;
@@ -231,41 +141,22 @@ public final class GameLog {
 
   /** Reads a pending crash log's text (bounded by the log size cap). */
   public static String readPending(final PendingCrash crash) throws IOException {
-    final InputStream in = crash.uri != null
-      ? appContext.getContentResolver().openInputStream(crash.uri)
-      : new FileInputStream(crash.file);
-    if(in == null) {
-      throw new IOException("openInputStream returned null for " + crash.name);
-    }
-    try(in) {
-      final java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
-      final byte[] tmp = new byte[8192];
-      int n;
-      while((n = in.read(tmp)) != -1) {
-        buf.write(tmp, 0, n);
-      }
-      return buf.toString(StandardCharsets.UTF_8.name());
-    }
+    return DiagnosticsStorage.readText(crash.entry);
   }
 
   /** Renames a crash log to <name>.sent so it isn't re-uploaded. */
   public static void markSent(final PendingCrash crash) {
-    try {
-      if(crash.uri != null) {
-        final ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, crash.name + ".sent");
-        appContext.getContentResolver().update(crash.uri, values, null, null);
-      } else {
-        crash.file.renameTo(new File(crash.file.getParentFile(), crash.name + ".sent"));
-      }
-    } catch(final RuntimeException e) {
-      Log.w(TAG, "Failed to mark crash log sent: " + crash.name, e);
-    }
+    DiagnosticsStorage.rename(crash.entry, crash.name + ".sent");
     pruneCrashes();
   }
 
   private static String timestamp() {
     return new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+  }
+
+  /** Timestamped filename helper shared with the diagnostics session logs. */
+  public static String timestampedName(final String prefix, final String ext) {
+    return prefix + "-" + timestamp() + ext;
   }
 
   /** versionName (versionCode), e.g. "0.1.34 (134)" - used in log headers and crash reports. */
@@ -287,7 +178,7 @@ public final class GameLog {
   }
 
   /** Device/SoC/OS snapshot for bug reports; also dumped into the verbose log header. */
-  private static String deviceBlock() {
+  public static String deviceBlock() {
     if(appContext == null) {
       return "";
     }
@@ -319,6 +210,11 @@ public final class GameLog {
   /** GL/EGL caps recorded once the context exists; goes into crash reports. */
   private static String glBlock = "";
 
+  /** The last GL/EGL caps block passed to {@link #logGlInfo}, or "" before init. */
+  public static String glInfo() {
+    return glBlock;
+  }
+
   /**
    * Records GL/EGL capabilities for support triage of unsupported GPUs.
    * Called from AndroidWindow after the EGL context is current so all
@@ -344,10 +240,15 @@ public final class GameLog {
 
   /** Writes a crash-<ts>.log with the given throwable + device/GL info. Safe to call during a crash. */
   public static void writeCrashLog(final Throwable throwable) {
+    writeCrashLog(throwable, "");
+  }
+
+  /** As {@link #writeCrashLog(Throwable)} with an extra info section (e.g. native crash details). */
+  public static void writeCrashLog(final Throwable throwable, final String extraInfo) {
     if(!writable()) {
       return;
     }
-    try(final OutputStream out = newLog("crash-" + timestamp() + ".log")) {
+    try(final OutputStream out = newLog(timestampedName("crash", ".log"))) {
       final PrintWriter w = new PrintWriter(out);
       w.println("Severed Chains crash log");
       w.print(deviceBlock());
@@ -356,8 +257,15 @@ public final class GameLog {
         w.print(glBlock);
       }
       w.println("Time: " + new Date());
+      if(!extraInfo.isEmpty()) {
+        w.println();
+        w.println("=== Native crash ===");
+        w.println(extraInfo);
+      }
       w.println();
-      throwable.printStackTrace(w);
+      if(throwable != null) {
+        throwable.printStackTrace(w);
+      }
       final String tail = debugLogTail();
       if(!tail.isEmpty()) {
         w.println();
@@ -376,7 +284,7 @@ public final class GameLog {
    * overwritten on every launch, so the crash log is the only place players
    * can get at it.
    */
-  private static String debugLogTail() {
+  public static String debugLogTail() {
     final String baseDir = System.getProperty("legend.baseDir");
     if(baseDir == null) {
       return "";
@@ -408,6 +316,13 @@ public final class GameLog {
   }
 
   private static OutputStream verboseStream;
+  /** Filename of the open verbose log — clear operations must not delete it. */
+  private static String verboseLogName;
+
+  /** Name of the currently-open debug-*.log, or null when verbose logging is off. */
+  public static synchronized String currentVerboseLog() {
+    return verboseLogName;
+  }
 
   /** Writes directly into the verbose debug log if it's open (no-op on release). */
   private static synchronized void writeVerbose(final String text) {
@@ -445,7 +360,8 @@ public final class GameLog {
     final LoggerContext ctx = (LoggerContext)LogManager.getContext(false);
     if(verboseStream == null) {
       try {
-        verboseStream = newLog("debug-" + timestamp() + ".log");
+        verboseLogName = timestampedName("debug", ".log");
+        verboseStream = newLog(verboseLogName);
         writeVerbose("=== Severed Chains Android " + timestamp() + " ===\n=== Device ===\n" + deviceBlock());
       } catch(final IOException e) {
         Log.e(TAG, "Failed to open verbose log", e);
@@ -463,7 +379,7 @@ public final class GameLog {
     }
 
     attachTo(ctx);
-    Log.i(TAG, "Verbose engine logging enabled -> Documents/" + LOG_DIR);
+    Log.i(TAG, "Verbose engine logging enabled -> " + DiagnosticsStorage.describeRoot());
   }
 
   private static synchronized void attachTo(final LoggerContext ctx) {

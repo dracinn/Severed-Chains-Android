@@ -65,16 +65,56 @@ public final class CrashReporter {
   }
 
   private static void prompt(final Activity activity, final SharedPreferences prefs, final List<GameLog.PendingCrash> pending) {
-    new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
-      .setTitle("Severed Chains crashed")
-      .setMessage("The last session ended in a crash and a log was saved. Send it to the developers? Reports file a GitHub issue with the device, app version, and crash log — nothing else is collected.")
-      .setPositiveButton("Always send", (dialog, which) -> {
+    // Custom layout — the dialog needs a fourth action ("View log") that
+    // AlertDialog's three-button limit can't express.
+    final android.widget.LinearLayout box = new android.widget.LinearLayout(activity);
+    box.setOrientation(android.widget.LinearLayout.VERTICAL);
+    final int pad = (int)(20 * activity.getResources().getDisplayMetrics().density);
+    box.setPadding(pad, pad, pad, pad / 2);
+
+    final android.widget.TextView title = new android.widget.TextView(activity);
+    title.setText("Severed Chains crashed");
+    title.setTextSize(18);
+    title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+    title.setPadding(0, 0, 0, pad / 2);
+    box.addView(title);
+
+    final android.widget.TextView msg = new android.widget.TextView(activity);
+    msg.setText("The last session ended in a crash and a log was saved. Send it to the developers? "
+      + "Reports file a GitHub issue with the device, app version, and crash log — nothing else is collected.");
+    box.addView(msg);
+
+    final AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
+      .setView(box)
+      .create();
+
+    final String[] labels = {"Send once", "Always send", "Never send", "View log"};
+    final Runnable[] actions = {
+      () -> sendAll(pending),
+      () -> {
         prefs.edit().putString(KEY_MODE, MODE_ALWAYS).apply();
         sendAll(pending);
-      })
-      .setNeutralButton("Send once", (dialog, which) -> sendAll(pending))
-      .setNegativeButton("Never send", (dialog, which) -> prefs.edit().putString(KEY_MODE, MODE_NEVER).apply())
-      .show();
+      },
+      () -> prefs.edit().putString(KEY_MODE, MODE_NEVER).apply(),
+      () -> activity.startActivity(new android.content.Intent(activity,
+        legend.game.android.diagnostics.ui.CrashHistoryActivity.class)),
+    };
+    final android.widget.LinearLayout buttons = new android.widget.LinearLayout(activity);
+    buttons.setPadding(0, pad / 2, 0, 0);
+    for(int i = 0; i < labels.length; i++) {
+      final int idx = i;
+      final android.widget.Button b = new android.widget.Button(activity);
+      b.setText(labels[i]);
+      b.setAllCaps(false);
+      b.setOnClickListener(v -> {
+        actions[idx].run();
+        dialog.dismiss();
+      });
+      buttons.addView(b, new android.widget.LinearLayout.LayoutParams(
+        0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+    }
+    box.addView(buttons);
+    dialog.show();
   }
 
   private static void sendAll(final List<GameLog.PendingCrash> pending) {

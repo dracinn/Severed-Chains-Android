@@ -42,7 +42,7 @@ target_include_directories(opusfile PUBLIC ${OPUSFILE_DIR}/include)
 # compiling opusfile itself (ogg.h + generated config_types.h, opus_multistream.h)
 target_link_libraries(opusfile PUBLIC ogg opus)
 
-add_library(scopus SHARED opus_jni.c yuv2rgb.c debug_gl.c os_jni.c gl_jni.cpp)
+add_library(scopus SHARED opus_jni.c yuv2rgb.c debug_gl.c os_jni.c gl_jni.cpp diag_jni.c)
 target_link_libraries(scopus PRIVATE opusfile opus ogg log android)
 # Android 15+ requires LOAD segments aligned to 16 KB pages
 target_link_options(scopus PRIVATE -Wl,-z,max-page-size=16384)

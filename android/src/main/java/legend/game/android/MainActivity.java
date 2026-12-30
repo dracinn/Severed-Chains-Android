@@ -128,6 +128,14 @@ public final class MainActivity extends Activity {
     GameLog.init(this);
     GameLog.installCrashHandler();
     CrashReporter.init(this);
+    // Session-scoped diagnostics: async event drain into
+    // Documents/Severed Chains/logs/sessions/, ANR watchdog and the
+    // native-crash tombstone handler.
+    legend.game.android.diagnostics.DiagnosticsManager.init(this);
+    if(this.getIntent().getBooleanExtra("diagnostics", false)) {
+      this.startActivity(new android.content.Intent(this,
+        legend.game.android.diagnostics.ui.DiagnosticsActivity.class));
+    }
     // Loopback screen-inspection endpoint for debugging/automation —
     // debuggable builds only, bound to 127.0.0.1 so it can't leave the device.
     if((this.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {

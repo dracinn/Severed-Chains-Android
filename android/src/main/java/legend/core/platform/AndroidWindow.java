@@ -91,6 +91,7 @@ public class AndroidWindow extends Window {
       if(this.createAngleContext()) {
         this.angle = true;
         this.dumpGlInfo(true);
+        legend.game.android.diagnostics.capture.GraphicsDiagnostics.onContextCreated(true);
         return;
       }
       Log.w(TAG, "ANGLE init failed — falling back to system GLES driver");
@@ -180,6 +181,7 @@ public class AndroidWindow extends Window {
     // jittered presentation; 1 paces the queue to display refresh.
     EGL14.eglSwapInterval(this.display, 1);
     this.dumpGlInfo(false);
+    legend.game.android.diagnostics.capture.GraphicsDiagnostics.onContextCreated(false);
   }
 
   /**
@@ -288,10 +290,12 @@ public class AndroidWindow extends Window {
       this.height = h;
       this.events().onResize(w, h);
     }
+    legend.game.android.diagnostics.capture.GraphicsDiagnostics.onSurfaceBound(w, h);
   }
 
   /** Destroy the window EGL surface, keeping the context alive on the pbuffer. */
   private void releaseWindowSurface() {
+    legend.game.android.diagnostics.capture.GraphicsDiagnostics.onSurfaceReleased();
     if(this.angle) {
       legend.game.android.GlNative.eglMakeCurrentPbuffer();
       legend.game.android.GlNative.eglDestroyWindowSurface();
@@ -453,7 +457,15 @@ public class AndroidWindow extends Window {
    * bound. With no window surface the frame is skipped entirely, which
    * effectively pauses the game while backgrounded.
    */
+  private long lastFrameNs;
+
   private void tick() {
+    final long now = System.nanoTime();
+    if(this.lastFrameNs != 0) {
+      legend.game.android.diagnostics.capture.PerformanceDiagnostics.frame(now - this.lastFrameNs);
+    }
+    this.lastFrameNs = now;
+
     // Dynamic-resolution step? Re-fire the resize event between frames so
     // RenderEngine reallocates buffers at the new rung.
     if(legend.game.android.DynamicResolution.pollFrame()) {

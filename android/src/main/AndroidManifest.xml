@@ -50,5 +50,39 @@
         android:exported="false"
         android:excludeFromRecents="true"
         android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    <!-- In-app diagnostics: launchable without the game engine so renderer
+         boot failures stay inspectable. Normal dark activity chrome. -->
+    <activity
+        android:name="legend.game.android.diagnostics.ui.DiagnosticsActivity"
+        android:exported="false"
+        android:label="Diagnostics"
+        android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity
+        android:name="legend.game.android.diagnostics.ui.LogViewerActivity"
+        android:exported="false"
+        android:label="Log viewer"
+        android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity
+        android:name="legend.game.android.diagnostics.ui.CrashHistoryActivity"
+        android:exported="false"
+        android:label="Crash history"
+        android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity
+        android:name="legend.game.android.diagnostics.ui.DeveloperDiagnosticsActivity"
+        android:exported="false"
+        android:label="Developer diagnostics"
+        android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity
+        android:name="legend.game.android.diagnostics.ui.PerformanceActivity"
+        android:exported="false"
+        android:label="Performance"
+        android:theme="@android:style/Theme.Material.NoActionBar" />
+    <!-- Serves staged copies of diagnostics files to share targets; the URI's
+         last segment is the real filename. -->
+    <provider
+        android:name="legend.game.android.diagnostics.ShareProvider"
+        android:authorities="${applicationId}.diagshare"
+        android:exported="false"
+        android:grantUriPermissions="true" />
   </application>
 </manifest>

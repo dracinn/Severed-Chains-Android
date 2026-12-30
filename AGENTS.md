@@ -92,6 +92,28 @@ the missing desktop APIs).
   single pre-launch screen — normal mode offers Launch + renderer/driver
   sheets, setup mode (no unpacked game data or `force_setup`) stages disc
   images (SAF picker + internal `isos/` fallback) behind the same shell.
+- **Diagnostics** (`legend.game.android.diagnostics.*`): embedded
+  diagnostics/logging subsystem — session-scoped `.log` + `.jsonl` pairs
+  under `logs/sessions/` (`DiagnosticsManager` + bounded async drain),
+  engine-log bridging categorised into ENGINE/GRAPHICS/AUDIO/INPUT/
+  STORAGE/MODS/RUNTIME/JNI/PERFORMANCE/ANDROID/LIFECYCLE/NETWORK,
+  GL-thread graphics info, frame-time + heap sampling from
+  `AndroidWindow.tick`, ANR watchdog, and a native signal handler
+  (`diag_jni.c` in `scopus`, writes a crash marker file). Storage goes
+  through `DiagnosticsStorage` (MediaStore vs plain dirs, same as
+  `GameLog` — which now delegates to it). UI = `diagnostics/ui/*`:
+  player `DiagnosticsActivity` (overview/issues/crashes/report ZIP
+  export) plus dev `LogViewerActivity`/`DeveloperDiagnosticsActivity`/
+  `PerformanceActivity`/`CrashHistoryActivity`, all launchable without
+  the engine (`MainActivity --ez diagnostics true`, `adb root` can start
+  the non-exported sub-activities directly). Access gating:
+  `DiagnosticsManager.access()` = DEVELOPER for debuggable builds or
+  after the hidden unlock (7 taps on the version footer in the launcher
+  or diagnostics screen → `dev_diagnostics` pref); players see
+  FATAL/ERROR/WARN only. Shares go through `ShareProvider` (staged
+  cache copies — MediaStore URIs leak the numeric row id as filename);
+  report ZIP = `reports/report-<ts>.zip` (manifest.json, report.json,
+  device/, sessions/, performance/samples.csv — never saves/ISOs).
 - **Storage**: `Documents/Severed Chains/` is the default home for the
   user-facing dirs — `Saves/`, `ISOs/`, `logs/` (newest 10 files) and
   `drivers/` (Vulkan driver drop-ins). One pref (`save_location`:
