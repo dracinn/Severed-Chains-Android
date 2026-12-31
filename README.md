@@ -17,8 +17,8 @@ Even though it is not an emulator, Severed Chains cannot be played without the u
 
 **Requires** Android 8.0+ on arm64 or x86_64 (no 32-bit support) and enough free storage for your disc images.
 
-1. Download the latest `android-release.apk` from the [Releases page](https://github.com/dracinn/Severed-Chains-Android/releases) and install it.
-2. On first launch, the app walks you through adding your Legend of Dragoon disc images (ISOs/BINs).
+1. Download the latest `severedchains-android-release.apk` from the [Releases page](https://github.com/dracinn/Severed-Chains-Android/releases) and install it.
+2. On first launch, the setup screen walks you through adding your Legend of Dragoon disc images (ISOs/BINs). The launcher then unpacks and patches the game data itself, with a live progress bar — no boot-time black screen.
 3. Pick a campaign and play — saves, mods, and settings carry between runs.
 
 > [!NOTE]
@@ -36,6 +36,27 @@ Even though it is not an emulator, Severed Chains cannot be played without the u
 
 **Physical controllers** are still fully supported, just like upstream.
 
+**Pre-launch screen**
+
+- A launcher runs before the engine every time: one-tap Launch, plus pickers for the graphics backend and Vulkan driver. Turn it off with **Don't show again** (re-open via the in-game options or `--ez force_launcher 1`).
+- First run (or after data changes) it performs the whole unpack + script-patch step right there with a progress bar — same work the engine would do at boot, but visible and cancellable.
+
+**Graphics backends**
+
+- Two render paths selectable in the launcher or in-game graphics options: the stock GLES driver, or **ANGLE on Vulkan** — bundled ANGLE libraries run the engine's OpenGL ES calls over Vulkan, often faster and a workaround for buggy vendor GL drivers. Auto tries Vulkan first when available and falls back to GLES on failure.
+- On Adreno devices the launcher can also pick a **Turnip** Vulkan driver: a matching open-source driver is bundled, and you can drop other `vulkan.*.so` builds into `Documents/Severed Chains/drivers/`.
+
+**Second screen and foldables**
+
+- On dual-screen handhelds (AYN Thor and friends) a live party dashboard — HP/MP, dragoon levels, turn order, stardust count — appears on the second display while you play on the main one.
+- On book-style foldables half-opened into laptop posture, the same dashboard centres in the bottom half under the game view.
+
+**Diagnostics built in**
+
+- A **Diagnostics** button on the launcher (and in the in-game options) opens an overview of the current session: issues detected, crash logs, performance samples, and a one-tap **Export** that bundles a report ZIP you can share.
+- Developer mode unlocks with 7 taps on the launcher version footer — adds a live log viewer with category filters and regex search.
+- Session logs write to `Documents/Severed Chains/logs/` automatically (MediaStore fallback when storage access isn't granted).
+
 **Mods baked in**
 
 - **Dragoon Modifier** — the official difficulty and customization mod. Pick from several difficulty modes (including Hard and Hell), show monster HP bars, enable enrage bonuses, and more.
@@ -50,9 +71,13 @@ Dragoon Modifier and Additional Additions are the [LoD Modding community](https:
 
 **Shared folders — saves and ISOs**
 
-Game data normally lives in the app's private storage, which isn't reachable without root — so once you grant storage access, `Documents/Severed Chains/` gets two public folders:
+Game data normally lives in the app's private storage, which isn't reachable without root — so once you grant storage access, `Documents/Severed Chains/` gets these public folders:
 - `Saves` — your campaign saves live here once access is granted, so you can back them up, restore them, and keep them even if the app is uninstalled. Saves made before granting access are moved across automatically on next launch.
 - `ISOs` — disc images are detected here automatically: the setup screen and the unpacker scan it alongside the internal folder. Discs picked through the file picker are copied into `ISOs` when access is granted (and ones already inside the app move across on next launch), so you can add, remove, or replace them from a file manager or PC.
+- `logs` — session, crash, and diagnostics logs (newest 10 kept).
+- `drivers` — drop `vulkan.*.so` Turnip driver builds here and they appear in the launcher's driver picker.
+
+The in-game **Storage location** option can move all of these between Documents, internal storage, or an SD card; a separate **Game data location** option does the same for the multi-GB unpacked `files/` tree.
 
 To grant access: the setup screen asks once on first run, and its **Enable access** button is always there as a fallback (or grant *All files access* for Severed Chains in system Settings → Apps → Special app access). Uses *All files access* on Android 11+ and the legacy storage permission on Android 9 and below (Android 10 sits in the scoped-storage gap — its file-manager route doesn't apply). If access is revoked while saves live in `Saves`, the game falls back to its internal folder — re-grant to see them again.
 
@@ -71,7 +96,7 @@ Severed Chains renders with OpenGL ES 3.2, with an automatic fallback to a compa
 If it still won't start:
 
 - Try the **Compatibility renderer** toggle on the setup screen — it switches to the GLES 3.1 path (no geometry shader) on next launch, which works around GPU drivers that mishandle them. Already past setup? Re-open it with `adb shell am start -n com.legendofdragoon.severedchains/legend.game.android.MainActivity --ez force_setup true`, or test the mode directly with `--ez force_es31 true`.
-- Try the **ANGLE** graphics driver: enable Developer Options, then *Developer options → Preferred graphics driver → select Severed Chains → ANGLE*. This runs OpenGL on top of Vulkan and often works around broken vendor drivers.
+- Try the **ANGLE (Vulkan)** backend from the launcher's graphics picker — it runs OpenGL on top of Vulkan and often works around broken vendor drivers. On Adreno devices you can also pick a bundled **Turnip** driver there.
 - Report the problem with the logs in `Documents/Severed Chains/logs/` — crash and debug logs there include your device model, GPU, and driver versions, which is what's needed to support new hardware. Debug APKs on the Releases page record the full engine log.
 
 ## Crash reports
