@@ -51,10 +51,13 @@ import java.util.Locale;
  *
  * Setup mode (no unpacked game data, or force_setup): the same shell but
  * the status card tracks the four LoD disc images (SAF multi-pick imports
- * into the ISOs dir; the engine's own unpacker still runs at boot), the
- * primary button adapts — "Choose disc images…" → "Continue anyway" →
- * "Start" — and "Setup options" opens a sheet with shared-storage access,
- * storage location and game-data location.
+ * into the ISOs dir); the primary button adapts — "Choose disc images…" →
+ * "Continue anyway" → "Start" — and "Setup options" opens a sheet with
+ * shared-storage access, storage location and game-data location.
+ *
+ * In both modes the primary action first runs the game-data prep (unpack
+ * + script patches, formerly on the engine's loading eye) behind a
+ * progress bar, then boots the game.
  */
 public final class LauncherView extends FrameLayout {
   private static final String TAG = "SC-Setup";
@@ -96,7 +99,17 @@ public final class LauncherView extends FrameLayout {
   private TextView driverValue;
   private TextView[] segButtons;
   private LinearLayout driverRows;
+  private LinearLayout links;
   private final String[] segValues = {"auto", "vulkan", "gles"};
+
+  // --- Prep state (unpack + patch, moved out of the engine boot) -------
+  private LinearLayout preparePanel;
+  private ProgressBar prepareBar;
+  private TextView prepareStatus;
+  private TextView preparePct;
+  private TextView prepareCancel;
+  private volatile boolean preparing;
+  private Thread prepareThread;
 
   // --- Setup state -------------------------------------------------------
   private Button primary;
@@ -222,6 +235,7 @@ public final class LauncherView extends FrameLayout {
   @Override
   protected void onDetachedFromWindow() {
     this.removeCallbacks(this.rescanTick);
+    this.stopBarPulse();
     super.onDetachedFromWindow();
   }
 
@@ -260,25 +274,27 @@ public final class LauncherView extends FrameLayout {
       Math.min(this.dp(280), this.contentWidth), this.dp(52));
     launchLp.bottomMargin = this.dp(14);
     col.addView(this.primary, launchLp);
-    this.primary.setOnClickListener(v -> this.onLaunch.run());
+    this.primary.setOnClickListener(v -> this.startPrepare());
 
     this.statusLine = this.text("", COLOUR_DIM, 12, false);
     this.statusLine.setGravity(Gravity.CENTER);
     col.addView(this.spaced(this.statusLine, 0, 0, 0, 18));
 
-    final LinearLayout links = new LinearLayout(activity);
-    links.setGravity(Gravity.CENTER);
-    col.addView(links);
+    this.buildPreparePanel(col);
+
+    this.links = new LinearLayout(activity);
+    this.links.setGravity(Gravity.CENTER);
+    col.addView(this.links);
     final TextView options = this.link("Graphics options");
     options.setOnClickListener(v -> this.openSheet(this.optionsSheet));
-    links.addView(options);
-    links.addView(this.text("", 0, 11, false), new LinearLayout.LayoutParams(this.dp(18), 1));
+    this.links.addView(options);
+    this.links.addView(this.text("", 0, 11, false), new LinearLayout.LayoutParams(this.dp(18), 1));
     final TextView diagnostics = this.link("Diagnostics");
     diagnostics.setOnClickListener(v -> this.activity.startActivity(
       new android.content.Intent(this.activity, legend.game.android.diagnostics.ui.DiagnosticsActivity.class)));
-    links.addView(diagnostics);
+    this.links.addView(diagnostics);
     final TextView spacer = this.text("", 0, 11, false);
-    links.addView(spacer, new LinearLayout.LayoutParams(this.dp(18), 1));
+    this.links.addView(spacer, new LinearLayout.LayoutParams(this.dp(18), 1));
     final TextView dontShow = this.link("Don't show again");
     dontShow.setOnClickListener(v -> {
       AndroidEnv.setSkipLauncher(true);
@@ -286,7 +302,133 @@ public final class LauncherView extends FrameLayout {
         "Won't show next time — changing renderer in Options brings it back",
         Toast.LENGTH_LONG).show();
     });
-    links.addView(dontShow);
+    this.links.addView(dontShow);
+  }
+
+  // ---------------------------------------------------------------------
+  // Game-data prep (unpack + patch) — runs here with a progress bar
+  // instead of on the engine's loading eye.
+  // ---------------------------------------------------------------------
+
+  private void buildPreparePanel(final LinearLayout col) {
+    this.preparePanel = new LinearLayout(this.activity);
+    this.preparePanel.setOrientation(LinearLayout.VERTICAL);
+    this.preparePanel.setBackground(this.rounded(COLOUR_SHEET, 12, COLOUR_LINE, 1));
+    this.preparePanel.setPadding(this.dp(16), this.dp(12), this.dp(16), this.dp(10));
+    this.preparePanel.setVisibility(GONE);
+    final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+      this.contentWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+    lp.bottomMargin = this.dp(14);
+    col.addView(this.preparePanel, lp);
+
+    this.preparePanel.addView(this.spaced(this.tag("PREPARING GAME DATA"), 0, 0, 0, 8));
+
+    this.prepareBar = this.progressBar();
+    this.preparePanel.addView(this.prepareBar, new LinearLayout.LayoutParams(
+      ViewGroup.LayoutParams.MATCH_PARENT, this.dp(6)));
+
+    final LinearLayout meta = new LinearLayout(this.activity);
+    meta.setGravity(Gravity.CENTER_VERTICAL);
+    meta.setPadding(0, this.dp(6), 0, 0);
+    this.preparePanel.addView(meta);
+    this.prepareStatus = this.text("", COLOUR_TEXT, 11.5f, false);
+    meta.addView(this.prepareStatus, new LinearLayout.LayoutParams(
+      0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+    this.preparePct = this.text("", COLOUR_DIM, 11, false);
+    meta.addView(this.preparePct);
+
+    this.prepareCancel = this.link("Cancel");
+    this.prepareCancel.setPadding(0, this.dp(8), 0, 0);
+    this.prepareCancel.setOnClickListener(v -> {
+      // Unblocks the "waiting for discs" poll; other phases run to a safe
+      // point and the detached result is simply discarded (a partial tree
+      // has no version marker, so the next attempt redoes it).
+      legend.game.unpacker.Unpacker.stop();
+      this.endPrepare(null);
+    });
+    this.preparePanel.addView(this.prepareCancel);
+  }
+
+  private void startPrepare() {
+    if(this.preparing) {
+      return;
+    }
+    this.preparing = true;
+    this.primary.setVisibility(GONE);
+    this.statusLine.setVisibility(GONE);
+    if(this.links != null) {
+      this.links.setVisibility(GONE);
+    }
+    if(this.setupLinks != null) {
+      this.setupLinks.setVisibility(GONE);
+    }
+    this.prepareStatus.setTextColor(COLOUR_TEXT);
+    this.prepareStatus.setText("");
+    this.preparePct.setText("");
+    this.prepareBar.setProgress(0);
+    this.startBarPulse(this.prepareBar);
+    this.prepareCancel.setText("Cancel");
+    this.preparePanel.setVisibility(VISIBLE);
+
+    this.prepareThread = new Thread(() -> {
+      try {
+        AndroidEnv.prepareGameData(new AndroidEnv.PrepareListener() {
+          @Override
+          public void onStatus(final String status) {
+            LauncherView.this.post(() -> LauncherView.this.prepareStatus.setText(status));
+          }
+
+          @Override
+          public void onProgress(final int permille) {
+            LauncherView.this.post(() -> {
+              if(permille < 0) {
+                LauncherView.this.startBarPulse(LauncherView.this.prepareBar);
+                LauncherView.this.preparePct.setText("");
+              } else {
+                LauncherView.this.stopBarPulse();
+                LauncherView.this.prepareBar.setProgress(Math.min(1000, permille));
+                LauncherView.this.preparePct.setText(permille / 10 + "%");
+              }
+            });
+          }
+        });
+        if(LauncherView.this.preparing && !LauncherView.this.activity.isFinishing()) {
+          LauncherView.this.post(LauncherView.this.onLaunch);
+        }
+      } catch(final legend.game.unpacker.UnpackerStoppedRuntimeException e) {
+        // Cancel path — quietly restore the launcher.
+        LauncherView.this.post(() -> LauncherView.this.endPrepare(null));
+      } catch(final Exception e) {
+        Log.e(TAG, "Game data prep failed", e);
+        LauncherView.this.post(() -> LauncherView.this.endPrepare(e));
+      }
+    }, "game-prepare");
+    this.prepareThread.start();
+  }
+
+  /** Restore the launcher controls (cancel/success-silent path) or keep
+   *  the panel up with the failure message until the user backs out. */
+  private void endPrepare(final Exception error) {
+    this.preparing = false;
+    this.stopBarPulse();
+    if(error == null) {
+      this.preparePanel.setVisibility(GONE);
+      this.primary.setVisibility(VISIBLE);
+      this.statusLine.setVisibility(VISIBLE);
+      if(this.links != null) {
+        this.links.setVisibility(VISIBLE);
+      }
+      if(this.setupLinks != null) {
+        this.setupLinks.setVisibility(VISIBLE);
+      }
+      return;
+    }
+
+    this.prepareStatus.setTextColor(COLOUR_ERR);
+    this.prepareStatus.setText(error instanceof com.github.difflib.patch.PatchFailedException
+      ? legend.game.i18n.I18n.translate("unpacker.patching_failed")
+      : error.getMessage() != null ? error.getMessage() : String.valueOf(error));
+    this.prepareCancel.setText("Back");
   }
 
   // ---------------------------------------------------------------------
@@ -346,10 +488,9 @@ public final class LauncherView extends FrameLayout {
     importLp.bottomMargin = this.dp(14);
     col.addView(this.importPanel, importLp);
 
-    this.progressBar = new ProgressBar(this.activity, null, android.R.attr.progressBarStyleHorizontal);
-    this.progressBar.setMax(1000);
+    this.progressBar = this.progressBar();
     this.importPanel.addView(this.progressBar, new LinearLayout.LayoutParams(
-      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+      ViewGroup.LayoutParams.MATCH_PARENT, this.dp(6)));
 
     this.progressText = this.text("", COLOUR_TEXT, 12, false);
     this.progressText.setPadding(0, this.dp(6), 0, 0);
@@ -365,6 +506,8 @@ public final class LauncherView extends FrameLayout {
       Math.min(this.dp(280), this.contentWidth), this.dp(52));
     primaryLp.bottomMargin = this.dp(14);
     col.addView(this.primary, primaryLp);
+
+    this.buildPreparePanel(col);
 
     this.setupLinks = new LinearLayout(this.activity);
     this.setupLinks.setGravity(Gravity.CENTER);
@@ -407,7 +550,7 @@ public final class LauncherView extends FrameLayout {
       this.primary.setOnClickListener(v -> this.launchPicker());
     } else {
       this.primary.setText(this.discsFound == 4 ? "Start" : "Continue anyway");
-      this.primary.setOnClickListener(v -> this.onLaunch.run());
+      this.primary.setOnClickListener(v -> this.startPrepare());
     }
     this.refreshSetupLinks();
   }
@@ -767,12 +910,63 @@ public final class LauncherView extends FrameLayout {
     this.post(() -> {
       this.progressText.setText("File " + index + "/" + count + ": " + text);
       if(frac >= 0) {
-        this.progressBar.setIndeterminate(false);
+        this.stopBarPulse();
         this.progressBar.setProgress((int)(frac * 1000));
       } else {
-        this.progressBar.setIndeterminate(true);
+        this.startBarPulse(this.progressBar);
       }
     });
+  }
+
+  /** Thin rounded gold bar matching the launcher palette — the stock
+   *  holo/material progress drawable is a thick grey slab that clashes
+   *  with the card styling. "Indeterminate" is a ping-pong sweep driven
+   *  by {@link #startBarPulse}, not a system drawable. */
+  private ProgressBar progressBar() {
+    // progressBarStyleHorizontal gives determinate behaviour (a bare
+    // ProgressBar defaults to indeterminate-only); only its progress
+    // drawable is replaced — the pulse animator covers "indeterminate".
+    final ProgressBar bar = new ProgressBar(this.activity, null, android.R.attr.progressBarStyleHorizontal);
+    bar.setMax(1000);
+
+    final GradientDrawable track = new GradientDrawable();
+    track.setColor(COLOUR_LINE);
+    track.setCornerRadius(this.dp(3));
+    final GradientDrawable fill = new GradientDrawable();
+    fill.setColor(COLOUR_GOLD);
+    fill.setCornerRadius(this.dp(3));
+
+    final android.graphics.drawable.LayerDrawable layers = new android.graphics.drawable.LayerDrawable(
+      new android.graphics.drawable.Drawable[] {
+        track,
+        new android.graphics.drawable.ClipDrawable(fill, Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL),
+      });
+    layers.setId(0, android.R.id.background);
+    layers.setId(1, android.R.id.progress);
+    bar.setProgressDrawable(layers);
+    bar.setIndeterminate(false);
+    return bar;
+  }
+
+  private android.animation.ValueAnimator barPulse;
+
+  private void startBarPulse(final ProgressBar bar) {
+    if(this.barPulse == null) {
+      this.barPulse = android.animation.ValueAnimator.ofInt(0, 1000);
+      this.barPulse.setDuration(1400);
+      this.barPulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+      this.barPulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+    }
+    this.barPulse.cancel();
+    this.barPulse.removeAllUpdateListeners();
+    this.barPulse.addUpdateListener(a -> bar.setProgress((Integer)a.getAnimatedValue()));
+    this.barPulse.start();
+  }
+
+  private void stopBarPulse() {
+    if(this.barPulse != null) {
+      this.barPulse.cancel();
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -863,8 +1057,8 @@ public final class LauncherView extends FrameLayout {
     }
 
     this.statusLine.setText(found == 4
-      ? "All discs found — first boot unpacks the game data (~3 GB)"
-      : found + "/4 discs found — the engine's own unpacker runs at boot");
+      ? "All discs found — first start unpacks the game data (~3 GB)"
+      : found + "/4 discs found — the game data unpacks on Start");
 
     if(found != this.discsFound) {
       this.discsFound = found;

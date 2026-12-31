@@ -785,6 +785,17 @@ import java.awt.image.BufferedImage;
             });''',
     '        }\n\n        LOGGER.info("Files written in %fs", (System.nanoTime() - writeTime) / 1_000_000_000.0f);':
       '        }\n\n        final Throwable writeFailure = writeError.get();\n        if(writeFailure != null) {\n          throw writeFailure instanceof UnpackerException ? (UnpackerException)writeFailure : new UnpackerException(writeFailure);\n        }\n\n        LOGGER.info("Files written in %fs", (System.nanoTime() - writeTime) / 1_000_000_000.0f);',
+    // Launcher-side prep progress (LauncherView drives a progress bar via
+    // AndroidEnv.prepareGameData). No-op when no prepare listener is
+    // installed, so the engine-boot path is unaffected.
+    '      statusListener.accept(I18n.translate("unpacker.loading_disks"));':
+    '      statusListener.accept(I18n.translate("unpacker.loading_disks"));\n      legend.game.android.AndroidEnv.unpackProgress(1, 0);',
+    '            statusListener.accept(I18n.translate("unpacker.transforming_files", transformations.getRemaining()));':
+    '            statusListener.accept(I18n.translate("unpacker.transforming_files", transformations.getRemaining()));\n            legend.game.android.AndroidEnv.unpackProgress(2, transformations.getRemaining());',
+    '        statusListener.accept(I18n.translate("unpacker.transforming_directories"));':
+    '        statusListener.accept(I18n.translate("unpacker.transforming_directories"));\n        legend.game.android.AndroidEnv.unpackProgress(3, 0);',
+    '              statusListener.accept(I18n.translate("unpacker.writing_files", remaining.get()));':
+    '              statusListener.accept(I18n.translate("unpacker.writing_files", remaining.get()));\n              legend.game.android.AndroidEnv.unpackProgress(4, remaining.get());',
   ],
   // Low-memory unpacking backs each source file with a RandomAccessFile and
   // every readByte/readShort/readInt is a synchronized lseek+read syscall —
@@ -942,8 +953,16 @@ import java.awt.image.BufferedImage;
     // crashes ScriptPatcher on the half-populated tree. Force low-memory
     // unpacking up front — mmap reads (FileBackedFileData transform) keep it
     // fast. In-memory only; the flag isn't persisted by this call.
+    // LauncherView runs the unpack+patch prep itself (real progress bar)
+    // before showGame; isGameDataPrepared latches for the process so the
+    // engine skips this block rather than doing the work twice. When the
+    // launcher is skipped (skip_launcher pref) prep runs here as before.
     '          try {\n            Unpacker.unpack();':
-    '          legend.core.Config.enableLowMemoryUnpacker();\n          try {\n            legend.game.android.AndroidEnv.unpackOrRepair();',
+    '          if(!legend.game.android.AndroidEnv.isGameDataPrepared()) {\n          legend.core.Config.enableLowMemoryUnpacker();\n          try {\n            legend.game.android.AndroidEnv.unpackOrRepair();',
+    // Close the prepared-skip guard above: statusText reset, the update
+    // check and unpackerLoading all stay inside the else branch.
+    '          unpackerLoading = false;\n        }\n      } catch(final Exception e) {':
+    '          }\n          unpackerLoading = false;\n        }\n      } catch(final Exception e) {',
     // Issue #59: MutableRegistry.reset() iterates a commons-collections
     // AbstractReferenceMap — GC purging a weak referent mid-iteration bumps
     // modCount and throws ConcurrentModificationException even
@@ -1012,6 +1031,9 @@ import java.awt.image.BufferedImage;
     '''        } catch(final PatchFailedException error) {
           LOGGER.error("Script patch %s does not match disc content — skipping (modded or non-retail ISO?)", patch.patchFile, error);
         }''',
+    // Per-patch progress for LauncherView's prep bar (no listener → no-op).
+    '    boolean changed = false;\n    for(final ScriptPatch patch : this.patches) {':
+    '    boolean changed = false;\n    int patchProgressIndex = 0;\n    for(final ScriptPatch patch : this.patches) {\n      legend.game.android.AndroidEnv.patchProgress(patchProgressIndex++, this.patches.patches.size());',
   ],
   'legend/game/unpacker/scripts/ScriptSearcher.java': [
     'new ScriptPatcher(Path.of("./patches"), Path.of("./files"), Path.of("./files/patches/cache"), Path.of("./files/patches/backups"))':

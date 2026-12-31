@@ -765,6 +765,135 @@ public final class AndroidEnv {
     new legend.game.unpacker.scripts.ScriptPatcher(patchesDir, filesDir, cacheDir, backupsDir).apply();
   }
 
+  // ---------------------------------------------------------------------
+  // Launcher-side game-data preparation
+  // ---------------------------------------------------------------------
+
+  /** Status + progress sink for {@link #prepareGameData}. */
+  public interface PrepareListener {
+    /** Localized status line from the unpacker (may be multi-line, e.g.
+     *  the insert-discs help). */
+    void onStatus(String status);
+    /** 0–1000 through the whole prep, or -1 while a phase can't be
+     *  measured (disc scan / wait). */
+    void onProgress(int permille);
+  }
+
+  private static volatile PrepareListener prepareListener;
+  /** Latched for the process once the launcher prepped the files/ tree —
+   *  the staged GameEngine transform then skips its own unpack+patch
+   *  block instead of doing the work twice. Unset when the launcher is
+   *  skipped (engine path runs prep itself as before). */
+  private static volatile boolean gameDataPrepared;
+  private static int transformPeak;
+  private static int writeTotal;
+
+  public static boolean isGameDataPrepared() {
+    return gameDataPrepared;
+  }
+
+  private static void prepareProgress(final int permille) {
+    final PrepareListener listener = prepareListener;
+    if(listener != null) {
+      listener.onProgress(permille);
+    }
+  }
+
+  /** Phase + remaining-file hooks called from staged Unpacker transforms.
+   *  Phases: 0 delete-old, 1 load/scan discs (unbounded), 2 leaf
+   *  transforms, 3 branch transforms/replacements, 4 file writes. */
+  public static void unpackProgress(final int phase, final int remaining) {
+    if(prepareListener == null) {
+      return;
+    }
+    switch(phase) {
+      case 0 -> prepareProgress(0);
+      case 1 -> prepareProgress(-1);
+      case 2 -> {
+        // `remaining` can grow mid-phase (transformers enqueue children)
+        // — track the peak as the denominator so the bar still creeps.
+        if(remaining > transformPeak) {
+          transformPeak = remaining;
+        }
+        prepareProgress(transformPeak <= 0 ? 30
+          : 30 + (int)(630L * (transformPeak - remaining) / transformPeak));
+      }
+      case 3 -> prepareProgress(660);
+      case 4 -> {
+        // The write queue only ever drains — first sample is the total.
+        if(remaining > writeTotal) {
+          writeTotal = remaining;
+        }
+        prepareProgress(writeTotal <= 0 ? 680
+          : 680 + (int)(270L * (writeTotal - remaining) / writeTotal));
+      }
+      default -> { }
+    }
+  }
+
+  /** Per-patch hook called from the staged ScriptPatcher transform. */
+  public static void patchProgress(final int index, final int total) {
+    if(prepareListener == null) {
+      return;
+    }
+    prepareProgress(950 + (int)(50L * index / Math.max(1, total)));
+  }
+
+  /**
+   * LauncherView's equivalent of GameEngine's INIT_LOCK prep: low-memory
+   * unpack flag + Unpacker.unpack() (+ verify/repair) + ScriptPatcher,
+   * forwarding status strings and a 0–1000 progress bar to the launcher
+   * UI instead of the loading-eye statusText. On success
+   * {@link #gameDataPrepared} latches so the engine skips its own prep.
+   */
+  public static void prepareGameData(final PrepareListener listener) throws IOException, legend.game.unpacker.UnpackerException, com.github.difflib.patch.PatchFailedException {
+    gameDataPrepared = false;
+    prepareListener = listener;
+    transformPeak = 0;
+    writeTotal = 0;
+    loadUnpackerLang();
+    try {
+      legend.game.unpacker.Unpacker.setStatusListener(status -> {
+        if(status != null && !status.isEmpty()) {
+          listener.onStatus(status);
+        }
+      });
+      listener.onStatus(legend.game.i18n.I18n.translate("unpacker.loading_disks"));
+      legend.core.Config.enableLowMemoryUnpacker();
+      unpackOrRepair();
+      listener.onStatus(legend.game.i18n.I18n.translate("unpacker.patching_scripts"));
+      patchScripts(JdkCompat.absolute(Path.of("./patches")), gameFilesDir(),
+        gameFilesDir().resolve("patches/cache"), gameFilesDir().resolve("patches/backups"));
+      listener.onProgress(1000);
+      gameDataPrepared = true;
+    } finally {
+      prepareListener = null;
+      legend.game.unpacker.Unpacker.setStatusListener(status -> { });
+    }
+  }
+
+  /** The unpacker status strings are I18n lookups, but LANG only fills
+   *  when the mod registry initializes at engine start. Feed the bundled
+   *  en.lang ourselves so the launcher shows real text — the engine path
+   *  gets the same English via Main.ORIGINAL_LOCALE. initialize() wipes
+   *  the map at boot, so nothing lingers past this boot. */
+  private static void loadUnpackerLang() {
+    final java.util.Map<String, String> entries = new java.util.HashMap<>();
+    try(final java.io.InputStream in = context.getAssets().open("lang/unpacker.en.lang");
+        final java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+      String line;
+      while((line = reader.readLine()) != null) {
+        final int eq = line.indexOf('=');
+        if(eq > 0) {
+          entries.put(line.substring(0, eq), line.substring(eq + 1));
+        }
+      }
+      legend.core.GameEngine.addLangOverrides(entries);
+    } catch(final Exception e) {
+      Log.w("SC-Env", "Failed to load unpacker lang — statuses may show as keys", e);
+    }
+  }
+
   /** Location the files/ tree should be moved from on this boot, or null. */
   @Nullable
   public static String pendingDataMigration() {

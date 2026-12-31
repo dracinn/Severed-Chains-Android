@@ -92,6 +92,15 @@ the missing desktop APIs).
   single pre-launch screen — normal mode offers Launch + renderer/driver
   sheets, setup mode (no unpacked game data or `force_setup`) stages disc
   images (SAF picker + internal `isos/` fallback) behind the same shell.
+  Launch/Start first runs the game-data prep (unpack + script patches)
+  in the launcher via `AndroidEnv.prepareGameData` — a real progress bar
+  fed by staged `unpackProgress`/`patchProgress` hooks in Unpacker and
+  ScriptPatcher — then `isGameDataPrepared()` makes the GameEngine
+  transform skip its own INIT_LOCK prep block (it still runs as the
+  fallback when `skip_launcher` bypasses the launcher). The bundled
+  `assets/lang/unpacker.en.lang` is fed through
+  `GameEngine.addLangOverrides` for status text, since LANG isn't
+  initialized until mod boot.
 - **Diagnostics** (`legend.game.android.diagnostics.*`): embedded
   diagnostics/logging subsystem — session-scoped `.log` + `.jsonl` pairs
   under `logs/sessions/` (`DiagnosticsManager` + bounded async drain),
