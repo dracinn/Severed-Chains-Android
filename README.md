@@ -13,6 +13,20 @@ All credit for the engine goes to the [Legend of Dragoon Modding community](http
 
 Even though it is not an emulator, Severed Chains cannot be played without the user providing the LoD disk images. Assets are extracted from the ROMs at runtime. This codebase does not include any official Legend of Dragoon code or assets.
 
+## Screenshots
+
+| Launcher | Title | In-game (Indels Castle) |
+| --- | --- | --- |
+| ![Launcher](docs/screenshots/launcher.png) | ![Title screen](docs/screenshots/title.png) | ![Gameplay](docs/screenshots/gameplay.png) |
+
+| Save select | Main menu | Stardust Tracker |
+| --- | --- | --- |
+| ![Load game](docs/screenshots/load-game.png) | ![Main menu](docs/screenshots/menu.png) | ![Stardust Tracker](docs/screenshots/stardust-tracker.png) |
+
+| Touch options | Diagnostics |
+| --- | --- |
+| ![Touch options](docs/screenshots/touch-options.png) | ![Diagnostics](docs/screenshots/diagnostics.png) |
+
 ## Getting the game
 
 **Requires** Android 8.0+ on arm64 or x86_64 (no 32-bit support) and enough free storage for your disc images.
