@@ -27,6 +27,12 @@ Even though it is not an emulator, Severed Chains cannot be played without the u
 | --- | --- |
 | ![Touch options](docs/screenshots/touch-options.png) | ![Diagnostics](docs/screenshots/diagnostics.png) |
 
+Fresh-setup flow (portrait — the launcher adapts to however the device is held):
+
+| Disc detection | Unpack progress | Portrait play |
+| --- | --- | --- |
+| ![Setup](docs/screenshots/setup.png) | ![Preparing game data](docs/screenshots/setup-progress.png) | ![Portrait menu](docs/screenshots/portrait-menu.png) |
+
 ## Getting the game
 
 **Requires** Android 8.0+ on arm64 or x86_64 (no 32-bit support) and enough free storage for your disc images.
