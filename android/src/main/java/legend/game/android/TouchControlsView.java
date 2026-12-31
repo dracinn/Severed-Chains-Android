@@ -760,40 +760,34 @@ public class TouchControlsView extends View {
       case MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
         final int idx = ev.getActionIndex();
         final int id = ev.getPointerId(idx);
+        // POINTER_UP ends one finger; UP/CANCEL end the whole gesture.
+        // CANCEL's action index isn't meaningful and an UP can still carry
+        // stale secondary pointers, so drop every tracked pointer — a stray
+        // entry keeps its held button latched (constant menu scrolling).
+        final boolean gestureOver = ev.getActionMasked() != MotionEvent.ACTION_POINTER_UP;
         this.active.remove(id);
         this.dpadPointers.remove(id);
-        if(id == this.stickPointerId) {
+        if(gestureOver) {
+          this.active.clear();
+          this.dpadPointers.clear();
+        }
+        if(gestureOver || id == this.stickPointerId) {
           this.releaseStick();
         }
 
-        if(id == this.faceScalePointerId) {
-          this.faceScalePointerId = -1;
-        }
-        if(id == this.faceMovePointerId) {
+        if(this.faceMovePointerId != -1 && (gestureOver || id == this.faceMovePointerId)) {
           this.faceMovePointerId = -1;
           this.faceScalePointerId = -1;
           this.persistFaceLayout();
+        } else if(gestureOver || id == this.faceScalePointerId) {
+          this.faceScalePointerId = -1;
         }
-        if(id == this.dpadScalePointerId) {
-          this.dpadScalePointerId = -1;
-        }
-        if(id == this.dpadMovePointerId) {
+        if(this.dpadMovePointerId != -1 && (gestureOver || id == this.dpadMovePointerId)) {
           this.dpadMovePointerId = -1;
           this.dpadScalePointerId = -1;
           this.persistDpadLayout();
-        }
-        if(ev.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-          if(this.faceMovePointerId != -1) {
-            this.faceMovePointerId = -1;
-            this.faceScalePointerId = -1;
-            this.persistFaceLayout();
-          }
-          if(this.dpadMovePointerId != -1) {
-            this.dpadMovePointerId = -1;
-            this.dpadScalePointerId = -1;
-            this.persistDpadLayout();
-          }
-
+        } else if(gestureOver || id == this.dpadScalePointerId) {
+          this.dpadScalePointerId = -1;
         }
       }
     }

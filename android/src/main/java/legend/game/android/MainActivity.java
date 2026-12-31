@@ -503,6 +503,17 @@ public final class MainActivity extends Activity {
 
     try {
       if(!this.touchControlsSuppressed && this.touchControls.handleTouch(event)) {
+        // The overlay can swallow the release of a gesture the mouse path
+        // started (second finger claimed a control first) — a held click
+        // would never see its up.
+        if(this.mousePointerId != -1) {
+          final int masked = event.getActionMasked();
+          if(masked == MotionEvent.ACTION_UP || masked == MotionEvent.ACTION_CANCEL
+              || (masked == MotionEvent.ACTION_POINTER_UP && event.getPointerId(event.getActionIndex()) == this.mousePointerId)) {
+            AndroidInput.mouseButton(1, false);
+            this.mousePointerId = -1;
+          }
+        }
         return true;
       }
 

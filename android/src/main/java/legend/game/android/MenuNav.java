@@ -71,12 +71,11 @@ import static legend.lodmod.LodMod.INPUT_ACTION_GENERAL_MOVE_UP;
  *                                  menu actions (e.g. Y opens the menu)
  *   hold pad_<btn> / release pad_<btn>
  *                                  hold/release a raw button for movement
- *   focus <text>                   move selection to the row/entry whose
- *                                  label contains <text> (case-insensitive),
- *                                  then confirm
- *   pick <text>                    inside an open dropdown list, hover the
- *                                  option containing <text> and confirm it
- *   nav <text>;<text>;...          chained focus+confirm steps
+ *
+ * Deliberately no focus/nav/pick stepper — an auto-seeker pressing down
+ * until a row matches looks exactly like a stuck input and can scroll
+ * a list forever when the target can't be reached. Drive menus with
+ * explicit presses instead.
  */
 public final class MenuNav {
   private static final Logger LOGGER = LogManager.getFormatterLogger(MenuNav.class);
@@ -85,29 +84,9 @@ public final class MenuNav {
   /** Continue (index 1) is hidden and skipped by up/down when there are no campaigns. */
   private static final int TITLE_CONTINUE_INDEX = 1;
 
-  /** Ticks between injected presses — lets a frame process input first. */
-  private static final int ACTION_COOLDOWN = 4;
-  /** Ticks to let a confirm land its transition. */
-  private static final int CONFIRM_COOLDOWN = 10;
-  /** Ticks before a nav step is abandoned. */
-  private static final int STEP_TIMEOUT = 900;
   /** Ticks between nav_state.txt updates. */
   private static final int STATUS_PERIOD = 15;
 
-  private enum Phase { IDLE, FOCUS, AWAIT_TRANSITION, PICK }
-
-  private static Phase phase = Phase.IDLE;
-  private static String[] navSteps;
-  private static int navStepIndex;
-  private static String focusTarget;
-  private static String pickTarget;
-  /** The dropdown under the row that was focused before confirm opened its list. */
-  private static Dropdown<?> activeDropdown;
-  /** Marker for AWAIT_TRANSITION: the screen (or null while on the title) that was top when we confirmed. */
-  private static MenuScreen transitionFrom;
-  private static boolean transitionFromTitle;
-  private static int actionCooldown;
-  private static int stepTicks;
   private static String status = "idle";
   private static String lastStatusOut = "";
   private static int statusTicks;
@@ -151,7 +130,6 @@ public final class MenuNav {
       pendingReleases.clear();
     }
 
-    pump();
     writeStatus();
   }
 
@@ -172,19 +150,6 @@ public final class MenuNav {
         sb.append(screens.get(i).getClass().getSimpleName());
       }
       sb.append(']');
-
-      if(inDropdownScreen() && activeDropdown != null) {
-        sb.append(" hover=").append(activeDropdown.getHoverIndex()).append(" | options:");
-        for(int i = 0; i < activeDropdown.getOptionCount(); i++) {
-          if(i == activeDropdown.getHoverIndex()) {
-            sb.append(" *");
-          } else {
-            sb.append(' ');
-          }
-          sb.append(activeDropdown.getOptionText(i).get());
-        }
-        return sb.toString();
-      }
 
       final Control focus = screens.get(0).getFocus();
       sb.append(" focus=").append(describeControl(focus));
@@ -272,27 +237,8 @@ public final class MenuNav {
       return;
     }
 
-    if(lower.startsWith("focus ")) {
-      startFocusStep(cmd.substring(6).trim());
-      return;
-    }
-
-    if(lower.startsWith("pick ")) {
-      pickTarget = cmd.substring(5).trim();
-      stepTicks = 0;
-      phase = Phase.PICK;
-      status = "picking " + pickTarget;
-      return;
-    }
-
-    if(lower.startsWith("nav ")) {
-      navSteps = cmd.substring(4).split(";");
-      for(int i = 0; i < navSteps.length; i++) {
-        navSteps[i] = navSteps[i].trim();
-      }
-      navStepIndex = 0;
-      status = "nav step 1/" + navSteps.length + ": " + navSteps[0];
-      startStep(navSteps[0]);
+    if(lower.startsWith("focus ") || lower.startsWith("pick ") || lower.startsWith("nav ")) {
+      status = "error: stepper removed — drive with press/hold/release";
       return;
     }
 
@@ -300,225 +246,7 @@ public final class MenuNav {
   }
 
   // ------------------------------------------------------------------
-  // Navigation stepper
-
-  /** Start one chained step — {@code pick <text>} selects inside an open
-   *  dropdown list, anything else focuses a row and confirms it. */
-  private static void startStep(final String step) {
-    if(step.toLowerCase().startsWith("pick ")) {
-      pickTarget = step.substring(5).trim();
-      stepTicks = 0;
-      phase = Phase.PICK;
-      return;
-    }
-    startFocusStep(step);
-  }
-
-  private static void startFocusStep(final String target) {
-    focusTarget = target;
-    activeDropdown = null;
-    stepTicks = 0;
-    phase = Phase.FOCUS;
-  }
-
-  private static void pump() {
-    if(actionCooldown > 0) {
-      actionCooldown--;
-      return;
-    }
-
-    switch(phase) {
-      case FOCUS -> pumpFocus();
-      case PICK -> pumpPick();
-      case AWAIT_TRANSITION -> pumpAwaitTransition();
-      default -> advanceNav();
-    }
-  }
-
-  private static void advanceNav() {
-    if(navSteps != null && navStepIndex + 1 < navSteps.length) {
-      navStepIndex++;
-      status = "nav step " + (navStepIndex + 1) + '/' + navSteps.length + ": " + navSteps[navStepIndex];
-      startStep(navSteps[navStepIndex]);
-    } else if(navSteps != null) {
-      navSteps = null;
-      status = "nav done: " + describe();
-    }
-  }
-
-  private static void pumpFocus() {
-    if(++stepTicks > STEP_TIMEOUT) {
-      status = "error: timeout focusing " + focusTarget + " at " + describe();
-      focusTarget = null;
-      phase = Phase.IDLE;
-      return;
-    }
-
-    if(focusMatches(focusTarget)) {
-      // Remember the dropdown under this row — confirm may open its list
-      // and the next step's target is one of its options.
-      final Dropdown<?> rowDropdown = findFocusedDropdown();
-      if(rowDropdown != null) {
-        activeDropdown = rowDropdown;
-      }
-      transitionFrom = SItem.menuStack.peek();
-      transitionFromTitle = EngineStates.currentEngineState_8004dd04 instanceof Ttle;
-      inject(INPUT_ACTION_MENU_CONFIRM.get());
-      actionCooldown = CONFIRM_COOLDOWN;
-      focusTarget = null;
-      stepTicks = 0;
-      phase = Phase.AWAIT_TRANSITION;
-      return;
-    }
-
-    if(inDropdownScreen()) {
-      navigateDropdownHover(focusTarget);
-    } else {
-      inject(INPUT_ACTION_MENU_DOWN.get());
-    }
-    actionCooldown = ACTION_COOLDOWN;
-  }
-
-  private static void pumpAwaitTransition() {
-    if(++stepTicks > STEP_TIMEOUT / 3) {
-      // Transition never happened (e.g. confirm did nothing) — move on anyway
-      phase = Phase.IDLE;
-      return;
-    }
-
-    final boolean titleLeft = transitionFromTitle && !(EngineStates.currentEngineState_8004dd04 instanceof Ttle);
-    final boolean screenChanged = SItem.menuStack.peek() != transitionFrom;
-    if(titleLeft || screenChanged) {
-      phase = Phase.IDLE;
-    }
-  }
-
-  private static void pumpPick() {
-    if(++stepTicks > STEP_TIMEOUT) {
-      status = "error: timeout picking " + pickTarget;
-      pickTarget = null;
-      phase = Phase.IDLE;
-      return;
-    }
-
-    if(!inDropdownScreen()) {
-      inject(INPUT_ACTION_MENU_CONFIRM.get());
-      actionCooldown = CONFIRM_COOLDOWN;
-      return;
-    }
-
-    if(activeDropdown == null) {
-      activeDropdown = findFocusedDropdown();
-      if(activeDropdown == null) {
-        status = "error: pick couldn't find the open dropdown";
-        pickTarget = null;
-        phase = Phase.IDLE;
-        return;
-      }
-    }
-
-    final int target = findOptionIndex(activeDropdown, pickTarget);
-    if(target == -1) {
-      status = "error: no option matching " + pickTarget;
-      pickTarget = null;
-      phase = Phase.IDLE;
-      return;
-    }
-
-    if(activeDropdown.getHoverIndex() == target) {
-      inject(INPUT_ACTION_MENU_CONFIRM.get());
-      actionCooldown = CONFIRM_COOLDOWN;
-      status = "picked " + pickTarget;
-      pickTarget = null;
-      activeDropdown = null;
-      phase = Phase.AWAIT_TRANSITION;
-      transitionFrom = SItem.menuStack.peek();
-      transitionFromTitle = false;
-      return;
-    }
-
-    inject(activeDropdown.getHoverIndex() < target ? INPUT_ACTION_MENU_DOWN.get() : INPUT_ACTION_MENU_UP.get());
-    actionCooldown = ACTION_COOLDOWN;
-  }
-
-  private static void navigateDropdownHover(final String target) {
-    if(activeDropdown == null) {
-      activeDropdown = findFocusedDropdown();
-      if(activeDropdown == null) {
-        inject(INPUT_ACTION_MENU_DOWN.get());
-        return;
-      }
-    }
-
-    final int idx = findOptionIndex(activeDropdown, target);
-    if(idx == -1) {
-      inject(INPUT_ACTION_MENU_DOWN.get());
-      return;
-    }
-
-    inject(activeDropdown.getHoverIndex() < idx ? INPUT_ACTION_MENU_DOWN.get() : INPUT_ACTION_MENU_UP.get());
-  }
-
-  // ------------------------------------------------------------------
   // Location queries
-
-  /** True when the top of the menu stack is a Dropdown's option-list screen. */
-  private static boolean inDropdownScreen() {
-    final MenuScreen top = SItem.menuStack.peek();
-    return top != null && top.getClass().isMemberClass() && top.getClass().getEnclosingClass() == Dropdown.class;
-  }
-
-  private static boolean focusMatches(final String target) {
-    final String t = target.toLowerCase();
-
-    if(inDropdownScreen() && activeDropdown != null) {
-      final int idx = findOptionIndex(activeDropdown, target);
-      return idx != -1 && activeDropdown.getHoverIndex() == idx;
-    }
-
-    final MenuScreen top = SItem.menuStack.peek();
-    if(top != null) {
-      final Control focus = top.getFocus();
-      if(focus == null) {
-        return false;
-      }
-
-      // VerticalLayoutScreen rows are Labels wrapping the focused control —
-      // match the row's label, or the control's own text when the label is blank
-      for(final Control row : top) {
-        if(row == focus || containsFocus(row, focus)) {
-          final String rowText = controlText(row);
-          if(rowText != null && rowText.toLowerCase().contains(t)) {
-            return true;
-          }
-          final String own = controlText(focus);
-          return own != null && own.toLowerCase().contains(t);
-        }
-      }
-      return false;
-    }
-
-    if(EngineStates.currentEngineState_8004dd04 instanceof final Ttle ttle) {
-      return ttle.isMenuInputReady() && TITLE_OPTIONS[ttle.getSelectedMenuOption()].toLowerCase().contains(t);
-    }
-
-    return false;
-  }
-
-  /** The Dropdown nested under the currently focused row, if any. */
-  private static Dropdown<?> findFocusedDropdown() {
-    final MenuScreen top = SItem.menuStack.peek();
-    final Control focus = top == null ? null : top.getFocus();
-    if(focus == null) {
-      return null;
-    }
-    if(focus instanceof final Dropdown<?> dropdown) {
-      return dropdown;
-    }
-    final List<Dropdown> dropdowns = new ArrayList<>();
-    collectControls(focus, Dropdown.class, dropdowns);
-    return dropdowns.isEmpty() ? null : dropdowns.get(0);
-  }
 
   @SuppressWarnings("unchecked")
   private static <T extends Control> void collectControls(final ControlHost host, final Class<T> type, final List<T> out) {
@@ -528,20 +256,6 @@ public final class MenuNav {
       }
       collectControls(c, type, out);
     }
-  }
-
-  private static int findOptionIndex(final Dropdown<?> dropdown, final String target) {
-    final String t = target.toLowerCase();
-    for(int i = 0; i < dropdown.getOptionCount(); i++) {
-      final String text = dropdown.getOptionText(i).get();
-      if(text != null && text.toLowerCase().contains(t)) {
-        return i;
-      }
-      if(String.valueOf(dropdown.getOption(i)).toLowerCase().contains(t)) {
-        return i;
-      }
-    }
-    return -1;
   }
 
   private static String titleRows(final Ttle ttle) {
