@@ -57,14 +57,8 @@ public final class MainActivity extends Activity {
   protected void onCreate(final Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
 
-    // Keep the screen on and visible above the keyguard while running
-    if(android.os.Build.VERSION.SDK_INT >= 27) {
-      this.setShowWhenLocked(true);
-      this.setTurnScreenOn(true);
-    } else {
-      this.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
-        | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
-    }
+    // Keep the screen on while running; over-keyguard visibility is
+    // applied after AndroidEnv.init below (it's pref-gated).
     this.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
     // Extend content under the hidden bars — but keep the display cutout
@@ -118,6 +112,18 @@ public final class MainActivity extends Activity {
     DashboardPrefs.load(this);
     AndroidEnv.init(this);
     AndroidEnv.setActivity(this);
+
+    // Opt-in (Options > Other > Show over lockscreen): game window stays
+    // visible above the keyguard and wakes it at launch. Off by default.
+    if(AndroidEnv.showOverLockscreen()) {
+      if(android.os.Build.VERSION.SDK_INT >= 27) {
+        this.setShowWhenLocked(true);
+        this.setTurnScreenOn(true);
+      } else {
+        this.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+          | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+      }
+    }
 
     // Shared logs in Documents/Severed Chains/logs: crash logs in every build,
     // verbose engine logs in debug builds. API 26-28 need WRITE_EXTERNAL_STORAGE

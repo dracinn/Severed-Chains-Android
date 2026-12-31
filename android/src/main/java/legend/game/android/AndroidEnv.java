@@ -484,6 +484,22 @@ public final class AndroidEnv {
       .apply();
   }
 
+  /** Opt-in legacy behaviour: game window stays visible above the keyguard
+   *  (and wakes it on launch). Off by default — the lockscreen locks
+   *  normally, like every other app. */
+  private static final String PREF_SHOW_OVER_LOCKSCREEN = "show_over_lockscreen";
+
+  public static boolean showOverLockscreen() {
+    return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getBoolean(PREF_SHOW_OVER_LOCKSCREEN, false);
+  }
+
+  public static void setShowOverLockscreen(final boolean enabled) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putBoolean(PREF_SHOW_OVER_LOCKSCREEN, enabled)
+      .apply();
+  }
+
   // ------------------------------------------------------------------
   // Developer diagnostics unlock (hidden tap gesture; debug builds are
   // always unlocked — see DiagnosticsManager.access)
