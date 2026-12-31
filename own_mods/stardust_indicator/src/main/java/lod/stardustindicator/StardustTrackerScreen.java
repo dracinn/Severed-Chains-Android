@@ -34,56 +34,78 @@ public class StardustTrackerScreen extends MenuScreen {
     "Seles|Headstone in the\ncemetery",
     "Bale|Well in Slambert\nPlaza",
     "Bale|Spears in the\nweapon shop",
-    "Bale|Castle basement\nfurnace",
+    "Bale|Forge, castle\nfirst floor",
     "Bale|Castle 3F, upper-\nleft room",
     "Bale|Underground wine\nstash",
     "Bale|Lavitz's house\nkitchen",
     "Hoax|Fireplace, upper-\nleft house",
     "Hoax|Kaiser's HQ,\nlower-left",
-    "Marshland|Stronghold\nfireplace",
-    "Lohan|Bookcase secret\nroom",
+    "Marshland|Seventh Fort\nfireplace",
+    "Lohan|Bookstore\nfurnace",
     "Lohan|Armor in Dabas'\nshop",
-    "Lohan|Basket by the\nbig tent",
-    "Lohan|Jars near the\ntown exit",
+    "Lohan|Basket outside\nthe Arena",
+    "Lohan|Jar by the town\nentrance",
     "Kazas|Barrels, first\nhouse left",
     "Kazas|Up the ladder,\nfirst right",
-    "Kazas|Counter, third\nhouse right",
+    "Kazas|Weapon shop,\nleft of counter",
     "Kazas|Slums house\nbookcase",
-    "Kazas|Slums shop, front\nbarrels",
-    "Kazas|Slums shop, back\nbarrels",
-    "Fletz|Wine barrels in\nthe bar",
-    "Fletz|Roof table by\nthe church",
+    "Kazas|Slums shop, bottom-\nleft barrel",
+    "Kazas|Slums shop, stairs\nbarrel",
+    "Fletz|Crates outside\nthe bar",
+    "Fletz|Roof between\nthe bridges",
     "Fletz|Weapons in the\nweapon shop",
-    "Fletz|Blue stone in\njewelry shop",
-    "Fletz|Bottles in the\nitem shop",
-    "Donau|Well in the\nupper town",
-    "Donau|Mayor's house,\ntop-left",
-    "Twin Castle|Front hall\narmor",
-    "Twin Castle|Altar room",
-    "Gigantos|Torch by the\ntreasure room",
-    "Queen Fury|Lamp by\nKongol",
-    "Queen Fury|Pipe in the\ncabin",
-    "Lidiera|Top of the\nlargest house",
-    "Fueno|Painting in the\nhospital",
-    "Fueno|Barrels under\ninn stairs",
-    "Furni|Barrel in the\nright house",
-    "Furni|Teo's crystal\nball",
-    "Neet|Lamp at the\nentrance",
-    "Wingly Forest|Guaraha's\nhouse",
-    "Wingly Forest|Resting\nroom pillar",
-    "Deningrad|Weapon shop\ncloth",
-    "Deningrad|Item shop\ncloth",
-    "Deningrad|Wheels in\ninn 2F",
-    "Deningrad|Shana's room",
-    "Deningrad|Seal room\nentrance",
+    "Fletz|Gems in the\njewelry shop",
+    "Fletz|Telescope in the\nitem shop",
+    "Donau|Pool left of\nthe entrance",
+    "Donau|Sink in the\nmayor's house",
+    "Twin Castle|Statue by first\nsave point",
+    "Twin Castle|Right-hand\ntower base",
+    "Gigantos|Candle in the\nthrone room",
+    "Queen Fury|Furnace room\nwheelbarrow",
+    "Queen Fury|Pipe in sleeping\nquarters hall",
+    "Lidiera|Mayor's house,\ntop right",
+    "Fueno|Painting in the\nclinic",
+    "Fueno|Barrels in the\nhotel",
+    "Furni|Barrels, first\nhouse right",
+    "Furni|Teo's basement\nmetal bowl",
+    "Neet|Lamp post right\nof the entrance",
+    "Wingly Forest|Guaraha's\nroom, top right",
+    "Wingly Forest|Pillar below\nthe healing room",
+    "Deningrad|Right tarp at\nthe shops",
+    "Deningrad|Left tarp at\nthe shops",
+    "Deningrad|Hotel 2F rope\npulley",
+    "Deningrad|Rubble to\nShana's room",
+    "Deningrad|Rubble to the\nsignet room",
     "Vellweb|Dragoon tower\naltar",
-    "Ulara|Flowers by the\nsave point",
-    "Ulara|Vase in the\nweapon shop",
-    "Ulara|Dead plant, red\nflowers",
-    "Rouge|Jar in Martel's\nroom",
+    "Ulara|Bed of roses",
+    "Ulara|Pots in the\nweapon shop",
+    "Ulara|Biting plants\npond by Miata",
+    "Rouge|Pot past\nMartel's room",
   };
 
   private static final int FLAG_BASE = 0x1c3;
+
+  /**
+   * scriptFlags2 index (FLAG_BASE + n) for each entry above. The game's flag
+   * order is not the canonical location order — mapped from each stardust's
+   * touched-object table entry in its DRGN2x submap script (rooms identified
+   * via NEWROOT.RDT + the community DRGN file-mapping sheets).
+   */
+  private static final int[] FLAG_INDEX = {
+    0x00, 0x01, 0x04, 0x05, 0x06, 0x02, 0x03, 0x07, 0x08, 0x09, // Seles - Marshland
+    0x0a, 0x0b, 0x0d, 0x0c,                                     // Lohan
+    0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13,                         // Kazas
+    0x17, 0x14, 0x18, 0x16, 0x15,                               // Fletz
+    0x1b, 0x1c, 0x19, 0x1a,                                     // Donau, Twin Castle
+    0x1d, 0x1f, 0x1e,                                           // Gigantos, Queen Fury
+    0x20, 0x21, 0x22,                                           // Lidiera, Fueno
+    0x23, 0x24,                                                 // Furni
+    0x2a, 0x2b, 0x2c,                                           // Neet, Wingly Forest
+    0x25, 0x26, 0x27, 0x28, 0x29,                               // Deningrad
+    0x2d,                                                       // Vellweb
+    0x2f, 0x30, 0x2e,                                           // Ulara
+    0x31,                                                       // Rouge
+  };
 
   private final Runnable unload;
   private final ItemList<StardustEntry> leftList;
@@ -220,12 +242,13 @@ public class StardustTrackerScreen extends MenuScreen {
     int count = 0;
     for(int i = 0; i < ENTRIES.length; i++) {
       final String[] parts = ENTRIES[i].split("\\|", 2);
-      final boolean found = gameState_800babc8.scriptFlags2_bc.get(FLAG_BASE + i);
+      final int flag = FLAG_BASE + FLAG_INDEX[i];
+      final boolean found = gameState_800babc8.scriptFlags2_bc.get(flag);
       if(found) {
         count++;
       }
 
-      final MenuEntryStruct04<StardustEntry> item = new MenuEntryStruct04<>(new StardustEntry(FLAG_BASE + i, (i + 1) + ". " + parts[0], parts[1], found));
+      final MenuEntryStruct04<StardustEntry> item = new MenuEntryStruct04<>(new StardustEntry(flag, (i + 1) + ". " + parts[0], parts[1], found));
 
       if(i % 2 == 0) {
         this.leftList.add(item);

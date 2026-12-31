@@ -389,7 +389,7 @@ def sharedLiteralTransforms = [
 
   public static String dashboardEntry(final int index) { return ENTRIES[index]; }
   public static int dashboardCount() { return ENTRIES.length; }
-  public static boolean dashboardFound(final int index) { return gameState_800babc8.scriptFlags2_bc.get(FLAG_BASE + index); }''',
+  public static boolean dashboardFound(final int index) { return gameState_800babc8.scriptFlags2_bc.get(FLAG_BASE + FLAG_INDEX[index]); }''',
   ],
   'legend/game/scripting/ScriptState.java': [
     // String.repeat is Java 11 — absent from ART before API 33.
